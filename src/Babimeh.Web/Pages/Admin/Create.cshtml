@@ -1,0 +1,9 @@
+@page "/admin/tenants/create"
+@model Babimeh.Web.Pages.Admin.CreateModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["IsCreate"] = true;
+    ViewData["CanManageStatus"] = true;
+}
+
+<partial name="_TenantForm" model="Model.Input" />

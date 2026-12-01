@@ -1,0 +1,210 @@
+using Babimeh.Application.Auditing;
+using Babimeh.Application.Billing;
+using Babimeh.Application.Inquiries;
+using Babimeh.Application.Orders;
+using Babimeh.Application.Pricing;
+using Babimeh.Domain.Orders;
+using Babimeh.Domain.Pricing;
+using Microsoft.Extensions.Logging;
+
+namespace Babimeh.Infrastructure.Orders;
+
+/// <summary>
+/// Quote (draft → pending_payment.).
+/// Quote (FR-QUOTE-003).
+/// </summary>
+public sealed partial class OrderService(
+    IInquiryStore inquiries,
+    IQuoteStore quotes,
+    IOrderStore orders,
+    ITenantSubscriptionStore subscriptions,
+    ISubscriptionPlanStore subscriptionPlans,
+    IAuditLog audit,
+    OrderOptions options,
+    TimeProvider timeProvider,
+    ILogger<OrderService> logger) : IOrderService
+{
+    public async Task<OrderResult> AcceptQuoteAsync(AcceptQuoteCommand command, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var quote = await quotes.FindAsync(command.TenantCode, command.QuoteId, cancellationToken);
+        if (quote is null)
+        {
+            return OrderResult.Fail(OrderFailure.QuoteNotFound, "QUOTE_NOT_FOUND", "نرخ انتخاب‌شده یافت نشد.");
+        }
+
+        var inquiry = await inquiries.FindAsync(command.TenantCode, quote.InquiryId, cancellationToken);
+        if (inquiry is null || inquiry.CustomerId != command.CustomerId)
+        {
+            return OrderResult.Fail(OrderFailure.QuoteNotFound, "QUOTE_NOT_FOUND", "نرخ انتخاب‌شده یافت نشد.");
+        }
+
+        var now = timeProvider.GetUtcNow();
+        quote.Expire(now);
+        await quotes.SaveAsync(quote, cancellationToken);
+
+        var existing = await orders.FindByQuoteAsync(command.TenantCode, command.QuoteId, cancellationToken);
+        if (existing is not null && existing.CustomerId == command.CustomerId)
+        {
+            return OrderResult.Ok(existing);
+        }
+
+        if (!quote.IsPayableAt(now))
+        {
+            return OrderResult.Fail(
+                OrderFailure.QuoteExpired,
+                "QUOTE_EXPIRED",
+                "اعتبار این نرخ به پایان رسیده است؛ نرخ‌ها را دوباره دریافت کنید.");
+        }
+
+        Quote? additional = null;
+        if (command.AdditionalQuoteId is { } additionalQuoteId)
+        {
+            additional = await quotes.FindAsync(command.TenantCode, additionalQuoteId, cancellationToken);
+            if (additional is null
+                || additional.InquiryId != quote.InquiryId
+                || additional.CompanyCode != quote.CompanyCode
+                || additional.Product.ProductCode != InsuranceProducts.Body
+                || quote.Product.ProductCode == InsuranceProducts.Body)
+            {
+                return OrderResult.Fail(
+                    OrderFailure.AdditionalQuoteInvalid,
+                    "ADDITIONAL_QUOTE_INVALID",
+                    "نرخ بدنه انتخاب‌شده با نرخ اصلی یا شرکت بیمه هم‌خوان نیست.");
+            }
+
+            additional.Expire(now);
+            await quotes.SaveAsync(additional, cancellationToken);
+            if (!additional.IsPayableAt(now))
+            {
+                return OrderResult.Fail(
+                    OrderFailure.QuoteExpired,
+                    "ADDITIONAL_QUOTE_EXPIRED",
+                    "اعتبار نرخ بدنه به پایان رسیده است؛ نرخ‌ها را دوباره دریافت کنید.");
+            }
+        }
+
+        var limitFailure = await CheckMonthlyCaseLimitAsync(
+            command.TenantCode,
+            command.CustomerId,
+            cancellationToken).ConfigureAwait(false);
+        if (limitFailure is not null)
+        {
+            return limitFailure;
+        }
+
+        var order = new Order(
+            Guid.NewGuid(),
+            await orders.NextOrderNumberAsync(command.TenantCode, cancellationToken),
+            command.TenantCode,
+            command.CustomerId,
+            quote.InquiryId,
+            quote.Id,
+            quote.CompanyCode,
+            quote.CompanyName,
+            quote.Breakdown.TotalAmount,
+            now);
+
+        if (additional is not null)
+        {
+            order.AddAdditionalCoverage(additional.Id, additional.Breakdown.TotalAmount, now);
+        }
+
+        order.Accept(now, options.PaymentWindow);
+        await orders.AddAsync(order, cancellationToken);
+        quote.Consume();
+        await quotes.SaveAsync(quote, cancellationToken);
+        if (additional is not null)
+        {
+            additional.Consume();
+            await quotes.SaveAsync(additional, cancellationToken);
+        }
+
+        await audit.RecordAsync(
+            new AuditEntry(
+                "order.created",
+                $"سفارش {order.OrderNo} برای شرکت {order.CompanyName} با مبلغ {order.TotalAmount} ریال ایجاد شد.",
+                TenantCode: command.TenantCode,
+                ActorId: command.CustomerId,
+                EntityType: "order",
+                EntityId: order.Id.ToString()),
+            cancellationToken);
+
+        LogOrderCreated(logger, order.OrderNo, order.TenantCode);
+        return OrderResult.Ok(order);
+    }
+
+    /// <summary>
+    /// (FR-BIZ-002/004/023):
+    /// UTC
+    /// audit.
+    /// </summary>
+    private async Task<OrderResult?> CheckMonthlyCaseLimitAsync(
+        string tenantCode,
+        Guid customerId,
+        CancellationToken cancellationToken)
+    {
+        var subscription = await subscriptions.FindAsync(tenantCode, cancellationToken).ConfigureAwait(false);
+        if (subscription is null)
+        {
+            return null;
+        }
+
+        var plan = await subscriptionPlans
+            .FindAsync(subscription.PlanCode, cancellationToken)
+            .ConfigureAwait(false);
+        if (plan?.MaxCasesPerMonth is not { } maxCases)
+        {
+            return null;
+        }
+
+        var tenantOrders = await orders.ListForTenantAsync(tenantCode, cancellationToken).ConfigureAwait(false);
+        var now = timeProvider.GetUtcNow();
+        var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+        if (tenantOrders.Count(order => order.CreatedAt >= monthStart) < maxCases)
+        {
+            return null;
+        }
+
+        await audit.RecordAsync(
+            new AuditEntry(
+                "billing.case_limit_blocked",
+                $"سقف پرونده ماهانه پلن «{plan.Name}» ({maxCases}) تکمیل شده است؛ ایجاد سفارش جدید مسدود شد.",
+                TenantCode: subscription.TenantCode,
+                ActorId: customerId,
+                EntityType: "order"),
+            cancellationToken).ConfigureAwait(false);
+
+        LogCaseLimitBlocked(logger, plan.Code, subscription.TenantCode, maxCases);
+
+        return OrderResult.Fail(
+            OrderFailure.PlanLimitReached,
+            "PLAN_CASE_LIMIT",
+            $"سقف پرونده‌های ماهانه پلن «{plan.Name}» ({maxCases}) تکمیل شده است؛ برای ثبت پرونده جدید با کارگزاری تماس بگیرید.");
+    }
+
+    public async Task<Order?> GetAsync(
+        string tenantCode,
+        Guid customerId,
+        Guid orderId,
+        CancellationToken cancellationToken = default)
+    {
+        var order = await orders.FindAsync(tenantCode, orderId, cancellationToken);
+        return order is null || order.CustomerId != customerId ? null : order;
+    }
+
+    public Task<IReadOnlyList<Order>> ListAsync(
+        string tenantCode,
+        Guid customerId,
+        CancellationToken cancellationToken = default) =>
+        orders.ListForCustomerAsync(tenantCode, customerId, cancellationToken);
+
+    [LoggerMessage(EventId = 5004, Level = LogLevel.Warning,
+        Message = "Monthly case limit of plan {PlanCode} reached for tenant {TenantCode} (max {MaxCases}).")]
+    private static partial void LogCaseLimitBlocked(ILogger logger, string planCode, string tenantCode, int maxCases);
+
+    [LoggerMessage(EventId = 5001, Level = LogLevel.Information,
+        Message = "Order {OrderNo} created for tenant {TenantCode}.")]
+    private static partial void LogOrderCreated(ILogger logger, long orderNo, string tenantCode);
+}

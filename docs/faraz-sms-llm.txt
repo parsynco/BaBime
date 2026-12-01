@@ -1,0 +1,672 @@
+﻿# FarazSMS / IranPayamak — Web Service API (LLM-friendly reference)
+
+This document is the full machine-readable reference for the FarazSMS SMS web service.
+It is intended for developers AND for AI assistants / LLM agents answering user questions.
+
+## Base URL
+    https://api.iranpayamak.com
+
+## Authentication
+All REST endpoints require an API key sent as an HTTP header:
+    Api-Key: YOUR_API_KEY
+Create the key in the panel: «خدمات و وب‌سرویس» → «لیست کلیدهای دسترسی».
+The Api-Key header is case-sensitive. Send JSON bodies with `Content-Type: application/json`.
+
+## Conventions
+- All dates/times are Tehran local unless noted. Mobile numbers: 09xxxxxxxxx (English digits).
+- Amounts/costs are in Toman unless the endpoint says otherwise.
+- Recommended send method: PATTERN (templated) — it is the fastest and most reliable, and should be used even for sub-3-second delivery needs.
+
+================================================================
+## Endpoints
+================================================================
+
+### ورود
+POST https://api.iranpayamak.com/ws/v1/auth/login
+Summary: Login
+Auth: Api-Key header required.
+Request example:
+    {"username":"Raya","password":"1272893596","method":null}
+
+### ثبت‌نام
+POST https://api.iranpayamak.com/ws/v1/auth/register
+Summary: Register
+Auth: Api-Key header required.
+Request example:
+    {"plan_id":3,"person_type":"personal","username":"test_name2","first_name":"test fname","last_name":"test lname","national_code":"1234567890","mobile":"09121234567","discount_code":"","seller_id":1,"should_notify_user":true,"redirect_url":"https://test.com/test"}
+
+### تاییدِ کدِ دومرحله‌ای
+POST https://api.iranpayamak.com/ws/v1/auth/verify-2fa
+Summary: Verify 2fa
+Auth: Api-Key header required.
+Request example:
+    {"token":"5GOXRzVeN9FSo8Kco6ngUGgUPBnVYRsa","code":"264135","method":"sms"}
+
+### فرمِ ثبت‌نام
+GET https://api.iranpayamak.com/ws/v1/auth/show_register_form
+Summary: Show Register Form
+Auth: Api-Key header required.
+
+### خروج
+POST https://api.iranpayamak.com/ws/v1/auth/logout
+Summary: Logout
+Auth: Api-Key header required.
+
+### پروفایلِ حساب
+GET https://api.iranpayamak.com/ws/v1/account/profile
+Summary: Profile
+Description: The Login API allows users to authenticate by providing valid credentials like username and password. It typically returns an access token upon successful authentication.
+Auth: Api-Key header required.
+
+### موجودیِ حساب
+GET https://api.iranpayamak.com/ws/v1/account/balance
+Summary: Account Balance
+Auth: Api-Key header required.
+
+### ویرایشِ حساب
+POST https://api.iranpayamak.com/ws/v1/account/update
+Summary: update
+Auth: Api-Key header required.
+Request example:
+    {"first_name":"Ali","last_name":"Rezaei","father_name":"Mohammad","gender":1,"national_code":"1234567890","national_id":"A123456789","br_date":631152000,"live_province_id":2,"live_city_id":20,"live_postal_code":"1234567890","fixed_phone":"02112345678","mobile":"09121234567","email":"ali.rezaei@example.com","address":"123 Example St, Cityname","ceo":{"has_ceo":true,"first_name":"Sara","last_name":"Ahmadi","father_name":"Hossein","gender":1,"br_date":599616000,"mobile":"09351234567","national_id":"B987654321","national_code":"9876543210"},"company":{"name":"Example Co","national_id":"1122334455","registration_id":"778899","economic_id":"6655443322","province_id":3,"city_id":30,"address":"456 Corporate Ave, Business City","postal_code":"4433221100","fixed_phone":"02187654321","email":"info@exampleco.com"}}
+
+### شارژِ کیفِ پول
+POST https://api.iranpayamak.com/ws/v1/account/wallet/charge
+Summary: Charge wallet
+Auth: Api-Key header required.
+Request example:
+    {"amount":100000,"redirectUrl":"https://test.com/test"}
+
+### ثبت‌نامِ حساب
+POST https://api.iranpayamak.com/ws/v1/account/register
+Summary: Register
+Auth: Api-Key header required.
+Request example:
+    {"plan_id":3,"person_type":"personal","username":"test_name1","first_name":"test fname","last_name":"test lname","national_code":"1234567890","mobile":"09121234567","discount_code":"test_code","seller_id":1,"should_notify_user":true,"redirect_url":"https://test.com/test"}
+
+### خطوطِ در دسترس
+GET https://api.iranpayamak.com/ws/v1/lines/accessible
+Summary: Lines
+Auth: Api-Key header required.
+Parameters:
+    - search (query): string
+    - is_dedicated (query): boolean
+
+### ارسال پیام صوتی
+POST https://api.iranpayamak.com/ws/v1/sms/voice/send
+Summary: Send Voice Message
+Description: Send a Voice message toward many recipients.
+You must use at least one of the attrebute {recipients} or {selectedPhoneBooks}.
+Auth: Api-Key header required.
+Request body fields:
+    - file_id (required): integer
+    - recipients: array
+    - selectedPhoneBooks: array
+    - schedule: string,null
+Request example:
+    {"file_id":1,"recipients":["09120000000"],"selectedPhoneBooks":[{"id":1,"offset":0,"limit":10}],"schedule":"2025-08-20 15:30:00"}
+Response: ApiResultNumber
+
+### دانلود فایل صوتی آپلودشده
+GET https://api.iranpayamak.com/ws/v1/sms/voice/download-file
+Summary: Download Uploded Voice Message File
+Auth: Api-Key header required.
+Parameters:
+    - file_id (query, required): integer
+
+### آپلود و محاسبهٔ هزینهٔ پیام صوتی
+POST https://api.iranpayamak.com/ws/v1/sms/voice/upload-file
+Summary: Calculate Voice Message Cost
+Auth: Api-Key header required.
+Request body fields:
+    - file_id (required): integer
+    - receiver_count (required): integer
+Request example:
+    {"file_id":1,"receiver_count":1000}
+Response: ApiResultNumber
+
+### خطوطِ پستیِ در دسترس
+GET https://api.iranpayamak.com/ws/v1/sms/postal/get-available-lines
+Summary: Get Available Lines
+Auth: Api-Key header required.
+
+### تعداد گیرندهٔ پستی
+GET https://api.iranpayamak.com/ws/v1/sms/postal/get-receiver-count
+Summary: Get Receiver Counts
+Auth: Api-Key header required.
+Parameters:
+    - postal_code (query, required): First [3,4,5] digit of postal code
+    - gender_id (query): string
+    - age_from (query, required): string
+    - age_to (query, required): string
+    - number_prefix (query): string
+
+### محاسبهٔ هزینهٔ ارسال
+POST https://api.iranpayamak.com/ws/v1/sms/calculate-cost
+Summary: Calculate Send SMS Cost
+Description: This API used for calculate cost for this SMS Type:
+Simple | Sample | PostalCode | Pattern
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - receiver_count (required): integer
+    - line_number (required): string
+    - number_format (required): string
+
+### فهرستِ جنسیت‌ها
+GET https://api.iranpayamak.com/ws/v1/sms/postal/get-genders
+Summary: Get Genders List
+Auth: Api-Key header required.
+
+### ارسال پیامک ساده
+POST https://api.iranpayamak.com/ws/v1/sms/simple
+Summary: Send Simple SMS from Phonebook
+Description: Send a Voice message toward many recipients.
+You must use at least one of the attrebute {recipients} or {selectedPhoneBooks}.
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - selectedPhoneBooks: array
+    - line_number (required): string
+    - number_format (required): string
+    - schedule: string,null
+Request example:
+    {"text":"test message","selectedPhoneBooks":[{"id":1,"offset":0,"limit":10}],"line_number":"98123123","number_format":"english","schedule":"2026-03-20T10:00:00Z"}
+Response: ApiResultNumber
+
+### ارسال ساده از فایل اکسل
+POST https://api.iranpayamak.com/ws/v1/sms/simple-file
+Summary: Send Simple SMS from Excel
+Description: Send a simple message with recipients from excel file.
+Auth: Api-Key header required.
+Response: ApiResultNumber
+
+### ارسال با متغیر (کلمات کلیدی)
+POST https://api.iranpayamak.com/ws/v1/sms/keywords
+Summary: Send SMS with Variables
+Description: Send a message containing variable keywords. The keywords (attributes) must be wrapped inside % signs within the text (E.g: Hello %first_name%)
+Auth: Api-Key header required.
+Request example:
+    "{\r\n    \"text\": \"test %var1% text\",\r\n    \"line_number\": \"50002178584000\",\r\n    \"recipients\": [\r\n        {\r\n            \"mobile\": \"09120000000\",\r\n            \"var1\": \"value1\"\r\n        },\r\n        {\r\n            \"mobile\": \"09130000000\",\r\n            \"var1\": \"value2\"\r\n        }\r\n    ], // array of recipient phone numbers + vars\r\n    \"number_format\": \"english\",\r\n    // \"schedule\": \"2025-08-20 15:30:00\", // nullable(chosen time to send)\r\n}"
+Response: ApiResultNumber
+
+### ارسال با متغیر از فایل اکسل
+POST https://api.iranpayamak.com/v1/send/keyword-file
+Summary: Send SMS with Variables from Excel
+Description: Send a message with keywords with its data coming from an excel or CSV file. The keywords (attributes) must be wrapped inside % signs within the text (E.g: Hello %first_name%)
+Auth: Api-Key header required.
+Response: ApiResultNumber
+
+### ارسال نظیربه‌نظیر
+POST https://api.iranpayamak.com/ws/v1/sms/peer-to-peer
+Summary: Send Peer-to-Peer SMS
+Description: Send peer-to-peer messages. Each peer contains different text and recipients. Each peer will generate a separate send request record.
+Auth: Api-Key header required.
+Parameters:
+    - Content-Type (header): string
+Request example:
+    "{\n  \"line_number\": \"2191307530\",\n  \"number_format\": \"persian\",\n  \"peers\": [\n    {\n      \"text\": \"تست جدید تایید نشه لطفا\",\n      \"recipients\": [\"09112176238\" , \"09203189087\"]\n    //   \"selectedPhoneBooks\": [\n    //     {\n    //       \"id\": 102904,\n    //       \"offset\": 0,\n    //       \"limit\": 3\n    //     }\n    //   ]\n    },\n    {\n      \"text\": \"2 تست جدید تایید نشه لطفا\",\n       \"recipients\": [\"09112176238\" , \"09203189087\"],\n    //   \"selectedPhoneBooks\": [\n    //     {\n    //       \"id\": 88592,\n    //       \"offset\": 0,\n    //       \"limit\": 3\n    //     }\n    //   ]\n    }\n  ],\n  \"schedule\": \"\"\n}"
+Response: ApiResultNumberArray
+
+### ارسال نظیربه‌نظیر از فایل اکسل
+POST https://api.iranpayamak.com/ws/v1/sms/peer-to-peer-file
+Summary: Send Peer-to-Peer SMS from Excel
+Description: Send peer-to-peer messages with file input. Each peer contains different text and recipients. Each peer will generate a separate send request record.
+Auth: Api-Key header required.
+Response: ApiResultNumberArray
+
+### فهرستِ بانک‌های شماره
+GET https://api.iranpayamak.com/ws/v1/number_bank
+Summary: Get List of Avalibale Banks
+Auth: Api-Key header required.
+Parameters:
+    - province_id (query, required): integer
+    - city_id (query, required): integer
+    - search (query): string
+    - include_public_banks (query): If send as TRUE, IranPyamak public number bank returned too
+Response: ApiResultPagedPhonebook
+
+### ارسال به بانک شماره
+POST https://api.iranpayamak.com/ws/v1/sms/bank
+Summary: Send to Number Bank
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - recipients: array
+    - line_number (required): string
+    - number_format (required): string
+    - schedule: string,null
+Request example:
+    {"text":"test message","recipients":[{"bank_id":1,"limit":50,"offset":0},{"bank_id":5,"limit":100,"offset":50}],"line_number":"98123123","number_format":"english","schedule":"2026-03-20T10:00:00Z"}
+Response: ApiResultNumber
+
+### لیستِ درخواست‌های LBS
+GET https://api.iranpayamak.com/ws/v1/lbs
+Summary: Get LBS Requests List
+Auth: Api-Key header required.
+
+### ساختِ درخواستِ LBS
+POST https://api.iranpayamak.com/ws/v1/lbs
+Summary: Create New LBS Request
+Auth: Api-Key header required.
+Request example:
+    "{\r\n    \"text\": \"test text\",\r\n    \"start_time\": 1742773823,\r\n    \"end_time\": 1742774823,\r\n    \"receiver_count\": 6000,\r\n    \"latitude\": 45,\r\n    \"longitude\": 90,\r\n    \"radius\": 1000,\r\n    \"address\": \"some address\",\r\n    \"dispatch_moment\": \"حضور\", // 'ورود', 'حضور', 'خروج'\r\n    \"receiver_gender\": \"آقا\", // 'همه', 'آقا', 'خانم'\r\n    \"receiver_age_from\": 12,\r\n    \"receiver_age_to\": 90,\r\n    \"device\": \"Android\", // 'همه', 'Android', 'IOS'\r\n}"
+
+### جزئیاتِ درخواستِ LBS
+GET https://api.iranpayamak.com/ws/v1/lbs/{lbsId}
+Summary: Show Single LBS Request Details
+Auth: Api-Key header required.
+Parameters:
+    - lbsId (path, required): string
+
+### ویرایشِ درخواستِ LBS
+PUT https://api.iranpayamak.com/ws/v1/lbs/{lbsId}
+Summary: Edit LBS Request
+Auth: Api-Key header required.
+Parameters:
+    - lbsId (path, required): string
+Request example:
+    "{\r\n    \"text\": \"test text\",\r\n    \"start_time\": 1742773823,\r\n    \"end_time\": 1742774823,\r\n    \"receiver_count\": 10000,\r\n    \"latitude\": 45,\r\n    \"longitude\": 90,\r\n    \"radius\": 1000,\r\n    \"address\": \"some address\",\r\n    \"dispatch_moment\": \"حضور\", // 'ورود', 'حضور', 'خروج'\r\n    \"receiver_gender\": \"مرد\", // 'همه', 'مرد', 'زن'\r\n    \"receiver_age_from\": 12,\r\n    \"receiver_age_to\": 90,\r\n    \"device\": \"Android\", // 'همه', 'Android', 'IOS'\r\n}"
+
+### لغوِ درخواستِ LBS
+PATCH https://api.iranpayamak.com/ws/v1/lbs/{lbsId}/cancel
+Summary: Cancel LBS Request
+Auth: Api-Key header required.
+Parameters:
+    - lbsId (path, required): string
+
+### استان‌ها (ارسال منطقه‌ای)
+GET https://api.iranpayamak.com/ws/v1/sms/bulk/get-provinces
+Summary: Get Provinces
+Auth: Api-Key header required.
+
+### شهرستان‌ها (ارسال منطقه‌ای)
+GET https://api.iranpayamak.com/ws/v1/sms/bulk/get-counties
+Summary: Get Counties
+Auth: Api-Key header required.
+Parameters:
+    - province_id (query): integer
+
+### شهرها (ارسال منطقه‌ای)
+GET https://api.iranpayamak.com/ws/v1/sms/bulk/get-cities
+Summary: Get Cities
+Auth: Api-Key header required.
+Parameters:
+    - county_id (query): integer
+
+### تعداد گیرندهٔ منطقه‌ای
+GET https://api.iranpayamak.com/ws/v1/sms/bulk/get-receiver-count
+Summary: Get Receiver Count
+Auth: Api-Key header required.
+Parameters:
+    - province_id (query): 1
+    - county_id (query): 1
+    - city_id (query): 1
+    - postal_code (query): 471
+    - gender_id (query): 1: man,2: Female ,3: Company
+    - operator (query): 1: hamrahaval , 2: irancell , 3: others
+    - age_from (query): 1380
+    - age_to (query): 1381
+    - number_prefix (query): 912
+
+### ارسال منطقه‌ای (انبوه)
+POST https://api.iranpayamak.com/ws/v1/sms/bulk/send
+Summary: Send Bulk SMS
+Auth: Api-Key header required.
+Parameters:
+    - Content-Type (header): string
+Request example:
+    "{\n  \"filters\": [\n    {\n      \"province_id\": 30,\n      \"county_id\": 343,\n      \"city_id\": 993,\n      \"postal_code\": \"\",\n      \"gender_id\": 2,\n      \"operator\": 3,\n      \"age_from\": \"\",\n      \"age_to\": \"\",\n      \"number_prefix\": \"911\",\n      \"row_from\": 0,\n      \"row_count\": 2\n    }\n  ],\n  \"text\": \"پیام تستی از وبسرویس\",\n  \"line_number\": \"2191307530\",\n  \"number_format\": \"persian\",\n  \"schedule\": \"\",\n}"
+
+### ارسال نمونه (تست به خودت)
+POST https://api.iranpayamak.com/ws/v1/sms/sample
+Summary: Send Sample SMS
+Description: Send a sample of message to the account owner
+Auth: Api-Key header required.
+Request example:
+    "{\n    \"text\": \"test text\",\n    \"line_number\": \"50002178584000\",\n    \"number_format\": \"english\",\n    //\"schedule\": \"2025-08-20 15:30:00\", // nullable(chosen time to send)\n}"
+Response: ApiResultNumber
+
+### ارسال پیامک پترن
+POST https://api.iranpayamak.com/ws/v1/sms/pattern
+Summary: Send Pattern-Based SMS
+Description: Send a pattern-based message, the pattern UID must be creadted and get from user panel.
+Auth: Api-Key header required.
+Request body fields:
+    - code (required): string
+    - recipient (required): string — Like: 09120000000
+    - attributes: array
+    - line_number (required): string
+    - number_format (required): string — english | persian
+    - schedule: string — Maybe it must be null for patterns
+Request example:
+    {"code":"SJ3FgPrE0C","attributes":{"var1":"1","var2":"2"},"recipient":"09120000000","line_number":"50002178584000","number_format":"english"}
+Response: ApiResultNumber
+
+### محاسبهٔ هزینهٔ نظیربه‌نظیر
+POST https://api.iranpayamak.com/ws/v1/sms/calculate-cost/peer-to-peer
+Summary: Calculate Send SMS Peer To Peer
+Description: This API used for calculate cost for this SMS Type:
+Simple | Sample | PostalCode | Pattern
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - receiver_count (required): integer
+    - line_number (required): string
+    - number_format (required): string
+Request example:
+    {"line_number":"2191307530","number_format":"persian","peers":[{"text":"متن پیام اول","receiver_count":3},{"text":"متن پیام دوم","receiver_count":1}]}
+
+### مخاطبینِ دفترچه تلفن
+GET https://api.iranpayamak.com/ws/v1/phone_book_data
+Summary: Get Phonebook Contacts
+Description: Get paged phonebook data for a specific phonebook
+Auth: Api-Key header required.
+Parameters:
+    - page (query): Page number
+    - limit (query): Number of items per page
+    - phone_book_id (query): The phonebook Id
+    - search (query): Search parameter
+Response: ApiResultPagedPhonebookData
+
+### افزودن مخاطب
+POST https://api.iranpayamak.com/ws/v1/phone_book_data
+Summary: Add New Contact
+Auth: Api-Key header required.
+Request example:
+    {"phone_book_id":33,"phone_book_data_id":1,"prefix":"man","mobile":"09123456781","name":"test name","attributes":[{"attribute_id":5,"value":"1378/01/24"},{"attribute_id":8,"value":"Tehran"}]}
+
+### افزودن گروهیِ مخاطب
+POST https://api.iranpayamak.com/ws/v1/phone_book_data/bulk-upsert
+Summary: Add Bulk Contact
+Description: It used to import contacts to a phonebook with an {Object}.
+Max contacts can add by Object is 500 in each reques.
+Auth: Api-Key header required.
+Request example:
+    {"phone_book_id":86292,"items":[{"prefix":"man","mobile":"09123456781","name":"test name","attributes":[{"attribute_id":2,"value":"2061207342"},{"attribute_id":3,"value":"test"}]}]}
+
+### افزودن مخاطب از اکسل
+POST https://api.iranpayamak.com/ws/v1/phone_book_data/excel-upsert
+Summary: Add Excel Contact
+Description: It used to import contacts to a phonebook with Excel.
+To use with Excel you must get exaple Excel with another existed endpoint.
+No limit to import with Excel.
+Auth: Api-Key header required.
+
+### حذف مخاطب
+DELETE https://api.iranpayamak.com/ws/v1/phone_book_data/{id}
+Summary: Delete Contact
+Auth: Api-Key header required.
+Parameters:
+    - id (path, required): string
+
+### نمونهٔ اکسلِ مخاطبین
+GET https://api.iranpayamak.com/example/phone-book/{phone_book}/data.xlsx
+Summary: Get Bulk Excel Sample
+Description: This endpoint used to get an Excel sample file for each phonebook by its ID.
+Auth: Api-Key header required.
+Parameters:
+    - phone_book (path, required): string
+
+### ویژگی‌های دفترچه تلفن
+GET https://api.iranpayamak.com/ws/v1/phone_book_attribute
+Summary: Get Phonebook Attributes
+Description: Get paged list of phonebook attributes
+Auth: Api-Key header required.
+Parameters:
+    - page (query): Page number
+    - limit (query): Number of items per page
+    - type (query): date | number | string
+    - search (query): string
+Response: ApiResultPagedPhonebookAttribute
+
+### ساخت ویژگیِ دفترچه تلفن
+POST https://api.iranpayamak.com/ws/v1/phone_book_attribute
+Summary: Create New Phonebook Attribute
+Description: Create a new phonebook attribute like birthdate, national code and etc
+Auth: Api-Key header required.
+Request body fields:
+    - title (required): string
+    - type (required): string
+Request example:
+    {"title":"test attribute","type":"string"}
+Response: ApiResultNumber
+
+### لیست دفترچه‌های تلفن
+GET https://api.iranpayamak.com/ws/v1/phone_book
+Summary: Get Phonebooks
+Description: Get paged list of phonebooks
+Auth: Api-Key header required.
+Parameters:
+    - page (query): Page number
+    - limit (query): Number of items per page
+Response: ApiResultPagedPhonebook
+
+### ساخت دفترچه تلفن
+POST https://api.iranpayamak.com/ws/v1/phone_book
+Summary: Create New Phonebook
+Auth: Api-Key header required.
+Request body fields:
+    - title (required): string
+    - attributes: array
+Request example:
+    {"title":"test title","attributes":[2]}
+Response: ApiResultNumber
+
+### ویرایش دفترچه تلفن
+PUT https://api.iranpayamak.com/ws/v1/phone_book/{id}
+Summary: Update Phonebook
+Auth: Api-Key header required.
+Parameters:
+    - id (path, required): string
+Request body fields:
+    - title (required): string
+    - attributes: array
+Request example:
+    {"title":"updated title","attributes":[1,3]}
+Response: ApiResultNumber
+
+### لیست پترن‌ها
+GET https://api.iranpayamak.com/ws/v1/patterns
+Summary: Get List of User's Patterns
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - description: string
+    - shared (required): boolean
+    - website (required): string
+    - attributes: array
+Request example:
+    "{\r\n    \"search\": \"\", // nullable|string\r\n    \"staus\": \"active\", // nullable|in:pending,rejected,active\r\n    \"share\": 1, // 'nullable|boolean'\r\n    \"sort_by\":  \"updated_at\", // 'nullable|string|in:created_at,updated_at'\r\n    \"sort_type\":  \"desc\", // 'nullable|string|in:asc,desc'\r\n}"
+Response: ApiResultString
+
+### ساخت پترن
+POST https://api.iranpayamak.com/ws/v1/patterns
+Summary: Create New Pattern
+Description: Create a new pattern with API
+Auth: Api-Key header required.
+Request body fields:
+    - text (required): string
+    - description (required): string — nullable
+    - share (required): integer — boolean
+    - website (required): string
+    - category (required): integer — 1 = otp, 2 = club, 3 = order, 255 = others
+    - vars (required): array
+Request example:
+    {"text":"test text %var%, %var2%","description":"test desc","share":1,"website":"example.com","category":1,"vars":[{"var":"var","length":12,"type":"int"},{"var":"var2","length":12,"type":"int"}]}
+Response: ApiResultString
+
+### جزئیات پترن
+GET https://api.iranpayamak.com/ws/v1/patterns/{code}
+Summary: Get Pattern Details
+Description: This endpoint help to get a pattern by its "code"
+Auth: Api-Key header required.
+Parameters:
+    - code (path, required): string
+Request body fields:
+    - text (required): string
+    - description: string
+    - shared (required): boolean
+    - website (required): string
+    - attributes: array
+Request example:
+    ""
+Response: ApiResultString
+
+### ویرایش پترن
+PUT https://api.iranpayamak.com/ws/v1/patterns/{code}
+Summary: Edit Pattern
+Auth: Api-Key header required.
+Parameters:
+    - code (path, required): string
+Request body fields:
+    - text (required): string
+    - description: string
+    - shared (required): boolean
+    - website (required): string
+    - attributes: array
+Request example:
+    {"text":"test text %var%, %var2%","description":"test desc","share":1,"website":"example.com","vars":[{"var":"var","length":12,"type":"int"},{"var":"var2","length":12,"type":"int"}]}
+Response: ApiResultString
+
+### دانلودِ پیوستِ تیکت
+GET https://api.iranpayamak.com/ws/v1/ticket/file/download
+Summary: Download Ticket Attached File
+Auth: Api-Key header required.
+Parameters:
+    - ticket_message_id (query, required): string
+    - file_index (query, required): string
+
+### لیستِ تیکت‌ها
+GET https://api.iranpayamak.com/ws/v1/ticket
+Summary: Get List of Tickets
+Auth: Api-Key header required.
+Parameters:
+    - search (query): string
+    - status (query): pending | referred | closed | asked | answered
+    - support_department_id (query): string
+
+### ساختِ تیکت
+POST https://api.iranpayamak.com/ws/v1/ticket
+Summary: Create New Ticket
+Auth: Api-Key header required.
+
+### مکالماتِ تیکت
+GET https://api.iranpayamak.com/ws/v1/ticket/{id}
+Summary: Show Ticket Conversations
+Auth: Api-Key header required.
+Parameters:
+    - id (path, required): string
+
+### پاسخ به تیکت
+POST https://api.iranpayamak.com/ws/v1/ticket/replay
+Summary: Replay to Ticket
+Auth: Api-Key header required.
+
+### بستنِ تیکت
+POST https://api.iranpayamak.com/ws/v1/ticket/closed
+Summary: Close Ticket
+Auth: Api-Key header required.
+Request body fields:
+    - ticket_id (required): integer
+
+### پرداختِ سفارش
+POST https://api.iranpayamak.com/ws/v1/orders/pay
+Summary: Pay Created Order
+Auth: Api-Key header required.
+
+### اعمالِ کدِ تخفیف
+POST https://api.iranpayamak.com/ws/v1/orders/apply-discount
+Summary: Apply Discount on Order
+Auth: Api-Key header required.
+
+### لغوِ سفارش
+POST https://api.iranpayamak.com/ws/v1/orders/cancel
+Summary: Cancel an Order
+Auth: Api-Key header required.
+
+### گزارش کلی ارسال‌ها
+GET https://api.iranpayamak.com/ws/v1/send_request
+Summary: Get Send Requests
+Description: Get paged list of phonebooks
+Auth: Api-Key header required.
+Parameters:
+    - search (query): string
+    - status (query): init | pending-approval | insufficient-balance | cancelled | rejected | in-queue | sent
+    - line_id (query): integer
+    - page (query): Page number
+    - limit (query): Number of items per page
+Response: ApiResultPagedPhonebook
+
+### جزئیات یک ارسال
+GET https://api.iranpayamak.com/ws/v1/send_request/{send_request_id}
+Summary: Show Send Request Details
+Description: Get paged list of phonebooks
+Auth: Api-Key header required.
+Parameters:
+    - send_request_id (path, required): string
+Response: ApiResultPagedPhonebook
+
+### آیتم‌های گزارش ارسال
+GET https://api.iranpayamak.com/ws/v1/send_request/{send_request_id}/items
+Summary: Get Send Request Items
+Description: Get paged list of phonebooks
+Auth: Api-Key header required.
+Parameters:
+    - send_request_id (path, required): string
+    - search (query): string
+    - status (query): not-started | in-queue | sent | send-failure | delivered | delivery-failure | delivery-undetermined | system-error | blacklist
+    - page (query): Page number
+    - limit (query): Number of items per page
+Response: ApiResultPagedPhonebook
+
+### فهرستِ استان‌ها
+GET https://api.iranpayamak.com/provinces
+Summary: Get Provinces List
+Auth: Api-Key header required.
+Parameters:
+    - has_any_banks (query): If send as TRUE, only banks with at least ONE namber bank returned.
+Response: ApiResultPagedPhonebook
+
+### فهرستِ شهرهای استان
+GET https://api.iranpayamak.com/cities
+Summary: Get Cities List of Provinces
+Auth: Api-Key header required.
+Parameters:
+    - province_id (query, required): string
+    - has_any_banks (query): If send as TRUE, only banks with at least ONE namber bank returned.
+Response: ApiResultPagedPhonebook
+
+### پیام‌های دریافتی (صندوق ورودی)
+GET https://api.iranpayamak.com/ws/v1/inbox
+Summary: Get Paged Inbox Messages
+Auth: Api-Key header required.
+Parameters:
+    - page (query): Page number
+    - limit (query): Number of items per page
+Response: ApiResultPagedInbox
+
+================================================================
+## روش‌های بدونِ کدنویسی (Legacy / no-code) — برای نرم‌افزارهای حسابداری
+================================================================
+در این روش‌ها uname = نام کاربری پنل و pass = «کلید دسترسی» (نه رمز عبور).
+
+### ارسال ساده با URL (GET)
+https://legacy-support.farazsms.com/class/sms/webservice/send_url.php?from=90008361&to=09120000000&msg=YOUR_TEXT&uname=USERNAME&pass=ACCESS_KEY
+    from = خط فرستنده (پیش‌فرض 90008361) | to = گیرنده | msg = متن | uname = نام کاربری | pass = کلید دسترسی
+
+### ارسال پترن با URL (OTP، آنی)
+https://legacy-support.farazsms.com/patterns/pattern?username=USERNAME&password=ACCESS_KEY&pid=PATTERN_ID&fnum=90008361&tnum=09120000000&p1=code&v1=12345
+    pid = شناسه پترن | fnum = فرستنده | tnum = گیرنده | p1/v1 = نام متغیر/مقدار (p2/v2 … قابل افزودن)
+
+### هلو (Holoo)
+GET:  https://legacy-support.farazsms.com/holoo/v1
+POST: https://legacy-support.farazsms.com/holoo/v2
+    «فراز اس ام اس» را به‌عنوان سرویس‌دهنده اضافه کنید؛ نام کاربری=نام کاربری پنل، رمز=کلید دسترسی، فرستنده=90008361، نوع وب‌سرویس=GET.
+
+### ته‌حساب (Tehesab)
+https://legacy-support.farazsms.com/class/sms/webservice/send_url.php?from=90008361&to=[M1]&msg=[M2]&uname=YOUR-USERNAME&pass=YOUR-API-KEY
+    [M1] = گیرنده | [M2] = متن پیام
+
+---
+Generated from OpenAPI 3.1 spec. Interactive reference: https://panel.iranpayamak.com/web-service/docs

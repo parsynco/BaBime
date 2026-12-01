@@ -1,0 +1,92 @@
+@page "/admin/integrations"
+@using Babimeh.Domain.Inquiries
+@using Babimeh.Infrastructure.Inquiries
+@model Babimeh.Web.Pages.Admin.IntegrationsModel
+@{
+    Layout = "_AdminLayout";
+    var stateClass = (CircuitState state) => state switch
+    {
+        CircuitState.Open => "bg-red-50 text-red-700 border-red-200",
+        CircuitState.HalfOpen => "bg-amber-50 text-amber-800 border-amber-200",
+        _ => "bg-emerald-50 text-emerald-700 border-emerald-200",
+    };
+    var stateLabel = (CircuitState state) => state switch
+    {
+        CircuitState.Open => "باز",
+        CircuitState.HalfOpen => "نیمه‌باز",
+        _ => "بسته",
+    };
+}
+
+<div class="mx-auto max-w-5xl space-y-5">
+    <div>
+        <p class="text-xs text-ink-muted">
+            <a href="/admin" class="text-brand hover:underline">داشبورد</a>
+            <span aria-hidden="true">/</span>
+            <span>یکپارچگی‌ها</span>
+        </p>
+        <h1 class="mt-1 text-xl font-bold sm:text-2xl">سلامت Adapterها و Circuit Breaker</h1>
+        <p class="mt-1.5 text-sm text-ink-muted">
+            وضعیت جاری هر سرویس استعلام و تاریخچه تغییرات ۲۴ ساعت گذشته؛ شمارش خطاها مربوط به امروز (UTC) است.
+        </p>
+    </div>
+
+    <section class="grid gap-3 sm:grid-cols-3" data-circuit-summary>
+        @foreach (var service in Model.Health.Services)
+        {
+            var kind = Enum.TryParse<VerificationServiceKind>(service.Kind, out var parsed)
+                ? parsed
+                : VerificationServiceKind.Identity;
+            var state = Model.States.TryGetValue(kind, out var current) ? current : CircuitState.Closed;
+            <article class="rounded-2xl border border-line bg-surface p-4">
+                <p class="text-sm font-bold">@IntegrationsModel.ServiceLabel(kind)</p>
+                <span class="mt-2 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold @stateClass(state)" data-circuit-state="@state">
+                    @stateLabel(state)
+                </span>
+                <dl class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] text-ink-muted">
+                    <div class="rounded-lg bg-surface-muted px-2 py-2">
+                        <dt>موفق</dt>
+                        <dd class="mt-0.5 text-sm font-bold text-ink">@service.Success</dd>
+                    </div>
+                    <div class="rounded-lg bg-surface-muted px-2 py-2">
+                        <dt>ناموفق</dt>
+                        <dd class="mt-0.5 text-sm font-bold text-red-700">@service.Failed</dd>
+                    </div>
+                    <div class="rounded-lg bg-surface-muted px-2 py-2">
+                        <dt>در دسترس نبود</dt>
+                        <dd class="mt-0.5 text-sm font-bold text-amber-700">@service.Unavailable</dd>
+                    </div>
+                </dl>
+                <p class="mt-3 text-[11px] text-ink-muted">
+                    نرخ موفقیت:
+                    <span class="font-semibold text-ink">@(service.SuccessPercent is { } percent ? $"{percent}٪" : "—")</span>
+                </p>
+            </article>
+        }
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm font-bold">تاریخچه تغییر وضعیت (۲۴ ساعت اخیر)</h2>
+        </div>
+        @if (Model.History.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">در ۲۴ ساعت گذشته تغییر وضعیتی ثبت نشده است.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-line">
+                @foreach (var change in Model.History)
+                {
+                    <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-5">
+                        <span class="font-semibold">@IntegrationsModel.ServiceLabel(change.Kind)</span>
+                        <span class="text-ink-muted">
+                            @stateLabel(change.From) ← @stateLabel(change.To)
+                        </span>
+                        <span class="text-ink-muted" dir="ltr">@change.At.ToString("yyyy-MM-dd HH:mm")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

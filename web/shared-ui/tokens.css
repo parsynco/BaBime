@@ -1,0 +1,125 @@
+/*
+ * Babimeh - Design tokens (single source of truth)
+ * Dana is the UI typeface; Dana ExtraLight (200) is the default body weight.
+ * Dana font files are commercial and must not be committed to the repository.
+ */
+
+/* Dana ExtraLight - default body weight */
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-extralight.woff2") format("woff2"),
+       url("/fonts/dana/dana-extralight.woff") format("woff");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Dana Light - secondary light weight */
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-light.woff2") format("woff2"),
+       url("/fonts/dana/dana-light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-regular.woff2") format("woff2"),
+       url("/fonts/dana/dana-regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-medium.woff2") format("woff2"),
+       url("/fonts/dana/dana-medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-demibold.woff2") format("woff2"),
+       url("/fonts/dana/dana-demibold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-bold.woff2") format("woff2"),
+       url("/fonts/dana/dana-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Brand - overridable at runtime by tenant */
+  --brand-primary: #0f6f5c;
+  --brand-secondary: #f2b544;
+  --brand-primary-hover: color-mix(in srgb, var(--brand-primary) 86%, #000);
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 8%, #fff);
+
+  /* Platform constants (light theme) */
+  --brand-50: #ecf8f4;
+  --brand-100: #d1eee6;
+  --brand-500: #0f6f5c;
+  --brand-600: #0c5f50;
+  --brand-700: #0a4e42;
+
+  /* Surface / text */
+  --surface: #ffffff;
+  --surface-muted: #f6f8f7;
+  --surface-raised: #ffffff;
+  --border: #e4e9e7;
+  --ink: #0e1b17;
+  --ink-muted: #5c6b66;
+
+  /* Status */
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b42318;
+
+  /* Shape */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Type */
+  --font-sans: "Dana", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Depth */
+  --shadow-card: 0 1px 2px rgb(14 27 23 / 0.04), 0 8px 24px rgb(14 27 23 / 0.06);
+}
+
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 200;
+}
+
+/* Technical numbers (plate, national ID, amount) always LTR with Latin numerals */
+.numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+::selection {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.vs
+.idea
+.vscode
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+artifacts
+docs
+text.txt
+src/Babimeh.Web/wwwroot/app
+src/Babimeh.Web/wwwroot/issuer
+src/Babimeh.Web/wwwroot/css/site.css
+src/Babimeh.Web/wwwroot/css/tokens.css
+src/Babimeh.Web/wwwroot/lib/fontawesome

@@ -1,0 +1,28 @@
+digraph DFD{
+ graph[rankdir=TB, fontname="DejaVu Sans", labelloc=t, fontsize=20, pad=0.4, nodesep=0.5, ranksep=1.1, splines=true, ranksep=0.6, label="جریان داده انتها-به-انتها — از استعلام تا صدور بیمه‌نامه"];
+ node[fontname="DejaVu Sans", fontsize=12]; edge[fontname="DejaVu Sans", fontsize=10, color="#555555", arrowsize=0.8];
+ S1 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="ورود به پنل با برندینگ tenant\n(تم از D1)"];
+ S2 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="ورود پلاک + کد ملی مالک"];
+ S3 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="اجرای موازی VER-01..03 (۲.۰)"];
+ S4 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="پیش‌بررسی انتقال تخفیف (۳.۰) — در صورت انتخاب"];
+ S5 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="نمایش شرکت‌ها و مبالغ (۴.۰)"];
+ S6 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="انتخاب شرکت و پرداخت (۵.۰)"];
+ S7 [shape=box, style="rounded,filled", fillcolor="#DEEBF7", color="#2F5496", label="همه استعلام‌ها موفق و بدون نیاز به بررسی؟"];
+ S7 [shape=diamond, style=filled, fillcolor="#FFF2CC", color="#BF9000"];
+ A [shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235", label="صدور خودکار از طریق API بیمه‌گر (۶.۰)"];
+ B [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11", label="ارجاع به صف کارشناس (D12)\nتأیید / رد / درخواست مدارک"];
+ Z [shape=box, style="rounded,filled", fillcolor="#C6E0B4", color="#548235", label="دریافت بیمه‌نامه PDF + پیامک (۷.۰)"];
+ X [shape=box, style="rounded,filled", fillcolor="#F8CBAD", color="#C00000", label="توقف + پیام خطای مشخص\n(مثلاً هویت یا کد پستی نامعتبر)"];
+ S1 -> S2 [label=""];
+ S2 -> S3 [label=""];
+ S3 -> S4 [label=""];
+ S4 -> S5 [label=""];
+ S5 -> S6 [label=""];
+ S6 -> S7 [label=""];
+ S7 -> A [label="بله"];
+ S7 -> B [label="خیر"];
+ A -> Z [label=""];
+ B -> A [label="تأیید"];
+ B -> X [label="رد"];
+ S3 -> X [label="VER-01 ناموفق", style="dashed", constraint="false"];
+}

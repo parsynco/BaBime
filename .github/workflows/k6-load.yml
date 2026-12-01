@@ -1,0 +1,30 @@
+name: K6 Load Test
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # Weekly on Monday 2am UTC
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: 'Test duration in minutes'
+        required: false
+        default: '5'
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run k6 load test
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: ops/k6/tenant-load-test.js
+          flags: --out json=results.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-results
+          path: results.json

@@ -1,0 +1,593 @@
+@page "/admin/reports"
+@using System.Globalization
+@model Babimeh.Web.Pages.Admin.ReportsModel
+@{
+    Layout = "_AdminLayout";
+    var rial = (long amount) => amount.ToString("N0", CultureInfo.InvariantCulture) + " ریال";
+    var approvalRate = Model.Reliability.Inquiries == 0
+        ? (int?)null
+        : (int)Math.Round(100m * Model.Reliability.Approved / Model.Reliability.Inquiries, MidpointRounding.AwayFromZero);
+    Func<int?, string> growthText = value => value is null ? "—" : value > 0 ? $"+{value}٪" : $"{value}٪";
+    Func<long?, string> revenueGrowthText = value => value is null ? "—" : value > 0 ? $"+{value}٪" : $"{value}٪";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <p class="text-xs text-ink-muted">
+                <a asp-page="/Admin" class="text-brand hover:underline">داشبورد</a>
+                <span aria-hidden="true">/</span>
+                <span>گزارش‌ها</span>
+            </p>
+            <h1 class="mt-1 text-xl font-bold sm:text-2xl">گزارش‌های عملیاتی «@Model.TenantName»</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                بازه <span dir="ltr">@Model.FromDate.ToString("yyyy/MM/dd") – @Model.UntilDate.ToString("yyyy/MM/dd")</span> · فقط داده همین کارگزاری؛ خروجی شامل اطلاعات هویتی مشتری نیست.
+            </p>
+        </div>
+        <a asp-page="/Admin/Reports"
+           asp-page-handler="ExportCsv"
+           asp-route-tenant="@Model.TenantCode"
+           asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+           asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+           asp-route-status="@Model.Status"
+           asp-route-company="@Model.Company"
+           class="inline-flex w-fit items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+           data-report-export>
+            <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+            خروجی CSV
+        </a>
+    </div>
+
+    <form method="get" class="rounded-2xl border border-line bg-surface p-4 sm:p-5" data-report-filter>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            @if (Model.IsPlatformAdmin)
+            {
+                <label class="block text-xs text-ink-muted">
+                    کارگزاری
+                    <select name="tenant" class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink">
+                        @foreach (var tenant in Model.Tenants)
+                        {
+                            <option value="@tenant.Code" selected="@(tenant.Code == Model.TenantCode)">@tenant.Branding.DisplayName</option>
+                        }
+                    </select>
+                </label>
+            }
+            <label class="block text-xs text-ink-muted">
+                از تاریخ
+                <input type="date" name="from" value="@Model.FromDate.ToString("yyyy-MM-dd")" dir="ltr"
+                       class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" />
+            </label>
+            <label class="block text-xs text-ink-muted">
+                تا تاریخ
+                <input type="date" name="until" value="@Model.UntilDate.ToString("yyyy-MM-dd")" dir="ltr"
+                       class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" />
+            </label>
+            <label class="block text-xs text-ink-muted">
+                وضعیت
+                <select name="status" class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink">
+                    <option value="">همه وضعیت‌ها</option>
+                    @foreach (var option in Model.StatusOptions)
+                    {
+                        <option value="@option.Value" selected="@(option.Value == Model.Status)">@option.Label</option>
+                    }
+                </select>
+            </label>
+            <label class="block text-xs text-ink-muted">
+                شرکت بیمه
+                <select name="company" class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink">
+                    <option value="">همه شرکت‌ها</option>
+                    @foreach (var company in Model.Companies)
+                    {
+                        <option value="@company.Code" selected="@(company.Code == Model.Company)">@company.Name</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">
+                اعمال فیلتر
+            </button>
+            <a asp-page="/Admin/Reports" asp-route-tenant="@Model.TenantCode"
+               class="rounded-lg border border-line px-4 py-2 text-sm text-ink-muted transition hover:bg-surface-muted">
+                بازه ۳۰ روز اخیر
+            </a>
+            <span class="text-xs text-ink-muted">
+                @Model.Report.TotalCount پرونده در این بازه
+            </span>
+        </div>
+    </form>
+
+    @if (Model.IsPlatformAdmin)
+    {
+        <section class="rounded-2xl border border-line bg-surface" aria-labelledby="platform-title" data-platform-report>
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
+                <div>
+                <h2 id="platform-title" class="text-sm font-bold">گزارش سراسری کارگزاری‌ها</h2>
+                <p class="mt-1 text-xs text-ink-muted">
+                    مقایسه همه کارگزاری‌ها در بازه انتخابی با رشد نسبت به دوره قبل
+                    (<span dir="ltr">@Model.Platform.PreviousFrom.ToString("yyyy/MM/dd")</span> تا
+                    <span dir="ltr">@Model.Platform.PreviousTo.ToString("yyyy/MM/dd")</span>)؛ درآمد یعنی جمع صورتحساب‌های صادرشده پلتفرم و بدون داده هویتی مشتری است (FR-REP-006).
+                </p>
+                </div>
+                <a asp-page="/Admin/Reports"
+                   asp-page-handler="ExportPlatformCsv"
+                   asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+                   asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+                   class="inline-flex w-fit items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-muted"
+                   data-platform-export>
+                    <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+                    خروجی CSV
+                </a>
+            </div>
+
+
+            <div class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5">
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">پرونده‌های همه کارگزاری‌ها</p>
+                    <p class="mt-1 text-xl font-bold" data-platform-cases>@Model.Platform.TotalCases.ToString("N0", CultureInfo.InvariantCulture)</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted">رشد: @growthText(Model.Platform.CasesGrowthPercent)</p>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">بیمه‌نامه صادرشده</p>
+                    <p class="mt-1 text-xl font-bold text-brand">@Model.Platform.TotalIssued.ToString("N0", CultureInfo.InvariantCulture)</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted">حق بیمه: <span dir="ltr">@rial(Model.Platform.TotalIssuedAmount)</span></p>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">درآمد پلتفرم</p>
+                    <p class="mt-1 text-lg font-bold" dir="ltr" data-platform-revenue>@rial(Model.Platform.TotalRevenue)</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted" data-platform-growth>رشد: @revenueGrowthText(Model.Platform.RevenueGrowthPercent)</p>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">کارگزاری فعال</p>
+                    <p class="mt-1 text-xl font-bold">@Model.Platform.Tenants.Count.ToString("N0", CultureInfo.InvariantCulture)</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted">در جدول زیر per کارگزاری</p>
+                </div>
+            </div>
+
+            @if (Model.Platform.Tenants.Count > 0)
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm" data-platform-table>
+                        <thead class="bg-surface-muted text-xs text-ink-muted">
+                            <tr>
+                                <th class="px-4 py-2.5 font-medium">کارگزاری</th>
+                                <th class="px-4 py-2.5 font-medium">پلن</th>
+                                <th class="px-4 py-2.5 font-medium">کاربر فعال</th>
+                                <th class="px-4 py-2.5 font-medium">پرونده</th>
+                                <th class="px-4 py-2.5 font-medium">صادرشده</th>
+                                <th class="px-4 py-2.5 font-medium">حق بیمه صدور</th>
+                                <th class="px-4 py-2.5 font-medium">درآمد</th>
+                                <th class="px-4 py-2.5 font-medium">رشد پرونده</th>
+                                <th class="px-4 py-2.5 font-medium">رشد درآمد</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach (var row in Model.Platform.Tenants)
+                            {
+                                <tr class="hover:bg-surface-muted/60" data-platform-row="@row.TenantCode">
+                                    <td class="px-4 py-2.5 font-medium">
+                                        <a asp-page="/Admin/Reports" asp-route-tenant="@row.TenantCode"
+                                           asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+                                           asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+                                           class="text-brand hover:underline">@row.TenantName</a>
+                                        <span class="block text-[11px] text-ink-muted" dir="ltr">@row.TenantCode</span>
+                                    </td>
+                                    <td class="px-4 py-2.5 text-xs">@(row.PlanName ?? "—")</td>
+                                    <td class="px-4 py-2.5" dir="ltr">@row.ActiveUsers.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5" dir="ltr">@row.Cases.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5 text-emerald-700" dir="ltr">@row.Issued.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5 text-xs" dir="ltr">@rial(row.IssuedAmount)</td>
+                                    <td class="px-4 py-2.5 font-semibold" dir="ltr">@rial(row.Revenue)</td>
+                                    <td class="px-4 py-2.5 text-xs @(row.CasesGrowthPercent < 0 ? "text-red-700" : "text-emerald-700")" dir="ltr">@growthText(row.CasesGrowthPercent)</td>
+                                    <td class="px-4 py-2.5 text-xs @(row.RevenueGrowthPercent < 0 ? "text-red-700" : "text-emerald-700")" dir="ltr">@revenueGrowthText(row.RevenueGrowthPercent)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="bg-surface-muted text-xs font-semibold">
+                            <tr>
+                                <td class="px-4 py-2.5" colspan="3">جمع کل</td>
+                                <td class="px-4 py-2.5" dir="ltr">@Model.Platform.TotalCases.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5" dir="ltr">@Model.Platform.TotalIssued.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5" dir="ltr">@rial(Model.Platform.TotalIssuedAmount)</td>
+                                <td class="px-4 py-2.5" dir="ltr">@rial(Model.Platform.TotalRevenue)</td>
+                                <td class="px-4 py-2.5" dir="ltr">@growthText(Model.Platform.CasesGrowthPercent)</td>
+                                <td class="px-4 py-2.5" dir="ltr">@revenueGrowthText(Model.Platform.RevenueGrowthPercent)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="خلاصه گزارش">
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">پرونده‌های بازه</p>
+            <p class="mt-1 text-2xl font-bold" data-report-total>@Model.Report.TotalCount.ToString("N0", CultureInfo.InvariantCulture)</p>
+            <p class="mt-0.5 text-[11px] text-ink-muted">سفارش ایجادشده در بازه فیلتر</p>
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">بیمه‌نامه صادرشده</p>
+            <p class="mt-1 text-2xl font-bold text-brand">@Model.Report.IssuedCount.ToString("N0", CultureInfo.InvariantCulture)</p>
+            <p class="mt-0.5 text-[11px] text-ink-muted">
+                نرخ صدور
+                @(Model.Report.TotalCount == 0 ? "—" : $"{(int)Math.Round(100m * Model.Report.IssuedCount / Model.Report.TotalCount)}٪")
+            </p>
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">مبلغ صدور (حق بیمه)</p>
+            <p class="mt-1 text-lg font-bold" dir="ltr">@rial(Model.Report.IssuedAmount)</p>
+            <p class="mt-0.5 text-[11px] text-ink-muted">فقط سفارش‌های Issued</p>
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">نرخ تأیید استعلام</p>
+            <p class="mt-1 text-2xl font-bold" data-report-approval>@(approvalRate is null ? "—" : $"{approvalRate}٪")</p>
+            <p class="mt-0.5 text-[11px] text-ink-muted">
+                @Model.Reliability.Inquiries.ToString("N0", CultureInfo.InvariantCulture) استعلام در بازه
+            </p>
+        </article>
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface" aria-labelledby="funnel-title" data-report-funnel>
+        <div class="border-b border-line px-4 py-3.5 sm:px-5">
+            <h2 id="funnel-title" class="text-sm font-bold">قیف تبدیل</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                روی استعلام‌های ایجادشده در همین بازه؛ درصدها نسبت به تعداد استعلام است (FR-REP-003).
+            </p>
+        </div>
+        <div class="grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5 sm:p-5">
+            <div class="rounded-xl bg-surface-muted p-3">
+                <p class="text-[11px] text-ink-muted">استعلام</p>
+                <p class="mt-1 text-xl font-bold" data-funnel-inquiries>@Model.Funnel.Inquiries.ToString("N0", CultureInfo.InvariantCulture)</p>
+                <p class="mt-0.5 text-[11px] text-ink-muted">۱۰۰٪</p>
+            </div>
+            <div class="rounded-xl bg-surface-muted p-3">
+                <p class="text-[11px] text-ink-muted">دریافت نرخ</p>
+                <p class="mt-1 text-xl font-bold" data-funnel-quoted>@Model.Funnel.Quoted.ToString("N0", CultureInfo.InvariantCulture)</p>
+                <p class="mt-0.5 text-[11px] text-ink-muted">@(Model.Funnel.QuotedPercent is null ? "—" : $"{Model.Funnel.QuotedPercent}٪")</p>
+            </div>
+            <div class="rounded-xl bg-surface-muted p-3">
+                <p class="text-[11px] text-ink-muted">سفارش</p>
+                <p class="mt-1 text-xl font-bold" data-funnel-ordered>@Model.Funnel.Ordered.ToString("N0", CultureInfo.InvariantCulture)</p>
+                <p class="mt-0.5 text-[11px] text-ink-muted">@(Model.Funnel.OrderedPercent is null ? "—" : $"{Model.Funnel.OrderedPercent}٪")</p>
+            </div>
+            <div class="rounded-xl bg-surface-muted p-3">
+                <p class="text-[11px] text-ink-muted">پرداخت موفق</p>
+                <p class="mt-1 text-xl font-bold" data-funnel-paid>@Model.Funnel.Paid.ToString("N0", CultureInfo.InvariantCulture)</p>
+                <p class="mt-0.5 text-[11px] text-ink-muted">@(Model.Funnel.PaidPercent is null ? "—" : $"{Model.Funnel.PaidPercent}٪")</p>
+            </div>
+            <div class="rounded-xl bg-surface-muted p-3">
+                <p class="text-[11px] text-ink-muted">بیمه‌نامه صادرشده</p>
+                <p class="mt-1 text-xl font-bold text-brand" data-funnel-issued>@Model.Funnel.Issued.ToString("N0", CultureInfo.InvariantCulture)</p>
+                <p class="mt-0.5 text-[11px] text-ink-muted">@(Model.Funnel.IssuedPercent is null ? "—" : $"{Model.Funnel.IssuedPercent}٪")</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface" aria-labelledby="usage-title" data-report-usage>
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
+            <div>
+                <h2 id="usage-title" class="text-sm font-bold">مصرف پلن و صورتحساب</h2>
+                <p class="mt-1 text-xs text-ink-muted">
+                    سقف کاربر و پرونده ماه جاری (UTC) و صورتحساب‌های صادرشده در بازه؛ مبالغ ریال و بدون داده هویتی مشتری است (FR-REP-005).
+                </p>
+            </div>
+            <a asp-page="/Admin/Reports"
+               asp-page-handler="ExportUsageCsv"
+               asp-route-tenant="@Model.TenantCode"
+               asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+               asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+               class="inline-flex w-fit items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-muted"
+               data-usage-export>
+                <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+                خروجی CSV
+            </a>
+        </div>
+
+        @if (!Model.UsageBilling.HasSubscription)
+        {
+            <div class="px-4 py-8 text-center text-sm text-ink-muted" data-usage-empty>
+                برای این کارگزاری اشتراکی ثبت نشده است؛ مدیر پلتفرم می‌تواند از «پلن‌ها و اشتراک» پلن را تخصیص دهد.
+            </div>
+        }
+        else
+        {
+            <div class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 sm:p-5">
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">پلن جاری</p>
+                    <p class="mt-1 text-base font-bold">@Model.UsageBilling.PlanName</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted">
+                        دوره @Model.UsageBilling.BillingPeriodLabel ·
+                        قیمت دوره:
+                        @(Model.UsageBilling.PeriodPrice is null ? "تعیین‌نشده" : rial(Model.UsageBilling.PeriodPrice.Value))
+                    </p>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">کاربران فعال</p>
+                    <p class="mt-1 text-xl font-bold" dir="ltr" data-usage-users>
+                        @Model.UsageBilling.ActiveUsers.ToString("N0", CultureInfo.InvariantCulture)
+                        <span class="text-xs font-normal text-ink-muted">/ @(Model.UsageBilling.MaxUsers?.ToString("N0", CultureInfo.InvariantCulture) ?? "نامحدود")</span>
+                    </p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full @(Model.UsageBilling.UsersAtLimit ? "bg-red-500" : "bg-brand")"
+                             style="width:@(Math.Min(Model.UsageBilling.UsersPercent ?? 0, 100))%"></div>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">پرونده‌های ماه جاری</p>
+                    <p class="mt-1 text-xl font-bold" dir="ltr" data-usage-cases>
+                        @Model.UsageBilling.CasesThisMonth.ToString("N0", CultureInfo.InvariantCulture)
+                        <span class="text-xs font-normal text-ink-muted">/ @(Model.UsageBilling.MaxCasesPerMonth?.ToString("N0", CultureInfo.InvariantCulture) ?? "نامحدود")</span>
+                    </p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full @(Model.UsageBilling.CasesAtLimit ? "bg-red-500" : "bg-brand")"
+                             style="width:@(Math.Min(Model.UsageBilling.CasesPercent ?? 0, 100))%"></div>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">صورتحساب‌های بازه</p>
+                    <p class="mt-1 text-lg font-bold" dir="ltr" data-usage-total>@rial(Model.UsageBilling.InvoicedTotal)</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted">
+                        @Model.UsageBilling.Invoices.Count.ToString("N0", CultureInfo.InvariantCulture) فاکتور ·
+                        VAT: <span dir="ltr">@rial(Model.UsageBilling.InvoicedVat)</span>
+                    </p>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">مصرف OCR این ماه</p>
+                    <p class="mt-1 text-xl font-bold" dir="ltr" data-usage-ocr>
+                        @Model.UsageBilling.OcrUsed.ToString("N0", CultureInfo.InvariantCulture)
+                        <span class="text-xs font-normal text-ink-muted">/ @(Model.UsageBilling.OcrQuota?.ToString("N0", CultureInfo.InvariantCulture) ?? "نامحدود")</span>
+                    </p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full @(Model.UsageBilling.OcrAtLimit ? "bg-red-500" : "bg-brand")"
+                             style="width:@(Math.Min(Model.UsageBilling.OcrPercent ?? 0, 100))%"></div>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-surface-muted p-3">
+                    <p class="text-[11px] text-ink-muted">مصرف پیامک این ماه</p>
+                    <p class="mt-1 text-xl font-bold" dir="ltr" data-usage-sms>
+                        @Model.UsageBilling.SmsUsed.ToString("N0", CultureInfo.InvariantCulture)
+                        <span class="text-xs font-normal text-ink-muted">/ @(Model.UsageBilling.SmsQuota?.ToString("N0", CultureInfo.InvariantCulture) ?? "نامحدود")</span>
+                    </p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full @(Model.UsageBilling.SmsAtLimit ? "bg-red-500" : "bg-brand")"
+                             style="width:@(Math.Min(Model.UsageBilling.SmsPercent ?? 0, 100))%"></div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.UsageBilling.Invoices.Count > 0)
+            {
+                <div class="overflow-x-auto border-t border-line">
+                    <table class="w-full text-right text-sm" data-usage-invoices>
+                        <thead class="bg-surface-muted text-xs text-ink-muted">
+                            <tr>
+                                <th class="px-4 py-2.5 font-medium">شماره فاکتور</th>
+                                <th class="px-4 py-2.5 font-medium">دوره</th>
+                                <th class="px-4 py-2.5 font-medium">اشتراک</th>
+                                <th class="px-4 py-2.5 font-medium">مصرف/افزوده</th>
+                                <th class="px-4 py-2.5 font-medium">VAT</th>
+                                <th class="px-4 py-2.5 font-medium">مبلغ کل</th>
+                                <th class="px-4 py-2.5 font-medium">تاریخ صدور</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach (var invoice in Model.UsageBilling.Invoices)
+                            {
+                                <tr>
+                                    <td class="px-4 py-2.5 font-semibold" dir="ltr">@invoice.InvoiceNo</td>
+                                    <td class="px-4 py-2.5 text-xs">
+                                        <span class="whitespace-nowrap">@invoice.BillingPeriodLabel</span>
+                                        <span class="block text-[11px] text-ink-muted" dir="ltr">@invoice.PeriodStart.ToString("yyyy-MM-dd") → @invoice.PeriodEnd.ToString("yyyy-MM-dd")</span>
+                                    </td>
+                                    <td class="px-4 py-2.5" dir="ltr">@invoice.SubscriptionAmount.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5" dir="ltr">@((invoice.ConsumptionAmount + invoice.AddOnAmount).ToString("N0", CultureInfo.InvariantCulture))</td>
+                                    <td class="px-4 py-2.5" dir="ltr">@invoice.VatAmount.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5 font-semibold" dir="ltr">@invoice.TotalAmount.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                    <td class="px-4 py-2.5 text-xs text-ink-muted" dir="ltr">@invoice.IssuedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="border-t border-line px-4 py-4 text-xs text-ink-muted sm:px-5" data-usage-no-invoices>
+                    در این بازه صورتحسابی صادر نشده است.
+                </p>
+            }
+        }
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:px-5">
+            <h2 class="text-sm font-bold">پرونده‌ها</h2>
+            <span class="text-[11px] text-ink-muted" data-report-range>
+                <span dir="ltr">@Model.Report.Page</span> از <span dir="ltr">@Model.Report.PageCount</span>
+            </span>
+        </div>
+
+        @if (Model.Report.Rows.Count == 0)
+        {
+            <div class="px-4 py-10 text-center text-sm text-ink-muted">
+                <i class="fa-regular fa-folder-open text-2xl text-ink-muted/60" aria-hidden="true"></i>
+                <p class="mt-2">در این بازه پرونده‌ای با این فیلترها ثبت نشده است.</p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm" data-report-table>
+                    <thead class="bg-surface-muted text-xs text-ink-muted">
+                        <tr>
+                            <th class="px-4 py-2.5 font-medium">شماره سفارش</th>
+                            <th class="px-4 py-2.5 font-medium">شرکت بیمه</th>
+                            <th class="px-4 py-2.5 font-medium">وضعیت</th>
+                            <th class="px-4 py-2.5 font-medium">مبلغ (ریال)</th>
+                            <th class="px-4 py-2.5 font-medium">تاریخ ایجاد</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach (var row in Model.Report.Rows)
+                        {
+                            <tr class="hover:bg-surface-muted/60">
+                                <td class="px-4 py-2.5 font-semibold" dir="ltr">BO-@row.OrderNo</td>
+                                <td class="px-4 py-2.5">@row.CompanyName</td>
+                                <td class="px-4 py-2.5">
+                                    <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] @(row.Status == "Issued" ? "bg-emerald-50 text-emerald-700" : "bg-surface-muted text-ink-muted")">
+                                        @row.StatusLabel
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2.5" dir="ltr">@row.TotalAmount.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5 text-xs text-ink-muted" dir="ltr">@row.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Report.PageCount > 1)
+            {
+                <div class="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
+                    @if (Model.Report.HasPrevious)
+                    {
+                        <a asp-page="/Admin/Reports"
+                           asp-route-tenant="@Model.TenantCode"
+                           asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+                           asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+                           asp-route-status="@Model.Status"
+                           asp-route-company="@Model.Company"
+                           asp-route-pageNumber="@(Model.Report.Page - 1)"
+                           class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-muted hover:bg-surface-muted">
+                            صفحه قبل
+                        </a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    <span class="text-xs text-ink-muted">صفحه <span dir="ltr">@Model.Report.Page</span> از <span dir="ltr">@Model.Report.PageCount</span></span>
+                    @if (Model.Report.HasNext)
+                    {
+                        <a asp-page="/Admin/Reports"
+                           asp-route-tenant="@Model.TenantCode"
+                           asp-route-from="@Model.FromDate.ToString("yyyy-MM-dd")"
+                           asp-route-until="@Model.UntilDate.ToString("yyyy-MM-dd")"
+                           asp-route-status="@Model.Status"
+                           asp-route-company="@Model.Company"
+                           asp-route-pageNumber="@(Model.Report.Page + 1)"
+                           class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-muted hover:bg-surface-muted">
+                            صفحه بعد
+                        </a>
+                    }
+                </div>
+            }
+        }
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface" aria-labelledby="reliability-title">
+        <div class="border-b border-line px-4 py-3.5 sm:px-5">
+            <h2 id="reliability-title" class="text-sm font-bold">سلامت سرویس‌های استعلام</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                شمارش وضعیت هر سرویس در بازه؛ «در دسترس نبود» پاسخ قطعی نیست و باید پایش شود (FR-REP-004).
+            </p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">سرویس</th>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">کل</th>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">موفق</th>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">ناموفق</th>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">در دسترس نبود</th>
+                        <th class="whitespace-nowrap px-4 py-2.5 font-medium">نرخ موفقیت</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var service in Model.Reliability.Services)
+                    {
+                        <tr>
+                            <td class="whitespace-nowrap px-4 py-2.5 font-medium">@service.Label</td>
+                            <td class="px-4 py-2.5 text-ink-muted" dir="ltr">@service.Total.ToString("N0", CultureInfo.InvariantCulture)</td>
+                            <td class="px-4 py-2.5 text-emerald-700" dir="ltr">@service.Success.ToString("N0", CultureInfo.InvariantCulture)</td>
+                            <td class="px-4 py-2.5 text-red-700" dir="ltr">@service.Failed.ToString("N0", CultureInfo.InvariantCulture)</td>
+                            <td class="px-4 py-2.5 @(service.Unavailable > 0 ? "font-semibold text-amber-700" : "text-ink-muted")" dir="ltr">@service.Unavailable.ToString("N0", CultureInfo.InvariantCulture)</td>
+                            <td class="px-4 py-2.5">
+                                <div class="flex items-center gap-2">
+                                    <div class="h-1.5 w-20 overflow-hidden rounded-full bg-surface-muted">
+                                        <div class="h-full rounded-full @((service.SuccessPercent ?? 0) < 90 ? "bg-amber-500" : "bg-brand")"
+                                             style="width:@(service.SuccessPercent ?? 0)%"></div>
+                                    </div>
+                                    <span class="text-xs text-ink-muted" dir="ltr">@(service.SuccessPercent is null ? "—" : $"{service.SuccessPercent}%")</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="grid gap-2 border-t border-line px-4 py-3 text-xs text-ink-muted sm:grid-cols-3 sm:px-5">
+            <span>تأییدشده: <strong class="text-ink">@Model.Reliability.Approved.ToString("N0", CultureInfo.InvariantCulture)</strong></span>
+            <span>ارجاع به کارشناس: <strong class="text-ink">@Model.Reliability.Referred.ToString("N0", CultureInfo.InvariantCulture)</strong></span>
+            <span>رد/نیازمند اصلاح: <strong class="text-ink">@Model.Reliability.Rejected.ToString("N0", CultureInfo.InvariantCulture)</strong></span>
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="experts-title" data-report-experts>
+        <div class="border-b border-line px-4 py-3.5 sm:px-5">
+            <h2 id="experts-title" class="text-sm font-bold">عملکرد کارشناسان</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                بر اساس پرونده‌های تخصیص‌یافته در بازه؛ میانگین زمان تصمیم از تخصیص تا صدور یا رد (FR-REP-002).
+                پرونده‌های در انتظار تخصیص: <strong class="text-ink" data-experts-unassigned>@Model.ExpertPerformance.UnassignedPending.ToString("N0", CultureInfo.InvariantCulture)</strong>
+            </p>
+        </div>
+        @if (Model.ExpertPerformance.Experts.Count == 0)
+        {
+            <div class="px-4 py-8 text-center text-sm text-ink-muted">
+                در این بازه پرونده‌ای به کارشناسی تخصیص داده نشده است.
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm" data-experts-table>
+                    <thead class="bg-surface-muted text-xs text-ink-muted">
+                        <tr>
+                            <th class="px-4 py-2.5 font-medium">کارشناس</th>
+                            <th class="px-4 py-2.5 font-medium">تخصیص‌یافته</th>
+                            <th class="px-4 py-2.5 font-medium">صادرشده</th>
+                            <th class="px-4 py-2.5 font-medium">ردشده</th>
+                            <th class="px-4 py-2.5 font-medium">نقض SLA</th>
+                            <th class="px-4 py-2.5 font-medium">میانگین زمان تصمیم</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach (var expert in Model.ExpertPerformance.Experts)
+                        {
+                            <tr>
+                                <td class="px-4 py-2.5 font-medium">@expert.ExpertName</td>
+                                <td class="px-4 py-2.5" dir="ltr">@expert.Assigned.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5 text-emerald-700" dir="ltr">@expert.Issued.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5 text-red-700" dir="ltr">@expert.Rejected.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5 @(expert.SlaBreached > 0 ? "font-semibold text-amber-700" : "text-ink-muted")" dir="ltr">@expert.SlaBreached.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                <td class="px-4 py-2.5 text-xs text-ink-muted">
+                                    @if (expert.AverageDecisionMinutes is null)
+                                    {
+                                        <span dir="ltr">—</span>
+                                    }
+                                    else
+                                    {
+                                        <span dir="ltr">@expert.AverageDecisionMinutes.Value.ToString("N0", CultureInfo.InvariantCulture) دقیقه</span>
+                                    }
+                                    <span class="text-[11px]">(@expert.Decided.ToString("N0", CultureInfo.InvariantCulture) تصمیم)</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,105 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Restore .NET
+        run: dotnet restore Babimeh.sln
+
+      - name: Verify .NET formatting
+        run: dotnet format whitespace Babimeh.sln --verify-no-changes --no-restore
+
+      - name: Build .NET
+        run: dotnet build Babimeh.sln --no-restore -c Release
+
+      - name: Test .NET with coverage
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/coverage
+          dotnet test tests/Babimeh.Domain.Tests/Babimeh.Domain.Tests.csproj \
+            --no-build -c Release --nologo \
+            --collect:"XPlat Code Coverage" \
+            --results-directory artifacts/coverage/domain
+          dotnet test tests/Babimeh.Api.IntegrationTests/Babimeh.Api.IntegrationTests.csproj \
+            --no-build -c Release --nologo \
+            --collect:"XPlat Code Coverage" \
+            --results-directory artifacts/coverage/integration
+
+      - name: Coverage gate
+        run: |
+          set -euo pipefail
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.4
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          reportgenerator \
+            -reports:"artifacts/coverage/**/coverage.cobertura.xml" \
+            -targetdir:artifacts/coverage/report \
+            -reporttypes:"TextSummary;Cobertura"
+          cat artifacts/coverage/report/Summary.txt
+          line=$(grep 'Line coverage:' artifacts/coverage/report/Summary.txt | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)
+          awk -v pct="$line" 'BEGIN { if (pct + 0 < 45.0) { printf "Line coverage %.1f%% is below 45%% gate\n", pct; exit 1 } printf "Line coverage %.1f%% meets 45%% gate\n", pct }'
+
+      - name: Scan .NET dependencies for vulnerabilities
+        run: |
+          set -euo pipefail
+          dotnet list Babimeh.sln package --vulnerable --include-transitive 2>&1 | tee artifacts/dotnet-vulnerabilities.txt
+          if grep -q "has the following vulnerable packages" artifacts/dotnet-vulnerabilities.txt; then
+            echo "Vulnerable .NET packages detected."
+            exit 1
+          fi
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Audit web dependencies
+        run: pnpm --dir web audit --audit-level high
+
+      - name: Build web
+        run: pnpm --dir web build
+
+      - name: Validate EF migrations
+        run: |
+          dotnet tool install --global dotnet-ef --version 9.0.0
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef migrations has-pending-model-changes \
+            --project src/Babimeh.Infrastructure \
+            --startup-project src/Babimeh.Web \
+            --configuration Release \
+            --no-build
+          mkdir -p artifacts
+          dotnet ef migrations script --idempotent \
+            --project src/Babimeh.Infrastructure \
+            --startup-project src/Babimeh.Web \
+            --configuration Release \
+            --no-build \
+            --output artifacts/migrations.sql

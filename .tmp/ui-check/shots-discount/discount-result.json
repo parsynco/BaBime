@@ -1,0 +1,13 @@
+{
+  "shots": [
+    "H:\\EXPORTED_IMAGE\\BaBimeh\\.tmp\\ui-check\\shots-discount\\10-discount-panel.png",
+    "H:\\EXPORTED_IMAGE\\BaBimeh\\.tmp\\ui-check\\shots-discount\\11-precheck-eligible.png",
+    "H:\\EXPORTED_IMAGE\\BaBimeh\\.tmp\\ui-check\\shots-discount\\12-created.png",
+    "H:\\EXPORTED_IMAGE\\BaBimeh\\.tmp\\ui-check\\shots-discount\\13-active-exists.png",
+    "H:\\EXPORTED_IMAGE\\BaBimeh\\.tmp\\ui-check\\shots-discount\\14-ineligible.png"
+  ],
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ]
+}

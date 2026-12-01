@@ -1,0 +1,353 @@
+erDiagram
+  subscription_plans ||--o{ tenants : "subscription_plan_id"
+  users |o--o{ tenant_discounts : "approved_by"
+  insurance_companies ||--o{ tenant_insurer_connections : "insurance_company_id"
+  roles ||--o{ role_permissions : "role_id"
+  permissions ||--o{ role_permissions : "permission_id"
+  roles ||--o{ users : "role_id"
+  customers ||--o{ inquiries : "customer_id"
+  vehicles ||--o{ inquiries : "vehicle_id"
+  inquiries ||--o{ verification_results : "inquiry_id"
+  inquiries ||--o{ insurance_history : "inquiry_id"
+  insurance_companies |o--o{ insurance_history : "previous_insurer_id"
+  insurance_companies ||--o{ insurance_company_rulesets : "insurance_company_id"
+  inquiries ||--o{ quotes : "inquiry_id"
+  insurance_companies ||--o{ quotes : "insurance_company_id"
+  insurance_company_rulesets |o--o{ quotes : "ruleset_id"
+  customers ||--o{ orders : "customer_id"
+  quotes ||--o{ orders : "quote_id"
+  users |o--o{ orders : "assigned_expert_id"
+  orders ||--o{ payments : "order_id"
+  orders ||--o| policies : "order_id"
+  insurance_companies ||--o{ policies : "insurance_company_id"
+  users |o--o{ policies : "issued_by"
+  orders ||--o{ review_tasks : "order_id"
+  discount_transfer_requests |o--o{ review_tasks : "transfer_request_id"
+  users |o--o{ review_tasks : "assigned_to"
+  customers ||--o{ discount_transfer_requests : "customer_id"
+  orders |o--o{ discount_transfer_requests : "order_id"
+  insurance_companies ||--o{ discount_transfer_requests : "insurance_company_id"
+  insurance_company_rulesets ||--o{ discount_transfer_requests : "applied_ruleset_id"
+  vehicles ||--o{ discount_transfer_requests : "source_vehicle_id"
+  vehicles ||--o{ discount_transfer_requests : "target_vehicle_id"
+  users |o--o{ discount_transfer_requests : "reviewed_by"
+  discount_transfer_requests |o--o{ discount_certificates : "transfer_request_id"
+  insurance_companies ||--o{ discount_certificates : "issuing_insurer_id"
+  customers ||--o{ documents : "customer_id"
+  orders |o--o{ documents : "order_id"
+  discount_transfer_requests |o--o{ documents : "transfer_request_id"
+  customers |o--o{ notifications : "customer_id"
+  users |o--o{ notifications : "user_id"
+  users |o--o{ audit_logs : "actor_user_id"
+  customers |o--o{ audit_logs : "actor_customer_id"
+  subscription_plans {
+    uuid id PK
+    varchar code UQ
+    varchar name
+    bigint monthly_price
+    bigint annual_price
+    jsonb included_modules
+    int max_users
+    int max_cases_per_month
+    int ocr_quota
+    int sms_quota
+    jsonb overage_rates
+    boolean is_active
+    timestamptz created_at
+  }
+  tenants {
+    uuid id PK
+    varchar name
+    varchar code UQ
+    varchar domain UQ
+    jsonb branding
+    enum status
+    uuid subscription_plan_id FK
+    boolean auto_renew
+    jsonb settings
+    timestamptz created_at
+  }
+  tenant_usage {
+    uuid id PK
+    uuid tenant_id FK
+    date period_start
+    date period_end
+    int cases_count
+    int ocr_count
+    int sms_count
+    bigint overage_amount
+    timestamptz calculated_at
+  }
+  invoices {
+    uuid id PK
+    uuid tenant_id FK
+    date period_start
+    date period_end
+    bigint subscription_amount
+    bigint overage_amount
+    bigint addon_amount
+    bigint discount_amount
+    bigint vat_amount
+    bigint total_amount
+    enum status
+    date due_date
+    varchar tax_system_ref
+    timestamptz issued_at
+  }
+  tenant_discounts {
+    uuid id PK
+    uuid tenant_id FK
+    enum type
+    numeric percent
+    uuid approved_by FK
+    date valid_from
+    date valid_to
+  }
+  tenant_insurer_connections {
+    uuid id PK
+    uuid tenant_id FK
+    uuid insurance_company_id FK
+    varchar credentials_ref
+    enum status
+    timestamptz connected_at
+  }
+  feature_flags {
+    uuid id PK
+    varchar key UQ
+    text description
+    int rollout_percent
+    boolean is_enabled
+  }
+  roles {
+    uuid id PK
+    varchar code UQ
+    varchar name
+  }
+  permissions {
+    uuid id PK
+    varchar code UQ
+    text description
+  }
+  role_permissions {
+    uuid role_id PK, FK
+    uuid permission_id PK, FK
+  }
+  users {
+    uuid id PK
+    uuid tenant_id FK
+    uuid role_id FK
+    varchar full_name
+    varchar mobile
+    varchar email
+    varchar password_hash
+    enum status
+    timestamptz last_login_at
+    timestamptz created_at
+  }
+  customers {
+    uuid id PK
+    uuid tenant_id FK
+    varchar national_id
+    date birth_date
+    varchar full_name
+    varchar mobile
+    varchar postal_code
+    boolean identity_verified
+    timestamptz created_at
+  }
+  vehicles {
+    uuid id PK
+    uuid tenant_id FK
+    varchar plate
+    enum category
+    varchar make_model
+    int manufacture_year
+    bigint value
+    timestamptz created_at
+  }
+  inquiries {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid vehicle_id FK
+    enum insurance_type
+    enum status
+    timestamptz created_at
+  }
+  verification_results {
+    uuid id PK
+    uuid tenant_id FK
+    uuid inquiry_id FK
+    enum service_code
+    enum status
+    varchar request_id
+    jsonb response
+    int duration_ms
+    timestamptz created_at
+  }
+  insurance_history {
+    uuid id PK
+    uuid tenant_id FK
+    uuid inquiry_id FK
+    uuid previous_insurer_id FK
+    date policy_start
+    date policy_end
+    numeric no_claim_discount_percent
+    int claims_count
+    bigint claims_total_amount
+    timestamptz fetched_at
+  }
+  insurance_companies {
+    uuid id PK
+    varchar code UQ
+    varchar name
+    varchar api_base_url
+    boolean is_active
+  }
+  insurance_company_rulesets {
+    uuid id PK
+    uuid tenant_id FK
+    uuid insurance_company_id FK
+    enum insurance_type
+    numeric discount_start_percent
+    numeric discount_max_percent
+    int min_vehicle_year
+    bigint max_vehicle_value
+    int max_vehicle_age_years
+    boolean require_no_claim_on_target
+    jsonb required_documents
+    jsonb allowed_vehicle_categories
+    boolean is_active
+    date effective_from
+    date effective_to
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  quotes {
+    uuid id PK
+    uuid tenant_id FK
+    uuid inquiry_id FK
+    uuid insurance_company_id FK
+    uuid ruleset_id FK
+    bigint base_premium
+    numeric discount_percent
+    bigint final_premium
+    timestamptz valid_until
+    boolean is_selected
+  }
+  orders {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid quote_id FK
+    enum status
+    boolean auto_issued
+    uuid assigned_expert_id FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  payments {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK
+    bigint amount
+    varchar gateway
+    varchar gateway_ref
+    enum status
+    timestamptz paid_at
+  }
+  policies {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK, UQ
+    uuid insurance_company_id FK
+    varchar policy_number
+    date start_date
+    date end_date
+    bigint premium
+    varchar pdf_url
+    uuid issued_by FK
+    timestamptz issued_at
+    enum status
+  }
+  review_tasks {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK
+    uuid transfer_request_id FK
+    enum reason
+    enum status
+    uuid assigned_to FK
+    enum decision
+    text decision_note
+    timestamptz created_at
+    timestamptz decided_at
+  }
+  discount_transfer_requests {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid order_id FK
+    uuid insurance_company_id FK
+    uuid applied_ruleset_id FK
+    varchar transferor_national_id
+    numeric transferor_discount_percent
+    jsonb transferor_claim_history
+    varchar receiver_national_id
+    enum relationship
+    boolean relationship_verified
+    enum verification_method
+    uuid source_vehicle_id FK
+    uuid target_vehicle_id FK
+    jsonb validation_results
+    enum status
+    text rejection_reason
+    uuid reviewed_by FK
+    timestamptz reviewed_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  discount_certificates {
+    uuid id PK
+    uuid tenant_id FK
+    uuid transfer_request_id FK
+    varchar holder_national_id
+    numeric discount_percent
+    uuid issuing_insurer_id FK
+    varchar pdf_url
+    timestamptz issued_at
+  }
+  documents {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid order_id FK
+    uuid transfer_request_id FK
+    enum doc_type
+    varchar storage_url
+    jsonb ocr_result
+    timestamptz created_at
+  }
+  notifications {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid user_id FK
+    enum channel
+    varchar template_code
+    jsonb payload
+    enum status
+    timestamptz sent_at
+  }
+  audit_logs {
+    uuid id PK
+    uuid tenant_id FK
+    uuid actor_user_id FK
+    uuid actor_customer_id FK
+    varchar action
+    varchar entity_type
+    uuid entity_id
+    varchar ip_address
+    jsonb payload
+    timestamptz created_at
+  }

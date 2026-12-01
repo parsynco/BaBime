@@ -1,0 +1,56 @@
+@page "/admin/flags"
+@using Babimeh.Application.Platform
+@model Babimeh.Web.Pages.Admin.FlagsModel
+@{
+    Layout = "_AdminLayout";
+    string Title(string key) => FeatureFlagKeys.Catalog.First(item => item.Key == key).Title;
+}
+
+<div class="mx-auto max-w-3xl space-y-5">
+    <div>
+        <h1 class="text-xl font-bold sm:text-2xl">ماژول‌ها و Feature Flag</h1>
+        <p class="mt-1.5 text-sm text-ink-muted">
+            هر تغییر بلافاصله اعمال می‌شود و در سطح همین کارگزاری است. کلیدهای ناشناخته به‌صورت پیش‌فرض فعال‌اند.
+        </p>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+
+    <section class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        @foreach (var item in Model.Items)
+        {
+            <form method="post" class="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+                <input type="hidden" name="key" value="@item.Key" />
+                <div>
+                    <p class="text-sm font-semibold">@Title(item.Key)</p>
+                    <p class="mt-0.5 text-xs text-ink-muted" dir="ltr">@item.Key</p>
+                    @if (item.UpdatedAt is { } updatedAt)
+                    {
+                        <p class="mt-1 text-[10px] text-ink-muted">
+                            آخرین تغییر: <span dir="ltr">@updatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                            @if (!string.IsNullOrWhiteSpace(item.UpdatedBy))
+                            {
+                                <text> توسط @item.UpdatedBy</text>
+                            }
+                        </p>
+                    }
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs @(item.Enabled ? "text-emerald-700" : "text-red-600")">
+                        @(item.Enabled ? "فعال" : "غیرفعال")
+                    </span>
+                    <input type="hidden" name="enabled" value="@((!item.Enabled).ToString())" />
+                    <button type="submit"
+                            class="rounded-lg border px-3 py-1.5 text-xs font-medium transition @(item.Enabled ? "border-red-200 text-red-700 hover:bg-red-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50")">
+                        @(item.Enabled ? "غیرفعال کن" : "فعال کن")
+                    </button>
+                </div>
+            </form>
+        }
+    </section>
+</div>

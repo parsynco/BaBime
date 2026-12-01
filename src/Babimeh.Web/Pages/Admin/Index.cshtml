@@ -1,0 +1,277 @@
+@page "/admin"
+@model Babimeh.Web.Pages.Admin.IndexModel
+@using Babimeh.Domain.Billing
+@using Babimeh.Domain.Identity
+@{
+    Layout = "_AdminLayout";
+    var isPlatform = User.IsInRole(StaffRoles.PlatformAdmin);
+    var canManageUsers = isPlatform || User.IsInRole(StaffRoles.TenantAdmin);
+}
+
+<div class="mx-auto max-w-6xl space-y-6">
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">محدوده</p>
+            <p class="mt-2 text-lg font-bold">@Model.ScopeName</p>
+            <p class="mt-1 text-xs text-ink-muted">@Model.RoleLabel</p>
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">کارگزاری‌های قابل مشاهده</p>
+            <p class="mt-2 text-2xl font-bold">@Model.TenantCount</p>
+            @if (isPlatform)
+            {
+                <a asp-page="/Admin/Tenants" class="mt-2 inline-flex text-xs font-medium text-brand hover:underline">مدیریت کارگزاری‌ها</a>
+            }
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">کاربران کارکنان</p>
+            <p class="mt-2 text-2xl font-bold">@Model.StaffCount</p>
+            @if (canManageUsers)
+            {
+                <a asp-page="/Admin/Users" class="mt-2 inline-flex text-xs font-medium text-brand hover:underline">مدیریت کاربران</a>
+            }
+        </article>
+        <article class="rounded-2xl border border-line bg-surface p-4">
+            <p class="text-xs text-ink-muted">حسابرسی اخیر</p>
+            <p class="mt-2 text-2xl font-bold">@Model.RecentAudit.Count</p>
+            <a asp-page="/Admin/Audit" class="mt-2 inline-flex text-xs font-medium text-brand hover:underline">مشاهده گزارش</a>
+        </article>
+    </section>
+
+    @if (isPlatform)
+    {
+        <section class="grid gap-4 sm:grid-cols-3">
+            <article class="rounded-2xl border border-line bg-surface p-4" data-platform-tenants>
+                <p class="text-xs text-ink-muted">کارگزاری‌های فعال</p>
+                <p class="mt-2 text-2xl font-bold">@Model.ActiveTenantCount</p>
+                <p class="mt-1 text-xs text-ink-muted">از @Model.TenantCount کارگزاری ثبت‌شده</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-4" data-platform-revenue>
+                <p class="text-xs text-ink-muted">درآمد اشتراک ماه جاری</p>
+                <p class="mt-2 text-2xl font-bold numeric" dir="ltr">@Model.PlatformRevenueThisMonth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</p>
+                <p class="mt-1 text-xs text-ink-muted">ریال · فقط صورتحساب‌های پرداخت‌شده</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-4" data-platform-integration-errors>
+                <p class="text-xs text-ink-muted">خطاهای یکپارچگی ماه</p>
+                <p class="mt-2 text-2xl font-bold">@Model.IntegrationErrorCount</p>
+                <a asp-page="/Admin/Integrations" class="mt-1 inline-flex text-xs font-medium text-brand hover:underline">جزئیات سلامت سرویس‌ها</a>
+            </article>
+        </section>
+    }
+
+    @if (Model.Metrics is { } metrics)
+    {
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-2xl border border-line bg-surface p-4">
+                <p class="text-xs text-ink-muted">پرونده‌های امروز</p>
+                <p class="mt-2 text-2xl font-bold">@metrics.InquiriesToday</p>
+                <p class="mt-1 text-xs text-ink-muted">استعلام جدید امروز · سفارش امروز: @metrics.OrdersToday</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-4">
+                <p class="text-xs text-ink-muted">نرخ تبدیل ۳۰ روزه</p>
+                <p class="mt-2 text-2xl font-bold">@metrics.ConversionPercent٪</p>
+                <p class="mt-1 text-xs text-ink-muted">از @metrics.InquiriesLast30Days استعلام که به سفارش رسیده‌اند.</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-4">
+                <p class="text-xs text-ink-muted">پرونده‌های معلق</p>
+                <p class="mt-2 text-2xl font-bold">@(metrics.PendingOrders + metrics.PendingDiscountTransfers)</p>
+                <p class="mt-1 text-xs text-ink-muted">
+                    سفارش: @metrics.PendingOrders · انتقال تخفیف: @metrics.PendingDiscountTransfers
+                </p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-4">
+                <p class="text-xs text-ink-muted">کاربران فعال</p>
+                <p class="mt-2 text-2xl font-bold">@metrics.ActiveStaff</p>
+                @if (canManageUsers)
+                {
+                    <a asp-page="/Admin/Users" class="mt-1 inline-flex text-xs font-medium text-brand hover:underline">کاربران کارگزاری</a>
+                }
+            </article>
+        </section>
+
+        <section class="grid gap-4 lg:grid-cols-3">
+            <article class="rounded-2xl border border-line bg-surface lg:col-span-2">
+                <div class="border-b border-line px-4 py-4 sm:px-5">
+                    <h2 class="text-sm font-bold">نیازمند اقدام</h2>
+                    <p class="mt-1 text-xs text-ink-muted">پرونده‌هایی که در انتظار کارشناس یا مدارک مشتری هستند.</p>
+                </div>
+                <dl class="divide-y divide-line">
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                        <dt>سفارش در انتظار بررسی کارشناس یا مدارک</dt>
+                        <dd class="font-bold">@metrics.PendingOrders</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                        <dt>از آن، منتظر مدارک مشتری</dt>
+                        <dd class="font-bold">@metrics.PendingDocumentsOrders</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                        <dt>انتقال تخفیف در انتظار بررسی یا مدارک</dt>
+                        <dd class="font-bold">@metrics.PendingDiscountTransfers</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                        <dt>از آن، منتظر مدارک</dt>
+                        <dd class="font-bold">@metrics.PendingDiscountDocuments</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="rounded-2xl border border-line bg-surface p-4" data-plan-usage>
+                <p class="text-xs text-ink-muted">مصرف پلن</p>
+                @if (Model.CurrentPlan is { } plan && Model.Subscription is { } subscription)
+                {
+                    var maxUsers = Model.Usage?.MaxUsers ?? plan.MaxUsers;
+                    var usersUsed = Model.Usage?.ActiveUsers ?? metrics.ActiveStaff;
+                    var usersPercent = maxUsers is > 0
+                        ? Math.Min(100, (int)Math.Round(100m * usersUsed / maxUsers.Value, MidpointRounding.AwayFromZero))
+                        : 0;
+                    var casesUsed = Model.Usage?.CasesThisMonth;
+                    var casesPercent = Model.Usage?.CasesPercent;
+                    var ocrPercent = Model.Usage?.OcrPercent;
+                    var smsPercent = Model.Usage?.SmsPercent;
+                    var nearLimit = usersPercent >= 80 || casesPercent >= 80 || ocrPercent >= 80 || smsPercent >= 80;
+                    var periodEnd = subscription.CurrentPeriodEnd;
+                    var periodEndingSoon = periodEnd is { } end
+                        && end <= DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7);
+                    <p class="mt-1 text-sm font-bold">@plan.Name</p>
+                    <p class="mt-0.5 text-[11px] text-ink-muted" dir="ltr">@BillingPeriods.DisplayName(subscription.BillingPeriod)</p>
+                    @if (subscription.IsSuspended)
+                    {
+                        <p class="mt-2 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] font-semibold text-red-700" data-subscription-suspended>
+                            سرویس به دلیل صورتحساب‌های پرداخت‌نشده معلق است؛ برای رفع تعلیق با پشتیبانی تماس بگیرید.
+                        </p>
+                    }
+                    else if (subscription.IsTrialActive(DateTimeOffset.UtcNow))
+                    {
+                        <p class="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-[11px] text-sky-800" data-subscription-trial>
+                            دوره آزمایشی تا @subscription.TrialEndsAt?.ToString("yyyy-MM-dd")
+                        </p>
+                    }
+                    else if (periodEndingSoon)
+                    {
+                        <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-800" data-subscription-expiry>
+                            دوره اشتراک در @periodEnd?.ToString("yyyy-MM-dd") پایان می‌یابد؛ تمدید را بررسی کنید.
+                        </p>
+                    }
+                    <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <span>کاربران فعال</span>
+                        <span class="font-semibold text-ink">
+                            @usersUsed@(maxUsers is null || maxUsers == 0 ? " (نامحدود)" : $" از {maxUsers.Value:N0}")
+                        </span>
+                    </div>
+                    @if (maxUsers is > 0)
+                    {
+                        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                            <div class="h-full rounded-full @(usersPercent >= 90 ? "bg-amber-500" : "bg-brand")" style="width:@(usersPercent)%"></div>
+                        </div>
+                    }
+                    <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <span>سفارش‌های ماه جاری</span>
+                        <span class="font-semibold text-ink" dir="rtl">
+                            @(casesUsed.HasValue ? casesUsed.Value.ToString("N0") : "—")
+                            @if (plan.MaxCasesPerMonth is { } maxCases)
+                            {
+                                <text> از @maxCases.ToString("N0")</text>
+                            }
+                        </span>
+                    </div>
+                    @if (plan.MaxCasesPerMonth is > 0 && casesPercent is { } percent)
+                    {
+                        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                            <div class="h-full rounded-full @(percent >= 90 ? "bg-amber-500" : "bg-brand")" style="width:@(Math.Min(100, percent))%"></div>
+                        </div>
+                    }
+                    <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <span>OCR شناسنامه</span>
+                        <span class="font-semibold text-ink">
+                            @(Model.Usage?.OcrUsed ?? 0)@(plan.OcrQuota is { } ocr ? $" از {ocr:N0}" : " (نامحدود)")
+                        </span>
+                    </div>
+                    @if (plan.OcrQuota is > 0 && ocrPercent is { } ocrValue)
+                    {
+                        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                            <div class="h-full rounded-full @(ocrValue >= 90 ? "bg-amber-500" : "bg-brand")" style="width:@(Math.Min(100, ocrValue))%"></div>
+                        </div>
+                    }
+                    <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <span>پیامک ارسالی</span>
+                        <span class="font-semibold text-ink">
+                            @(Model.Usage?.SmsUsed ?? 0)@(plan.SmsQuota is { } sms ? $" از {sms:N0}" : " (نامحدود)")
+                        </span>
+                    </div>
+                    @if (plan.SmsQuota is > 0 && smsPercent is { } smsValue)
+                    {
+                        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                            <div class="h-full rounded-full @(smsValue >= 90 ? "bg-amber-500" : "bg-brand")" style="width:@(Math.Min(100, smsValue))%"></div>
+                        </div>
+                    }
+                    @if (nearLimit)
+                    {
+                        <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-5 text-amber-800" data-plan-limit-warning>
+                            مصرف این دوره به سقف پلن نزدیک شده است؛ برای جلوگیری از توقف، پلن را ارتقا دهید.
+                        </p>
+                    }
+                    <p class="mt-2 text-[11px] leading-5 text-ink-muted">
+                        ماژول‌ها: @(plan.ModuleList.Count == 0 ? "—" : string.Join(" · ", plan.ModuleList))
+                    </p>
+                }
+                else
+                {
+                    <p class="mt-2 text-2xl font-bold">—</p>
+                    <p class="mt-1 text-xs leading-6 text-ink-muted">
+                        پلنی به این کارگزاری تخصیص داده نشده است.
+                    </p>
+                }
+            </article>
+        </section>
+    }
+    else
+    {
+        <section class="rounded-2xl border border-line bg-surface p-4">
+            <h2 class="text-sm font-bold">نمای پلتفرم</h2>
+            <p class="mt-1 text-xs leading-6 text-ink-muted">
+                شاخص‌های عملیاتی (پرونده، نرخ تبدیل و پرونده‌های معلق) مخصوص هر کارگزاری است؛
+                برای دیدن آن‌ها با حساب مدیر همان کارگزاری وارد شوید.
+            </p>
+        </section>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="flex items-center justify-between border-b border-line px-4 py-4 sm:px-5">
+            <div>
+                <h2 class="text-sm font-bold">آخرین رویدادهای حسابرسی</h2>
+                <p class="mt-1 text-xs text-ink-muted">نمایش بر اساس سطح دسترسی کاربر جاری.</p>
+            </div>
+            <a asp-page="/Admin/Audit" class="text-xs font-medium text-brand hover:underline">همه رویدادها</a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th class="px-4 py-3 text-right font-medium">زمان</th>
+                        <th class="px-4 py-3 text-right font-medium">اقدام</th>
+                        <th class="px-4 py-3 text-right font-medium">کاربر</th>
+                        <th class="px-4 py-3 text-right font-medium">Tenant</th>
+                        <th class="px-4 py-3 text-right font-medium">شرح</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                @foreach (var record in Model.RecentAudit)
+                {
+                    <tr>
+                        <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-muted" dir="ltr">@record.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-xs" dir="ltr">@record.Action</td>
+                        <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@(record.ActorEmail ?? "—")</td>
+                        <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@(record.TenantCode ?? "platform")</td>
+                        <td class="px-4 py-3 text-xs text-ink-muted">@record.Summary</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.RecentAudit.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">رویدادی ثبت نشده است.</p>
+        }
+    </section>
+</div>

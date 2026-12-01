@@ -1,0 +1,126 @@
+@page "/admin/tenants"
+@using Babimeh.Domain.Tenancy
+@model Babimeh.Web.Pages.Admin.TenantsModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl font-bold sm:text-2xl">کارگزاری‌ها</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                مدیریت tenantها، برندینگ و وضعیت دسترسی. تغییرات بلافاصله در `/start` و API برندینگ اعمال می‌شود.
+            </p>
+        </div>
+        <a asp-page="/Admin/Create"
+           class="inline-flex w-fit items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            کارگزاری جدید
+        </a>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">کارگزاری</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">کد</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">اشتراک</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">Onboarding</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">دامنه اختصاصی</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">پشتیبانی</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var tenant in Model.Tenants)
+                    {
+                        var statusLabel = tenant.Status switch
+                        {
+                            TenantStatus.Active => "فعال",
+                            TenantStatus.Trial => "آزمایشی",
+                            _ => "معلق",
+                        };
+                        var statusClass = tenant.Status switch
+                        {
+                            TenantStatus.Active => "bg-emerald-50 text-emerald-700",
+                            TenantStatus.Trial => "bg-amber-50 text-amber-700",
+                            _ => "bg-red-50 text-red-700",
+                        };
+
+                        <tr>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="grid size-8 shrink-0 place-items-center rounded-lg text-xs font-bold text-white"
+                                          style="background-color: @tenant.Branding.PrimaryColor">
+                                        @tenant.Branding.DisplayName.Substring(0, 1)
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="truncate font-medium">@tenant.Branding.DisplayName</p>
+                                        <p class="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-muted" dir="ltr">
+                                            <span class="inline-block size-2 rounded-full" style="background-color:@tenant.Branding.PrimaryColor"></span>
+                                            @tenant.Branding.PrimaryColor
+                                            <span class="inline-block size-2 rounded-full" style="background-color:@tenant.Branding.SecondaryColor"></span>
+                                            @tenant.Branding.SecondaryColor
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@tenant.Code</td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold @statusClass">
+                                    @statusLabel
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted">
+                                @(Model.PlanNames.TryGetValue(tenant.Code, out var planName) ? planName : "—")
+                            </td>
+                            <td class="px-4 py-3">
+                                @{ 
+                                    var completedSteps = Model.OnboardingSteps.TryGetValue(tenant.Code, out var steps) ? steps : (tenant.Status == TenantStatus.Active ? 8 : 1);
+                                }
+                                <a asp-page="/Admin/Onboarding" asp-route-code="@tenant.Code"
+                                   class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium transition hover:border-brand-100 hover:text-brand">
+                                    <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                                    <span dir="rtl">@completedSteps از @Model.OnboardingTotalSteps</span>
+                                </a>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(string.IsNullOrWhiteSpace(tenant.CustomDomain) ? "—" : tenant.CustomDomain)
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(string.IsNullOrWhiteSpace(tenant.Branding.SupportPhone) ? "—" : tenant.Branding.SupportPhone)
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <a asp-page="/Admin/Edit" asp-route-code="@tenant.Code"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                        ویرایش
+                                    </a>
+                                    <a asp-page="/Admin/Billing" asp-route-code="@tenant.Code"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                        <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                                        صورتحساب
+                                    </a>
+                                    <a href="/start?broker=@tenant.Code" target="_blank" rel="noopener"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                        /start
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Tenants.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">کارگزاری‌ای ثبت نشده است.</p>
+        }
+    </div>
+</div>

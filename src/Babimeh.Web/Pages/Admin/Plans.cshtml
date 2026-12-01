@@ -1,0 +1,308 @@
+@page "/admin/plans"
+@using Babimeh.Domain.Billing
+@model Babimeh.Web.Pages.Admin.PlansModel
+@{
+    Layout = "_AdminLayout";
+    var formatRial = (long price) => price > 0 ? price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " ریال" : "تعیین‌نشده";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl font-bold sm:text-2xl">پلن‌ها و اشتراک</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                قیمت‌ها، سقف کاربر و پرونده داده‌محورند؛ تغییر بدون استقرار و با ثبت در audit اعمال می‌شود.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i>
+            @Model.Plans.Count پلن · @Model.Subscriptions.Count اشتراک
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm font-bold">پلن جدید</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                کد پلن یکتا و تغییرناپذیر است. قیمت صفر یعنی «تعیین‌نشده» تا تصمیم قیمت‌گذاری نهایی شود.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="Create" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+            <div>
+                <label asp-for="Input.Code" class="mb-1.5 block text-xs font-medium text-ink-muted">کد پلن</label>
+                <input asp-for="Input.Code" dir="ltr" autocomplete="off" placeholder="starter"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Code" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs font-medium text-ink-muted">نام پلن</label>
+                <input asp-for="Input.Name" autocomplete="off" placeholder="پایه"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Name" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MonthlyPrice" class="mb-1.5 block text-xs font-medium text-ink-muted">قیمت ماهانه (ریال)</label>
+                <input asp-for="Input.MonthlyPrice" type="number" min="0" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MonthlyPrice" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.AnnualPrice" class="mb-1.5 block text-xs font-medium text-ink-muted">قیمت سالانه (ریال)</label>
+                <input asp-for="Input.AnnualPrice" type="number" min="0" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.AnnualPrice" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.QuarterlyDiscountPercent" class="mb-1.5 block text-xs font-medium text-ink-muted">تخفیف فصلی (٪)</label>
+                <input asp-for="Input.QuarterlyDiscountPercent" type="number" min="0" max="100" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.QuarterlyDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.YearlyDiscountPercent" class="mb-1.5 block text-xs font-medium text-ink-muted">تخفیف سالانه (٪)</label>
+                <input asp-for="Input.YearlyDiscountPercent" type="number" min="0" max="100" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.YearlyDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxUsers" class="mb-1.5 block text-xs font-medium text-ink-muted">سقف کاربر (خالی = نامحدود)</label>
+                <input asp-for="Input.MaxUsers" type="number" min="1" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxUsers" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxCasesPerMonth" class="mb-1.5 block text-xs font-medium text-ink-muted">سقف پرونده ماهانه</label>
+                <input asp-for="Input.MaxCasesPerMonth" type="number" min="1" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxCasesPerMonth" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Modules" class="mb-1.5 block text-xs font-medium text-ink-muted">ماژول‌ها (کاما)</label>
+                <input asp-for="Input.Modules" dir="ltr" placeholder="third_party,body"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Modules" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="flex items-end">
+                <button type="submit"
+                        class="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    ثبت پلن
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">پلن</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">قیمت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">سقف</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">ویرایش</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <tr data-plan-code="@plan.Code">
+                            <td class="px-4 py-3 align-top">
+                                <p class="font-medium">@plan.Name</p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink-muted" dir="ltr">@plan.Code</p>
+                                @if (plan.ModuleList.Count > 0)
+                                {
+                                    <p class="mt-1 text-[11px] text-ink-muted" dir="ltr">@string.Join(" · ", plan.ModuleList)</p>
+                                }
+                            </td>
+                            <td class="px-4 py-3 align-top text-xs text-ink-muted">
+                                <p>ماهانه: @formatRial(plan.MonthlyPrice)</p>
+                                <p class="mt-0.5">سالانه: @formatRial(plan.AnnualPrice)</p>
+                                <p class="mt-0.5">تخفیف: @plan.QuarterlyDiscountPercent٪ فصلی · @plan.YearlyDiscountPercent٪ سالانه</p>
+                            </td>
+                            <td class="px-4 py-3 align-top text-xs text-ink-muted">
+                                <p>کاربر: @(plan.MaxUsers?.ToString("N0") ?? "نامحدود")</p>
+                                <p class="mt-0.5">پرونده/ماه: @(plan.MaxCasesPerMonth?.ToString("N0") ?? "نامحدود")</p>
+                            </td>
+                            <td class="px-4 py-3 align-top">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold @(plan.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
+                                    @(plan.IsActive ? "فعال" : "غیرفعال")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 align-top">
+                                <div class="flex w-56 flex-col gap-2">
+                                    <form method="post" asp-page-handler="Toggle">
+                                        <input type="hidden" name="code" value="@plan.Code" />
+                                        <input type="hidden" name="active" value="@(!plan.IsActive)" />
+                                        <button type="submit"
+                                                class="w-full rounded-lg border px-2 py-1.5 text-[11px] font-medium @(plan.IsActive ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-700")">
+                                            @(plan.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                                        </button>
+                                    </form>
+                                    <details class="rounded-lg border border-line">
+                                        <summary class="cursor-pointer px-2 py-1.5 text-[11px] font-medium text-ink-muted hover:text-brand">
+                                            ویرایش قیمت و سقف
+                                        </summary>
+                                        <form method="post" asp-page-handler="Update" class="grid grid-cols-2 gap-1.5 border-t border-line p-2">
+                                            <input type="hidden" name="code" value="@plan.Code" />
+                                            <label class="col-span-2 block text-[10px] text-ink-muted">
+                                                نام
+                                                <input name="name" value="@plan.Name"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                ماهانه (ریال)
+                                                <input name="monthlyPrice" value="@plan.MonthlyPrice" type="number" min="0" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                سالانه (ریال)
+                                                <input name="annualPrice" value="@plan.AnnualPrice" type="number" min="0" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                تخفیف فصلی (٪)
+                                                <input name="quarterlyDiscountPercent" value="@plan.QuarterlyDiscountPercent" type="number" min="0" max="100" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                تخفیف سالانه (٪)
+                                                <input name="yearlyDiscountPercent" value="@plan.YearlyDiscountPercent" type="number" min="0" max="100" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                سقف کاربر
+                                                <input name="maxUsers" value="@plan.MaxUsers" type="number" min="1" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                سقف پرونده/ماه
+                                                <input name="maxCasesPerMonth" value="@plan.MaxCasesPerMonth" type="number" min="1" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                سهمیه OCR
+                                                <input name="ocrQuota" value="@plan.OcrQuota" type="number" min="1" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="block text-[10px] text-ink-muted">
+                                                سهمیه پیامک
+                                                <input name="smsQuota" value="@plan.SmsQuota" type="number" min="1" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <label class="col-span-2 block text-[10px] text-ink-muted">
+                                                ماژول‌ها (کاما)
+                                                <input name="modules" value="@plan.Modules" dir="ltr"
+                                                       class="mt-0.5 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                            </label>
+                                            <button type="submit"
+                                                    class="col-span-2 rounded-lg bg-brand px-2 py-1.5 text-[11px] font-semibold text-white transition hover:bg-brand-700">
+                                                ذخیره تغییرات
+                                            </button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Plans.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">پلنی ثبت نشده است.</p>
+        }
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm font-bold">تخصیص اشتراک</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                همان تعیین پلن گام T4 wizard onboarding است؛ ثبت دوباره پلن/دوره tenant را به‌روزرسانی می‌کند.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="Assign" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+            <div>
+                <label for="assignTenant" class="mb-1.5 block text-xs font-medium text-ink-muted">کارگزاری</label>
+                <select id="assignTenant" name="tenantCode" dir="ltr"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand">
+                    <option value="">—</option>
+                    @foreach (var tenant in Model.Tenants)
+                    {
+                        <option value="@tenant.Code">@tenant.Branding.DisplayName (@tenant.Code)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="assignPlan" class="mb-1.5 block text-xs font-medium text-ink-muted">پلن</label>
+                <select id="assignPlan" name="planCode" dir="ltr"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand">
+                    <option value="">—</option>
+                    @foreach (var plan in Model.Plans.Where(plan => plan.IsActive))
+                    {
+                        <option value="@plan.Code">@plan.Name (@plan.Code)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="assignPeriod" class="mb-1.5 block text-xs font-medium text-ink-muted">دوره</label>
+                <select id="assignPeriod" name="billingPeriod"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand">
+                    <option value="@BillingPeriods.Monthly">ماهانه (۰٪)</option>
+                    <option value="@BillingPeriods.Quarterly">فصلی (۵٪)</option>
+                    <option value="@BillingPeriods.Yearly">سالانه (۱۵٪)</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit"
+                        class="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-link" aria-hidden="true"></i>
+                    ثبت اشتراک
+                </button>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto border-t border-line">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">کارگزاری</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">پلن</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">دوره</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var subscription in Model.Subscriptions)
+                    {
+                        <tr>
+                            <td class="px-4 py-3">
+                                <p class="font-medium">@subscription.TenantName</p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink-muted" dir="ltr">@subscription.TenantCode</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs">@subscription.PlanName</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted">@subscription.PeriodName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Subscriptions.Count == 0)
+        {
+            <p class="px-4 py-6 text-center text-sm text-ink-muted">هنوز اشتراکی ثبت نشده است.</p>
+        }
+    </section>
+</div>

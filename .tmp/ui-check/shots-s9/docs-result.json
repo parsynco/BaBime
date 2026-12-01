@@ -1,0 +1,9 @@
+{
+  "shots": [
+    "shots-s9\\20-pending-documents.png",
+    "shots-s9\\21-pending-review.png"
+  ],
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

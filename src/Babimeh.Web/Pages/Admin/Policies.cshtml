@@ -1,0 +1,130 @@
+@page "/admin/policies"
+@using System.Globalization
+@model Babimeh.Web.Pages.Admin.PoliciesModel
+@{
+    Layout = "_AdminLayout";
+    var rial = (long amount) => amount.ToString("N0", CultureInfo.InvariantCulture) + " ریال";
+    var statusLabel = (Babimeh.Domain.Policies.PolicyStatus status) => status switch
+    {
+        Babimeh.Domain.Policies.PolicyStatus.Active => "فعال",
+        Babimeh.Domain.Policies.PolicyStatus.Cancelled => "لغوشده",
+        Babimeh.Domain.Policies.PolicyStatus.Endorsed => "اصلاح‌شده",
+        Babimeh.Domain.Policies.PolicyStatus.Expired => "منقضی",
+        _ => status.ToString(),
+    };
+    var exportQuery = $"?from={Model.From:yyyy-MM-dd}&to={Model.To:yyyy-MM-dd}";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold sm:text-2xl">آرشیو بیمه‌نامه‌ها</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                همه بیمه‌نامه‌های صادرشده برای «@Model.Tenant!.Branding.DisplayName»؛ جست‌وجو بر اساس تاریخ صدور و خروجی CSV برای حسابداری.
+            </p>
+        </div>
+        <a href="/admin/policies?handler=Export@(exportQuery)" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-policy-export>
+            دریافت خروجی CSV
+        </a>
+    </div>
+
+    <form method="get" class="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4">
+        <label class="text-xs font-medium text-ink-muted">
+            از تاریخ
+            <input type="date" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" class="mt-1.5 block rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" />
+        </label>
+        <label class="text-xs font-medium text-ink-muted">
+            تا تاریخ
+            <input type="date" name="to" value="@(Model.To?.ToString("yyyy-MM-dd"))" class="mt-1.5 block rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" />
+        </label>
+        <button type="submit" class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted">اعمال فیلتر</button>
+        <a href="/admin/policies" class="text-xs text-brand hover:underline">حذف فیلتر</a>
+        <span class="ms-auto text-xs text-ink-muted">@Model.Items.Count بیمه‌نامه</span>
+    </form>
+
+    @if (TempData["PolicyMessage"] is string message)
+    {
+        <div class="rounded-xl border px-4 py-3 text-sm @(TempData["PolicyMessageIsError"] is true ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700")" data-policy-message>
+            @message
+        </div>
+    }
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-sm text-ink-muted">
+            در بازه انتخاب‌شده بیمه‌نامه‌ای ثبت نشده است.
+        </section>
+    }
+    else
+    {
+        <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[900px] text-sm">
+                    <thead class="bg-surface-muted text-xs text-ink-muted">
+                        <tr>
+                            <th class="px-4 py-3 text-right font-medium">شماره بیمه‌نامه</th>
+                            <th class="px-4 py-3 text-right font-medium">شرکت</th>
+                            <th class="px-4 py-3 text-right font-medium">محصول</th>
+                            <th class="px-4 py-3 text-right font-medium">پلاک</th>
+                            <th class="px-4 py-3 text-right font-medium">دوره</th>
+                            <th class="px-4 py-3 text-right font-medium">وضعیت</th>
+                            <th class="px-4 py-3 text-left font-medium">حق بیمه</th>
+                            <th class="px-4 py-3 text-right font-medium">مدیریت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var policy in Model.Items)
+                        {
+                            <tr class="border-t border-line">
+                                <td class="px-4 py-3 font-semibold" dir="ltr">@policy.PolicyNumber</td>
+                                <td class="px-4 py-3">@policy.CompanyName</td>
+                                <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@policy.ProductCode</td>
+                                <td class="px-4 py-3 text-xs" dir="ltr">@(policy.VehiclePlate ?? "—")</td>
+                                <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                    @policy.StartsAt.ToString("yyyy-MM-dd") – @policy.EndsAt.ToString("yyyy-MM-dd")
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="rounded-full px-2 py-0.5 text-[11px] @(policy.Status == Babimeh.Domain.Policies.PolicyStatus.Active ? "bg-emerald-50 text-emerald-700" : "bg-surface-muted text-ink-muted")">
+                                        @statusLabel(policy.Status)
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-left font-bold text-brand">@rial(policy.PremiumAmount)</td>
+                                <td class="px-4 py-3">
+                                    @if (policy.Status is Babimeh.Domain.Policies.PolicyStatus.Active or Babimeh.Domain.Policies.PolicyStatus.Endorsed)
+                                    {
+                                        <details class="relative">
+                                            <summary class="cursor-pointer text-xs font-medium text-brand">تغییر وضعیت</summary>
+                                            <div class="mt-2 w-64 space-y-3 rounded-xl border border-line bg-surface-muted p-3">
+                                                <form method="post" asp-page-handler="Endorse" class="space-y-2">
+                                                    <input type="hidden" name="EndorsePolicyId" value="@policy.Id" />
+                                                    <input type="hidden" name="From" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+                                                    <input type="hidden" name="To" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+                                                    <p class="text-[11px] font-semibold">اصلاح اطلاعات</p>
+                                                    <input name="EndorseVehiclePlate" value="@policy.VehiclePlate" placeholder="پلاک" class="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-xs" />
+                                                    <input name="EndorseOwnerNationalId" value="@policy.OwnerNationalId" placeholder="کد ملی مالک" inputmode="numeric" class="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-xs" />
+                                                    <button type="submit" class="w-full rounded-lg border border-brand px-2 py-1.5 text-xs font-semibold text-brand">ثبت اصلاحیه</button>
+                                                </form>
+                                                <form method="post" asp-page-handler="Cancel" class="space-y-2 border-t border-line pt-3">
+                                                    <input type="hidden" name="CancelPolicyId" value="@policy.Id" />
+                                                    <input type="hidden" name="From" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+                                                    <input type="hidden" name="To" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+                                                    <p class="text-[11px] font-semibold text-red-700">لغو بیمه‌نامه</p>
+                                                    <input name="CancelReason" required maxlength="500" placeholder="دلیل لغو" class="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-xs" />
+                                                    <button type="submit" class="w-full rounded-lg bg-red-600 px-2 py-1.5 text-xs font-semibold text-white">لغو و بازگشت وجه</button>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-[11px] text-ink-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>

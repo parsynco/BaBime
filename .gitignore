@@ -1,0 +1,40 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+artifacts/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Local SQLite database (temporary dev/demo storage)
+*.db
+*.db-shm
+*.db-wal
+
+# Node
+node_modules/
+web/*/dist/
+
+# Generated SPA bundles and shared assets (pnpm --dir web build)
+src/Babimeh.Web/wwwroot/app/
+src/Babimeh.Web/wwwroot/issuer/
+src/Babimeh.Web/wwwroot/css/site.css
+src/Babimeh.Web/wwwroot/css/tokens.css
+src/Babimeh.Web/wwwroot/lib/fontawesome/
+
+# Licensed Dana font binaries (injected from secure artifact)
+web/shared-ui/fonts/dana/*
+!web/shared-ui/fonts/dana/README.md
+src/Babimeh.Web/wwwroot/fonts/dana/*
+!src/Babimeh.Web/wwwroot/fonts/dana/.gitkeep

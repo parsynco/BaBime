@@ -1,0 +1,207 @@
+@page "/admin/users"
+@model Babimeh.Web.Pages.Admin.UsersModel
+@using Babimeh.Domain.Identity
+@{
+    Layout = "_AdminLayout";
+    var roleOptions = Model.RoleOptions;
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl font-bold sm:text-2xl">کاربران کارگزاری</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                دعوت کاربر جدید، تغییر نقش، تعلیق دسترسی و حذف. هر اقدام در گزارش حسابرسی ثبت می‌شود.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-user-shield text-brand" aria-hidden="true"></i>
+            @Model.Users.Count کاربر
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+    @if (Model.InviteLink is not null)
+    {
+        <div class="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
+            <p class="text-sm font-semibold text-brand-700">لینک دعوت (فقط یک‌بار نمایش داده می‌شود)</p>
+            <p class="mt-2 break-all rounded-lg bg-surface px-3 py-2 font-mono text-xs text-ink" dir="ltr">@Model.InviteLink</p>
+            <p class="mt-2 text-xs text-ink-muted">
+                لینک را از مسیر امن به کاربر بدهید؛ توکن یک‌بارمصرف است و پس از تعیین رمز باطل می‌شود.
+            </p>
+        </div>
+    }
+
+    @if (!Model.CanManage)
+    {
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            مدیریت کاربران در سطح کارگزاری انجام می‌شود. شما فهرست کاربران را به‌صورت فقط‌خواندنی می‌بینید؛
+            برای دعوت یا تغییر نقش، با مدیر کارگزاری وارد شوید.
+        </div>
+    }
+
+    @if (Model.CanManage)
+    {
+        <section class="rounded-2xl border border-line bg-surface">
+            <div class="border-b border-line px-4 py-4 sm:px-5">
+                <h2 class="text-sm font-bold">دعوت کاربر جدید</h2>
+                <p class="mt-1 text-xs text-ink-muted">
+                    کاربر با وضعیت «دعوت‌شده» ساخته می‌شود و فقط با پذیرش لینک و تعیین رمز فعال می‌شود.
+                </p>
+            </div>
+            <form method="post" asp-page-handler="Invite" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+                <div>
+                    <label asp-for="Input.Email" class="mb-1.5 block text-xs font-medium text-ink-muted"></label>
+                    <input asp-for="Input.Email" type="email" dir="ltr" autocomplete="off"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                    <span asp-validation-for="Input.Email" class="mt-1 block text-xs text-red-700"></span>
+                </div>
+                <div>
+                    <label asp-for="Input.DisplayName" class="mb-1.5 block text-xs font-medium text-ink-muted"></label>
+                    <input asp-for="Input.DisplayName" autocomplete="off"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                    <span asp-validation-for="Input.DisplayName" class="mt-1 block text-xs text-red-700"></span>
+                </div>
+                <div>
+                    <label asp-for="Input.Role" class="mb-1.5 block text-xs font-medium text-ink-muted"></label>
+                    <select asp-for="Input.Role" asp-items="roleOptions"
+                            class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100"></select>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        ساخت دعوت
+                    </button>
+                </div>
+            </form>
+        </section>
+    }
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">کاربر</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">نقش</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">آخرین ورود</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var user in Model.Users)
+                    {
+                        var isSelf = user.Id == Model.CurrentUserId;
+                        var isPlatformUser = StaffRoles.IsPlatformRole(user.Role);
+                        var statusLabel = user.Status switch
+                        {
+                            StaffUserStatus.Active => "فعال",
+                            StaffUserStatus.Invited => "دعوت‌شده",
+                            _ => "معلق",
+                        };
+                        var statusClass = user.Status switch
+                        {
+                            StaffUserStatus.Active => "bg-emerald-50 text-emerald-700",
+                            StaffUserStatus.Invited => "bg-amber-50 text-amber-700",
+                            _ => "bg-red-50 text-red-700",
+                        };
+
+                        <tr data-user-id="@user.Id" data-user-email="@user.Email" data-user-role="@user.Role">
+                            <td class="px-4 py-3">
+                                <p class="font-medium">@user.DisplayName</p>
+                                <p class="mt-0.5 text-[11px] text-ink-muted" dir="ltr">@user.Email</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted">@StaffRoles.DisplayName(user.Role)</td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold @statusClass">@statusLabel</span>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(user.LastLoginAt is null ? "—" : user.LastLoginAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))
+                            </td>
+                            <td class="px-4 py-3">
+                                @if (!Model.CanManage || isSelf || isPlatformUser)
+                                {
+                                    <span class="text-[11px] text-ink-muted">
+                                        @(isSelf ? "حساب شما" : isPlatformUser ? "سطح پلتفرم" : "—")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <form method="post" asp-page-handler="ChangeRole" class="flex items-center gap-1.5">
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <select name="role" aria-label="نقش @user.DisplayName"
+                                                    class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]">
+                                                @foreach (var option in roleOptions)
+                                                {
+                                                    <option value="@option.Value" selected="@(option.Value == user.Role)">@option.Text</option>
+                                                }
+                                            </select>
+                                            <button type="submit"
+                                                    class="rounded-lg border border-line px-2 py-1.5 text-[11px] font-medium text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                                ثبت نقش
+                                            </button>
+                                        </form>
+
+                                        @if (user.Status == StaffUserStatus.Suspended)
+                                        {
+                                            <form method="post" asp-page-handler="Activate">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit"
+                                                        class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px] font-medium text-emerald-700">
+                                                    فعال‌سازی
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form method="post" asp-page-handler="Suspend">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit"
+                                                        class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-700">
+                                                    تعلیق دسترسی
+                                                </button>
+                                            </form>
+                                        }
+
+                                        <form method="post" asp-page-handler="Delete"
+                                              onsubmit="return confirm('حذف این کاربر قطعی است. ادامه می‌دهید؟');">
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1.5 text-[11px] font-medium text-red-700">
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                                حذف
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Users.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">کاربری در این کارگزاری ثبت نشده است.</p>
+        }
+    </section>
+
+    <p class="text-xs text-ink-muted">
+        قواعد: کاربر نمی‌تواند نقش/وضعیت حساب خودش را تغییر دهد، آخرین مدیر فعال کارگزاری قابل تعلیق/حذف/تنزل نیست
+        و نقش‌های سطح پلتفرم از این صفحه مدیریت نمی‌شوند.
+    </p>
+</div>

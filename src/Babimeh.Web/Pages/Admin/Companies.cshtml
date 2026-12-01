@@ -1,0 +1,152 @@
+@page "/admin/companies"
+@model Babimeh.Web.Pages.Admin.CompaniesModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl font-bold sm:text-2xl">کاتالوگ شرکت‌های بیمه</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                مرجع سراسری نرخ‌گیری؛ شرکت غیرفعال با دلیل «غیرفعال» از نتایج استعلام کنار می‌رود.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-building-shield text-brand" aria-hidden="true"></i>
+            @Model.Companies.Count شرکت
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm font-bold">افزودن شرکت</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                کد شرکت کلید یکتا و تغییرناپذیر است (مثل asia). اتصال adapter نرخ‌گیری جدا از این کاتالوگ انجام می‌شود.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="Create" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+            <div>
+                <label asp-for="Input.Code" class="mb-1.5 block text-xs font-medium text-ink-muted">کد شرکت</label>
+                <input asp-for="Input.Code" dir="ltr" autocomplete="off" placeholder="asia"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Code" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs font-medium text-ink-muted">نام شرکت</label>
+                <input asp-for="Input.Name" autocomplete="off" placeholder="بیمه آسیا"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Name" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.LogoUrl" class="mb-1.5 block text-xs font-medium text-ink-muted">آدرس لوگو</label>
+                <input asp-for="Input.LogoUrl" dir="ltr" autocomplete="off" placeholder="https://…"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.LogoUrl" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="flex items-end gap-3">
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.IsActive" type="checkbox" class="size-4 rounded border-line" />
+                    فعال
+                </label>
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.OffersBody" type="checkbox" class="size-4 rounded border-line" />
+                    بدنه
+                </label>
+                <button type="submit"
+                        class="inline-flex h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    افزودن
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">شرکت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">محصول</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right font-medium">ویرایش</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var company in Model.Companies)
+                    {
+                        <tr data-company-code="@company.Code">
+                            <td class="px-4 py-3">
+                                <p class="font-medium">@company.Name</p>
+                                <p class="mt-0.5 font-mono text-[11px] text-ink-muted" dir="ltr">@company.Code</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted">
+                                @(company.Offers("third_party") ? "شخص ثالث" : "—")
+                                @if (company.Offers("body"))
+                                {
+                                    <span> · بدنه</span>
+                                }
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold @(company.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
+                                    @(company.IsActive ? "فعال" : "غیرفعال")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
+                                    <form method="post" asp-page-handler="Update" class="flex flex-wrap items-center gap-1.5">
+                                        <input type="hidden" name="code" value="@company.Code" />
+                                        <input name="name" value="@company.Name" aria-label="نام @company.Code"
+                                               class="w-40 rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                        <input name="logoUrl" value="@company.LogoUrl" dir="ltr" aria-label="لوگوی @company.Code"
+                                               placeholder="logo URL"
+                                               class="w-40 rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]" />
+                                        <select name="active" aria-label="وضعیت @company.Code"
+                                                class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]">
+                                            <option value="true" selected="@company.IsActive">فعال</option>
+                                            <option value="false" selected="@(!company.IsActive)">غیرفعال</option>
+                                        </select>
+                                        <label class="flex items-center gap-1 text-[11px] text-ink-muted">
+                                            <input type="checkbox" name="body" value="true" checked="@company.Offers("body")" class="size-3.5 rounded border-line" />
+                                            بدنه
+                                        </label>
+                                        <button type="submit"
+                                                class="rounded-lg border border-line px-2 py-1.5 text-[11px] font-medium text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                            ذخیره
+                                        </button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Toggle">
+                                        <input type="hidden" name="code" value="@company.Code" />
+                                        <input type="hidden" name="active" value="@(!company.IsActive)" />
+                                        <button type="submit"
+                                                class="rounded-lg border px-2 py-1.5 text-[11px] font-medium @(company.IsActive ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-700")">
+                                            @(company.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Companies.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">شرکتی در کاتالوگ ثبت نشده است.</p>
+        }
+    </section>
+</div>

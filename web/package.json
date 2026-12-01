@@ -1,0 +1,20 @@
+{
+  "name": "babimeh-web",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "dev": "concurrently -k -n customer,issuer -c cyan,magenta \"pnpm --filter @babimeh/customer dev\" \"pnpm --filter @babimeh/issuer dev\"",
+    "build": "pnpm run build:spa && pnpm run css:razor && pnpm run sync:razor",
+    "build:spa": "pnpm --filter @babimeh/customer build && pnpm --filter @babimeh/issuer build",
+    "css:razor": "tailwindcss -c tailwind.razor.cjs -i razor.css -o ../src/Babimeh.Web/wwwroot/css/site.css --minify",
+    "sync:razor": "node scripts/sync-razor.mjs",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "concurrently": "9.1.2",
+    "tailwindcss": "3.4.17"
+  }
+}

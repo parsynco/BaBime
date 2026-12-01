@@ -1,0 +1,346 @@
+@using System.Security.Claims
+@using Babimeh.Domain.Identity
+@using Babimeh.Web.Auth
+@{
+    var title = ViewData["Title"] as string ?? "پنل مدیریت بابیمه";
+    var path = Context.Request.Path.Value ?? string.Empty;
+    var isDashboard = path.Equals("/admin", StringComparison.OrdinalIgnoreCase);
+    var isTenants = path.StartsWith("/admin/tenants", StringComparison.OrdinalIgnoreCase);
+    var isAudit = path.StartsWith("/admin/audit", StringComparison.OrdinalIgnoreCase);
+    var isReports = path.StartsWith("/admin/reports", StringComparison.OrdinalIgnoreCase);
+    var isIntegrations = path.StartsWith("/admin/integrations", StringComparison.OrdinalIgnoreCase);
+    var isSecurity = path.StartsWith("/admin/security", StringComparison.OrdinalIgnoreCase);
+    var isUsers = path.StartsWith("/admin/users", StringComparison.OrdinalIgnoreCase);
+    var isCompanies = path.StartsWith("/admin/companies", StringComparison.OrdinalIgnoreCase);
+    var isTariffs = path.StartsWith("/admin/tariffs", StringComparison.OrdinalIgnoreCase);
+    var isRuleSets = path.StartsWith("/admin/rulesets", StringComparison.OrdinalIgnoreCase);
+    var isPlans = path.StartsWith("/admin/plans", StringComparison.OrdinalIgnoreCase);
+    var isInvoices = path.StartsWith("/admin/invoices", StringComparison.OrdinalIgnoreCase);
+    var isPolicies = path.StartsWith("/admin/policies", StringComparison.OrdinalIgnoreCase);
+    var isFlags = path.StartsWith("/admin/flags", StringComparison.OrdinalIgnoreCase);
+    var isDomain = path.StartsWith("/admin/domain", StringComparison.OrdinalIgnoreCase);
+    var isSmsBlocklist = path.StartsWith("/admin/sms-blocklist", StringComparison.OrdinalIgnoreCase);
+    var isSupport = path.StartsWith("/admin/support", StringComparison.OrdinalIgnoreCase);
+    var isPlatformUsers = path.StartsWith("/admin/platform-users", StringComparison.OrdinalIgnoreCase);
+    var role = User.FindFirstValue(StaffClaims.Role) ?? string.Empty;
+    var roleLabel = StaffRoles.DisplayName(role);
+    var displayName = User.FindFirstValue(StaffClaims.DisplayName)
+        ?? User.Identity?.Name
+        ?? "کاربر";
+    var tenantCode = User.FindFirstValue(StaffClaims.TenantCode);
+    var canReadAudit = User.IsInRole(StaffRoles.TenantAdmin)
+        || User.IsInRole(StaffRoles.PlatformAdmin);
+    var isPlatformAdmin = User.IsInRole(StaffRoles.PlatformAdmin);
+    var isPlatformSupport = User.IsInRole(StaffRoles.PlatformSupport);
+    var canManageUsers = canReadAudit;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@title</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="min-h-screen bg-surface-muted font-sans text-ink antialiased">
+    <div class="flex min-h-screen">
+        <aside class="hidden w-64 shrink-0 flex-col border-l border-line bg-surface lg:flex">
+            <a href="/admin" class="flex h-16 items-center gap-2 border-b border-line px-5 text-base font-bold">
+                <span class="grid size-9 place-items-center rounded-xl bg-brand text-white">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                </span>
+                <span>بابیمه <span class="text-xs font-medium text-ink-muted">مدیریت</span></span>
+            </a>
+
+            <nav class="flex-1 space-y-1 p-3" aria-label="منوی مدیریت">
+                <a href="/admin"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isDashboard ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                    <i class="fa-solid fa-gauge-high w-4 text-center" aria-hidden="true"></i>
+                    داشبورد
+                </a>
+                @if (isPlatformAdmin || isPlatformSupport)
+                {
+                    <a href="/admin/support"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isSupport ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-headset w-4 text-center" aria-hidden="true"></i>
+                        پشتیبانی (مشاهده)
+                    </a>
+                }
+                @if (isPlatformAdmin)
+                {
+                    <a href="/admin/platform-users"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isPlatformUsers ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-user-shield w-4 text-center" aria-hidden="true"></i>
+                        حساب‌های پلتفرم
+                    </a>
+                    <a href="/admin/tenants"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isTenants ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-building w-4 text-center" aria-hidden="true"></i>
+                        کارگزاری‌ها
+                    </a>
+                }
+                else if (!string.IsNullOrWhiteSpace(tenantCode))
+                {
+                    <a href="/admin/tenants/@tenantCode/edit"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isTenants ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-palette w-4 text-center" aria-hidden="true"></i>
+                        برندینگ کارگزاری
+                    </a>
+                }
+                @if (canReadAudit)
+                {
+                    <a href="/admin/reports"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isReports ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-chart-line w-4 text-center" aria-hidden="true"></i>
+                        گزارش‌ها
+                    </a>
+                    <a href="/admin/integrations"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isIntegrations ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-plug-circle-check w-4 text-center" aria-hidden="true"></i>
+                        سلامت یکپارچگی‌ها
+                    </a>
+                    <a href="/admin/audit"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isAudit ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-clipboard-list w-4 text-center" aria-hidden="true"></i>
+                        گزارش حسابرسی
+                    </a>
+                }
+                @if (canManageUsers)
+                {
+                    <a href="/admin/users"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isUsers ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-users w-4 text-center" aria-hidden="true"></i>
+                        کاربران
+                    </a>
+                    @if (!isPlatformAdmin && !string.IsNullOrWhiteSpace(tenantCode))
+                    {
+                        <a href="/admin/invoices"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isInvoices ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                            <i class="fa-solid fa-file-invoice w-4 text-center" aria-hidden="true"></i>
+                            صورتحساب‌ها
+                        </a>
+                        <a href="/admin/policies"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isPolicies ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                            <i class="fa-solid fa-box-archive w-4 text-center" aria-hidden="true"></i>
+                            آرشیو بیمه‌نامه‌ها
+                        </a>
+                        <a href="/admin/flags"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isFlags ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                            <i class="fa-solid fa-toggle-on w-4 text-center" aria-hidden="true"></i>
+                            ماژول‌ها
+                        </a>
+                        <a href="/admin/domain"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isDomain ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                            <i class="fa-solid fa-globe w-4 text-center" aria-hidden="true"></i>
+                            دامنه اختصاصی
+                        </a>
+                        <a href="/admin/sms-blocklist"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isSmsBlocklist ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                            <i class="fa-solid fa-ban w-4 text-center" aria-hidden="true"></i>
+                            عدم دریافت پیامک
+                        </a>
+                    }
+                }
+                @if (isPlatformAdmin)
+                {
+                    <a href="/admin/companies"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isCompanies ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-building-shield w-4 text-center" aria-hidden="true"></i>
+                        شرکت‌های بیمه
+                    </a>
+                    <a href="/admin/tariffs"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isTariffs ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-money-bill-wave w-4 text-center" aria-hidden="true"></i>
+                        تعرفه‌ها
+                    </a>
+                    <a href="/admin/rulesets"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isRuleSets ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-scale-balanced w-4 text-center" aria-hidden="true"></i>
+                        RuleSet و Dry Run
+                    </a>
+                    <a href="/admin/plans"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isPlans ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-layer-group w-4 text-center" aria-hidden="true"></i>
+                        پلن‌ها و اشتراک
+                    </a>
+                }
+                @if (isPlatformAdmin || isPlatformSupport)
+                {
+                    <a href="/admin/security"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isSecurity ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-shield-halved w-4 text-center" aria-hidden="true"></i>
+                        امنیت حساب
+                    </a>
+                }
+            </nav>
+
+            <div class="border-t border-line p-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand">
+                        @displayName.Substring(0, 1)
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-xs font-semibold">@displayName</p>
+                        <p class="truncate text-[10px] text-ink-muted">@roleLabel</p>
+                    </div>
+                </div>
+                <form method="post" asp-page="/Admin/Logout" class="mt-3">
+                    <button type="submit"
+                            class="flex w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-muted transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                        خروج از حساب
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header class="flex h-16 items-center justify-between gap-4 border-b border-line bg-surface px-4 sm:px-6">
+                <div class="flex items-center gap-3">
+                    <a href="/admin" class="grid size-9 place-items-center rounded-lg bg-brand text-white lg:hidden" aria-label="بابیمه">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    </a>
+                    <div>
+                        <p class="text-sm font-bold">@(ViewData["Heading"] as string ?? "پنل مدیریت")</p>
+                        <p class="text-[11px] text-ink-muted">
+                            @roleLabel
+                            <span class="mx-1">·</span>
+                            @(tenantCode ?? "سطح پلتفرم")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="/"
+                       class="hidden rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-brand sm:inline-flex">
+                        مشاهده سایت
+                    </a>
+                    <form method="post" asp-page="/Admin/Logout" class="lg:hidden">
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-red-700">
+                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                            خروج
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <nav class="flex flex-wrap gap-1 border-b border-line bg-surface px-3 py-2 lg:hidden" aria-label="منوی مدیریت موبایل">
+                                <a href="/admin"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isDashboard ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                    داشبورد
+                </a>
+                @if (isPlatformAdmin || isPlatformSupport)
+                {
+                    <a href="/admin/support"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isSupport ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-headset w-4 text-center" aria-hidden="true"></i>
+                        پشتیبانی (مشاهده)
+                    </a>
+                }
+                @if (isPlatformAdmin)
+                {
+                    <a href="/admin/platform-users"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition @(isPlatformUsers ? "bg-brand-50 font-semibold text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink")">
+                        <i class="fa-solid fa-user-shield w-4 text-center" aria-hidden="true"></i>
+                        حساب‌های پلتفرم
+                    </a>
+                    <a href="/admin/tenants"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isTenants ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        کارگزاری‌ها
+                    </a>
+                }
+                else if (!string.IsNullOrWhiteSpace(tenantCode))
+                {
+                    <a href="/admin/tenants/@tenantCode/edit"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isTenants ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        برندینگ
+                    </a>
+                }
+                @if (canManageUsers)
+                {
+                    <a href="/admin/users"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isUsers ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        کاربران
+                    </a>
+                    @if (!isPlatformAdmin && !string.IsNullOrWhiteSpace(tenantCode))
+                    {
+                        <a href="/admin/invoices"
+                           class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isInvoices ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                            صورتحساب‌ها
+                        </a>
+                        <a href="/admin/policies"
+                           class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isPolicies ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                            آرشیو
+                        </a>
+                        <a href="/admin/flags"
+                           class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isFlags ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                            ماژول‌ها
+                        </a>
+                        <a href="/admin/domain"
+                           class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isDomain ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                            دامنه
+                        </a>
+                        <a href="/admin/sms-blocklist"
+                           class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isSmsBlocklist ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                            پیامک مسدود
+                        </a>
+                    }
+                }
+                @if (isPlatformAdmin)
+                {
+                    <a href="/admin/companies"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isCompanies ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        شرکت‌ها
+                    </a>
+                    <a href="/admin/tariffs"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isTariffs ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        تعرفه‌ها
+                    </a>
+                    <a href="/admin/rulesets"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isRuleSets ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        RuleSet
+                    </a>
+                    <a href="/admin/plans"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isPlans ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        پلن‌ها
+                    </a>
+                }
+                @if (isPlatformAdmin || isPlatformSupport)
+                {
+                    <a href="/admin/security"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isSecurity ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        امنیت حساب
+                    </a>
+                }
+                @if (canReadAudit)
+                {
+                    <a href="/admin/reports"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isReports ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        گزارش‌ها
+                    </a>
+                    <a href="/admin/integrations"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isIntegrations ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        یکپارچگی‌ها
+                    </a>
+                    <a href="/admin/audit"
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium @(isAudit ? "bg-brand-50 text-brand-700" : "text-ink-muted")">
+                        حسابرسی
+                    </a>
+                }
+            </nav>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

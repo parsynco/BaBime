@@ -1,0 +1,40 @@
+@page "/start"
+@model Babimeh.Web.Pages.Public.StartModel
+@{
+    ViewData["Title"] = "ورود به پنل مشتری | بابیمه";
+    ViewData["Description"] = "انتخاب کارگزاری و ورود به پنل مشتری بابیمه.";
+}
+
+<section class="mx-auto flex w-full max-w-content items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
+    <div class="w-full max-w-lg rounded-3xl border border-line bg-surface p-8 text-center shadow-card">
+        <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-50 text-amber-600">
+            <i class="fa-solid fa-triangle-exclamation text-xl" aria-hidden="true"></i>
+        </span>
+
+        <h1 class="mt-5 text-xl font-bold sm:text-2xl">@Model.ErrorTitle</h1>
+        <p class="mt-3 text-sm leading-7 text-ink-muted">@Model.ErrorMessage</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.SupportPhone))
+        {
+            <p class="mt-4 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+                <span class="text-ink-muted">پشتیبانی کارگزاری: </span>
+                <span class="font-semibold" dir="ltr">@Model.SupportPhone</span>
+            </p>
+        }
+
+        <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            @if (Model.DefaultTenantCode is not null)
+            {
+                <a href="/start"
+                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
+                    ورود به پنل پیش‌فرض
+                    <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                </a>
+            }
+            <a href="/"
+               class="inline-flex items-center justify-center rounded-xl border border-line px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-100 hover:text-brand">
+                بازگشت به صفحه اصلی
+            </a>
+        </div>
+    </div>
+</section>
