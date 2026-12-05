@@ -14,7 +14,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       INSTANCE_NAME: app1
-      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-babimeh};Username=${POSTGRES_USER:-babimeh};Password=${POSTGRES_PASSWORD:-babimeh}
+      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-insuhub};Username=${POSTGRES_USER:-insuhub};Password=${POSTGRES_PASSWORD:-insuhub}
     depends_on:
       postgres:
         condition: service_healthy
@@ -26,7 +26,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       INSTANCE_NAME: app2
-      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-babimeh};Username=${POSTGRES_USER:-babimeh};Password=${POSTGRES_PASSWORD:-babimeh}
+      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-insuhub};Username=${POSTGRES_USER:-insuhub};Password=${POSTGRES_PASSWORD:-insuhub}
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,7 +38,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       INSTANCE_NAME: app3
-      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-babimeh};Username=${POSTGRES_USER:-babimeh};Password=${POSTGRES_PASSWORD:-babimeh}
+      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-insuhub};Username=${POSTGRES_USER:-insuhub};Password=${POSTGRES_PASSWORD:-insuhub}
     depends_on:
       postgres:
         condition: service_healthy

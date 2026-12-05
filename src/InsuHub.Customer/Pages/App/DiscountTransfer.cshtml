@@ -1,0 +1,104 @@
+@page "/app/discount-transfer"
+@model InsuHub.Customer.Pages.App.DiscountTransferModel
+@using InsuHub.Application.DiscountTransfers
+@{
+    Layout = "_Layout";
+    var companies = new[] { ("alborz","بیمه البرز"), ("asia","بیمه آسیا"), ("iran","بیمه ایران") };
+    var relationships = new[] { ("self","خودم (خودروی دیگر)"), ("spouse","همسر"), ("parent","والد"), ("child","فرزند"), ("ownerdeath","انتقال پس از فوت مالک به وارث") };
+    var categories = new[] { ("sedan","سواری"), ("suv","شاسی‌بلند") };
+}
+<main class="mx-auto max-w-4xl px-4 py-8">
+    <h1 class="text-2xl  mb-2">انتقال تخفیف عدم خسارت</h1>
+    <p class="text-sm text-ink-muted mb-6">ابتدا شرایط انتقال بررسی می‌شود؛ پس از تأیید، مدارک را بارگذاری کنید.</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="mb-4 rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">@Model.Message</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700" role="alert">@Model.Error</div>
+    }
+
+    @if (Model.TransferRequest is not null)
+    {
+        <section class="rounded-2xl border border-line bg-surface p-5 mb-6">
+            <h2 class=" text-sm">درخواست #@Model.TransferRequest.RequestNo</h2>
+            <p class="mt-2 text-sm text-ink-muted">وضعیت: <span class="">@Model.TransferRequest.Status</span> · تخفیف: @Model.TransferRequest.DiscountPercent٪</p>
+            @if (!string.IsNullOrWhiteSpace(Model.TransferRequest.RejectionReason))
+            {
+                <p class="mt-2 text-sm text-red-700">دلیل: @Model.TransferRequest.RejectionReason</p>
+            }
+            <div class="mt-4 space-y-3">
+                @foreach (var docType in Model.TransferRequest.RequiredDocuments)
+                {
+                    var doc = Model.RequestDocuments.FirstOrDefault(d => d.DocumentType == docType);
+                    <div class="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
+                        <div>
+                            <p class="text-xs ">@docType</p>
+                            <p class="text-[11px] text-ink-muted">@(doc?.FileName ?? "هنوز بارگذاری نشده است")</p>
+                        </div>
+                        @if (Model.TransferRequest.Status == InsuHub.Domain.DiscountTransfers.DiscountTransferStatus.PendingDocuments)
+                        {
+                            <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="flex items-center gap-2">
+                                <input type="hidden" name="RequestId" value="@Model.TransferRequest.Id" />
+                                <input type="hidden" name="DocumentType" value="@docType" />
+                                <input type="file" name="UploadFile" accept=".pdf,.jpg,.jpeg,.png" class="text-xs" />
+                                <button type="submit" class="rounded-lg bg-brand px-3 py-1.5 text-xs  text-white">بارگذاری</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <h2 class=" mb-4">پیش‌بررسی و ثبت درخواست</h2>
+        <form method="post" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+            <label>شرکت بیمه
+                <select asp-for="CompanyCode" class="mt-1 w-full rounded-xl border border-line px-3 py-2">
+                    @foreach (var c in companies) { <option value="@c.Item1">@c.Item2</option> }
+                </select>
+            </label>
+            <label>نسبت
+                <select asp-for="Relationship" class="mt-1 w-full rounded-xl border border-line px-3 py-2">
+                    @foreach (var r in relationships) { <option value="@r.Item1">@r.Item2</option> }
+                </select>
+            </label>
+            <label>گروه خودروی مقصد
+                <select asp-for="TargetVehicleCategory" class="mt-1 w-full rounded-xl border border-line px-3 py-2">
+                    @foreach (var c in categories) { <option value="@c.Item1">@c.Item2</option> }
+                </select>
+            </label>
+            <label>کد ملی انتقال‌دهنده<input asp-for="TransferorNationalId" maxlength="10" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>کد ملی گیرنده<input asp-for="ReceiverNationalId" maxlength="10" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>ارزش خودروی مقصد (ریال)<input asp-for="TargetVehicleValue" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>پلاک مبدأ<input asp-for="SourcePlate" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>پلاک مقصد<input asp-for="TargetPlate" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>سال ساخت مقصد<input asp-for="TargetVehicleYear" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+            <label>تعداد خسارت مقصد<input asp-for="TargetClaimCount" dir="ltr" class="numeric mt-1 w-full rounded-xl border border-line px-3 py-2" /></label>
+
+            <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-3 items-center">
+                <button type="submit" asp-page-handler="Precheck" class="rounded-xl bg-brand px-4 py-2.5 text-sm  text-white">پیش‌بررسی شرایط</button>
+                <label class="flex items-center gap-2 text-xs"><input asp-for="LegalAccepted" type="checkbox" /> هشدار حقوقی را تأیید می‌کنم.</label>
+                <button type="submit" asp-page-handler="Create" class="rounded-xl border border-brand px-4 py-2.5 text-sm  text-brand">ثبت درخواست انتقال</button>
+            </div>
+        </form>
+
+        @if (Model.Precheck?.Evaluation is { } ev)
+        {
+            <div class="mt-5 rounded-xl border border-line p-4">
+                <p class="text-sm  @(ev.Eligible ? "text-green-700" : "text-red-600")">
+                    @(ev.Eligible ? $"قابل انتقال است؛ تخفیف {ev.DiscountPercent}٪" : "شرایط انتقال برقرار نیست")
+                </p>
+                <ul class="mt-3 space-y-1 text-xs">
+                    @foreach (var check in ev.Checks)
+                    {
+                        <li class="@(check.Passed ? "text-ink-muted" : "text-red-700")">@(check.Passed ? "✓ " : "✗ ") @(check.Message ?? check.Rule)</li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+</main>

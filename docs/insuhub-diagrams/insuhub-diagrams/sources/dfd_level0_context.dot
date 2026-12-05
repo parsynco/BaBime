@@ -1,0 +1,36 @@
+digraph DFD{
+ graph[rankdir=LR, fontname="DejaVu Sans", labelloc=t, fontsize=20, pad=0.4, nodesep=0.5, ranksep=1.1, splines=true, ranksep=2.2, label="DFD سطح ۰ — نمودار زمینه (Context) پلتفرم InsuHub\nراهنما: مستطیل زرد = موجودیت بیرونی · بیضی آبی = فرایند · نوار سبز = مخزن داده"];
+ node[fontname="DejaVu Sans", fontsize=12]; edge[fontname="DejaVu Sans", fontsize=10, color="#555555", arrowsize=0.8];
+ P0 [shape=ellipse, style=filled, fillcolor="#BDD7EE", color="#2F5496", penwidth=1.6, width=3.2, label="0\nپلتفرم InsuHub\n(InsuHub SaaS)"];
+ C [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="مشتری\n(بیمه‌گذار)"];
+ E [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="کارشناس صدور"];
+ TA [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="مدیر کارگزاری\n(Tenant Admin)"];
+ PA [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="مدیر کل سیستم"];
+ CR [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="ثبت احوال\n(هدا / واسط)"];
+ MR [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="سامانه املاک و اسکان"];
+ SN [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="بیمه مرکزی\n(سنهاب)"];
+ IN [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="API شرکت‌های بیمه"];
+ PG [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="درگاه پرداخت"];
+ SM [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="سرویس پیامک / OTP"];
+ TX [shape=box, style="filled", fillcolor="#FFF2CC", color="#BF9000", penwidth=1.6, label="سامانه مودیان\n(مالیات)"];
+ C -> P0 [label="پلاک، کد ملی مالک، تاریخ تولد، موبایل، کد پستی،\nمدارک، درخواست انتقال تخفیف، انتخاب شرکت"];
+ P0 -> C [label="نتیجه استعلام، قیمت شرکت‌ها، دلیل رد، بیمه‌نامه PDF"];
+ E -> P0 [label="تصمیم: تأیید / رد / درخواست مدارک"];
+ P0 -> E [label="صف کار، پرونده‌های ارجاعی"];
+ TA -> P0 [label="برندینگ، کاربران، تنظیمات، تمدید"];
+ P0 -> TA [label="داشبورد مصرف، صورتحساب، گزارش"];
+ PA -> P0 [label="تعریف tenant، پلن، RuleSet، تعرفه"];
+ P0 -> PA [label="گزارش کل، audit log"];
+ P0 -> CR [label="کد ملی + تاریخ تولد + موبایل"];
+ CR -> P0 [label="نتیجه تطبیق هویت / نسبت"];
+ P0 -> MR [label="کد پستی"];
+ MR -> P0 [label="تأیید تطابق کد پستی"];
+ P0 -> SN [label="پلاک + کد ملی"];
+ SN -> P0 [label="درصد تخفیف، سوابق خسارت"];
+ P0 -> IN [label="درخواست قیمت / صدور"];
+ IN -> P0 [label="حق بیمه، شماره بیمه‌نامه"];
+ P0 -> PG [label="درخواست پرداخت"];
+ PG -> P0 [label="نتیجه پرداخت"];
+ P0 -> SM [label="پیامک / OTP"];
+ P0 -> TX [label="فاکتور SaaS"];
+}

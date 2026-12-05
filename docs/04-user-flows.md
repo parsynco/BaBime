@@ -5,16 +5,16 @@
 ### نقطه شروع — لندینگ عمومی
 
 ```text
-https://babimeh.ir/  (Razor، برند پلتفرم، بدون نیاز به جاوااسکریپت)
+https://insuhub.ir/  (Razor، برند پلتفرم، بدون نیاز به جاوااسکریپت)
         ↓ کلیک «شروع استعلام»
-https://babimeh.ir/start
+https://insuhub.ir/start
         ↓ انتخاب tenant: ?broker=<code> یا DEFAULT_TENANT_CODE
         ↓ بررسی tenant فعال + پلن معتبر
-302 https://{tenant-code}.babimeh.ir/?utm_source=landing
+302 https://{tenant-code}.insuhub.ir/?utm_source=landing
         ↓ SPA پنل مشتری بالا می‌آید و برندینگ tenant را می‌گیرد
 ```
 
-- دکمه «ورود کارگزاری» در لندینگ به `https://panel.babimeh.ir/` می‌رود.
+- دکمه «ورود کارگزاری» در لندینگ به `https://panel.insuhub.ir/` می‌رود.
 - tenant ناموجود/معلق → صفحه پیام لندینگ با راه تماس؛ هرگز خطای خام یا ریدایرکت به دامنه نامعتبر.
 - لینک `?broker=` برای اشتراک‌گذاری اختصاصی هر کارگزاری است و داده شخصی ندارد.
 

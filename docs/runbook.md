@@ -1,4 +1,4 @@
-# Babimeh Operational Runbook (NFR-OPS-001..005)
+# InsuHub Operational Runbook (NFR-OPS-001..005)
 
 ## Metrics & Dashboards
 - `/metrics` endpoint exposes Prometheus-format metrics (http_requests_total, http_request_duration_seconds, http_server_errors_total, custom business counters).

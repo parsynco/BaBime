@@ -1,7 +1,7 @@
 # Horizontal-Scale Verification (NFR-PERF-007)
 
 ## Goal
-Prove that Babimeh can run multiple stateless app instances against shared
+Prove that InsuHub can run multiple stateless app instances against shared
 PostgreSQL (and Redis/MinIO/SMTP) stores without losing state or tenant
 isolation.
 

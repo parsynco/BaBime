@@ -1,0 +1,95 @@
+digraph ER{
+ graph[rankdir=LR, fontname="DejaVu Sans", nodesep=0.35, ranksep=1.0, splines=true, pad=0.4, labelloc=t, fontsize=22, label="InsuHub — Entity Relationship Model (overview)\n◆T = tenant-scoped table (tenant_id → tenants)   |   PK primary key · FK foreign key · UQ unique · ? nullable   |   crow's foot = many, bar = one, circle = optional"];
+ node[shape=plain, fontname="DejaVu Sans"];
+ edge[color="#7F7F7F", arrowsize=0.8, dir=both];
+ subgraph cluster_platform{ label="Platform & Billing — پلتفرم و صورتحساب"; fontsize=14; style="rounded,dashed"; color="#2F5496"; fontcolor="#2F5496";
+  subscription_plans [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>subscription_plans</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">پلن‌های اشتراک (مرجع سیستمی)</FONT></TD></TR></TABLE>>];
+  tenants [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>tenants</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">کارگزاری‌ها (tenant)</FONT></TD></TR></TABLE>>];
+  tenant_usage [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>tenant_usage ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">مصرف ماهانه tenant</FONT></TD></TR></TABLE>>];
+  invoices [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>invoices ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">صورتحساب‌های SaaS</FONT></TD></TR></TABLE>>];
+  tenant_discounts [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>tenant_discounts ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">تخفیف‌های tenant</FONT></TD></TR></TABLE>>];
+  tenant_insurer_connections [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>tenant_insurer_connections ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">اتصال tenant به API شرکت‌های بیمه</FONT></TD></TR></TABLE>>];
+  feature_flags [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#2F5496"><FONT COLOR="white"><B>feature_flags</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">فلگ‌های انتشار تدریجی</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_identity{ label="Identity & Access — هویت و دسترسی"; fontsize=14; style="rounded,dashed"; color="#7030A0"; fontcolor="#7030A0";
+  roles [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#7030A0"><FONT COLOR="white"><B>roles</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">نقش‌ها (مرجع)</FONT></TD></TR></TABLE>>];
+  permissions [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#7030A0"><FONT COLOR="white"><B>permissions</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">مجوزها (مرجع)</FONT></TD></TR></TABLE>>];
+  role_permissions [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#7030A0"><FONT COLOR="white"><B>role_permissions</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">نگاشت نقش به مجوز</FONT></TD></TR></TABLE>>];
+  users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#7030A0"><FONT COLOR="white"><B>users ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">کاربران داخلی (کارشناس، مدیر کارگزاری، مدیر کل)</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_party{ label="Customer & Vehicle — مشتری و خودرو"; fontsize=14; style="rounded,dashed"; color="#548235"; fontcolor="#548235";
+  customers [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#548235"><FONT COLOR="white"><B>customers ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">مشتریان (بیمه‌گذار / مالک)</FONT></TD></TR></TABLE>>];
+  vehicles [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#548235"><FONT COLOR="white"><B>vehicles ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">خودروها</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_inquiry{ label="Inquiry & Verification — استعلام"; fontsize=14; style="rounded,dashed"; color="#C55A11"; fontcolor="#C55A11";
+  inquiries [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#C55A11"><FONT COLOR="white"><B>inquiries ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">جلسه استعلام</FONT></TD></TR></TABLE>>];
+  verification_results [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#C55A11"><FONT COLOR="white"><B>verification_results ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">نتیجه هر استعلام VER-01..04 (audit)</FONT></TD></TR></TABLE>>];
+  insurance_history [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#C55A11"><FONT COLOR="white"><B>insurance_history ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">سابقه بیمه و خسارت (خروجی سنهاب)</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_insurer{ label="Insurers & Rules — بیمه‌گر و قوانین"; fontsize=14; style="rounded,dashed"; color="#00808A"; fontcolor="#00808A";
+  insurance_companies [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#00808A"><FONT COLOR="white"><B>insurance_companies</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">شرکت‌های بیمه (مرجع سیستمی)</FONT></TD></TR></TABLE>>];
+  insurance_company_rulesets [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#00808A"><FONT COLOR="white"><B>insurance_company_rulesets ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">قوانین انتقال تخفیف و سال تولید per شرکت</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_order{ label="Order & Issuance — سفارش و صدور"; fontsize=14; style="rounded,dashed"; color="#B8336A"; fontcolor="#B8336A";
+  quotes [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#B8336A"><FONT COLOR="white"><B>quotes ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">قیمت‌های پیشنهادی هر شرکت</FONT></TD></TR></TABLE>>];
+  orders [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#B8336A"><FONT COLOR="white"><B>orders ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">سفارش خرید</FONT></TD></TR></TABLE>>];
+  payments [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#B8336A"><FONT COLOR="white"><B>payments ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">پرداخت‌ها</FONT></TD></TR></TABLE>>];
+  policies [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#B8336A"><FONT COLOR="white"><B>policies ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">بیمه‌نامه‌های صادرشده</FONT></TD></TR></TABLE>>];
+  review_tasks [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#B8336A"><FONT COLOR="white"><B>review_tasks ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">صف کار کارشناس صدور</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_transfer{ label="Discount Transfer — انتقال تخفیف"; fontsize=14; style="rounded,dashed"; color="#C00000"; fontcolor="#C00000";
+  discount_transfer_requests [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#C00000"><FONT COLOR="white"><B>discount_transfer_requests ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">درخواست انتقال تخفیف</FONT></TD></TR></TABLE>>];
+  discount_certificates [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#C00000"><FONT COLOR="white"><B>discount_certificates ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">گواهی حفظ تخفیف</FONT></TD></TR></TABLE>>];
+ }
+ subgraph cluster_support{ label="Support — پشتیبان"; fontsize=14; style="rounded,dashed"; color="#595959"; fontcolor="#595959";
+  documents [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#595959"><FONT COLOR="white"><B>documents ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">مدارک بارگذاری‌شده</FONT></TD></TR></TABLE>>];
+  notifications [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#595959"><FONT COLOR="white"><B>notifications ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">اعلان‌ها (SMS/Email/In-app)</FONT></TD></TR></TABLE>>];
+  audit_logs [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD COLSPAN="3" BGCOLOR="#595959"><FONT COLOR="white"><B>audit_logs ◆T</B></FONT></TD></TR><TR><TD COLSPAN="3" BGCOLOR="#F2F2F2"><FONT POINT-SIZE="9">لاگ ممیزی</FONT></TD></TR></TABLE>>];
+ }
+ subscription_plans -> tenants [arrowtail=tee, arrowhead=crow, tooltip="tenants.subscription_plan_id"];
+ tenants -> tenant_usage [arrowtail=tee, arrowhead=crow, tooltip="tenant_usage.tenant_id"];
+ tenants -> invoices [arrowtail=tee, arrowhead=crow, tooltip="invoices.tenant_id"];
+ tenants -> tenant_discounts [arrowtail=tee, arrowhead=crow, tooltip="tenant_discounts.tenant_id"];
+ users -> tenant_discounts [arrowtail=teeodot, arrowhead=crowodot, tooltip="tenant_discounts.approved_by"];
+ tenants -> tenant_insurer_connections [arrowtail=tee, arrowhead=crow, tooltip="tenant_insurer_connections.tenant_id"];
+ insurance_companies -> tenant_insurer_connections [arrowtail=tee, arrowhead=crow, tooltip="tenant_insurer_connections.insurance_company_id"];
+ roles -> role_permissions [arrowtail=tee, arrowhead=crow, tooltip="role_permissions.role_id"];
+ permissions -> role_permissions [arrowtail=tee, arrowhead=crow, tooltip="role_permissions.permission_id"];
+ tenants -> users [arrowtail=teeodot, arrowhead=crowodot, tooltip="users.tenant_id"];
+ roles -> users [arrowtail=tee, arrowhead=crow, tooltip="users.role_id"];
+ customers -> inquiries [arrowtail=tee, arrowhead=crow, tooltip="inquiries.customer_id"];
+ vehicles -> inquiries [arrowtail=tee, arrowhead=crow, tooltip="inquiries.vehicle_id"];
+ inquiries -> verification_results [arrowtail=tee, arrowhead=crow, tooltip="verification_results.inquiry_id"];
+ inquiries -> insurance_history [arrowtail=tee, arrowhead=crow, tooltip="insurance_history.inquiry_id"];
+ insurance_companies -> insurance_history [arrowtail=teeodot, arrowhead=crowodot, tooltip="insurance_history.previous_insurer_id"];
+ insurance_companies -> insurance_company_rulesets [arrowtail=tee, arrowhead=crow, tooltip="insurance_company_rulesets.insurance_company_id"];
+ inquiries -> quotes [arrowtail=tee, arrowhead=crow, tooltip="quotes.inquiry_id"];
+ insurance_companies -> quotes [arrowtail=tee, arrowhead=crow, tooltip="quotes.insurance_company_id"];
+ insurance_company_rulesets -> quotes [arrowtail=teeodot, arrowhead=crowodot, tooltip="quotes.ruleset_id"];
+ customers -> orders [arrowtail=tee, arrowhead=crow, tooltip="orders.customer_id"];
+ quotes -> orders [arrowtail=tee, arrowhead=crow, tooltip="orders.quote_id"];
+ users -> orders [arrowtail=teeodot, arrowhead=crowodot, tooltip="orders.assigned_expert_id"];
+ orders -> payments [arrowtail=tee, arrowhead=crow, tooltip="payments.order_id"];
+ orders -> policies [arrowtail=tee, arrowhead=tee, tooltip="policies.order_id"];
+ insurance_companies -> policies [arrowtail=tee, arrowhead=crow, tooltip="policies.insurance_company_id"];
+ users -> policies [arrowtail=teeodot, arrowhead=crowodot, tooltip="policies.issued_by"];
+ orders -> review_tasks [arrowtail=tee, arrowhead=crow, tooltip="review_tasks.order_id"];
+ discount_transfer_requests -> review_tasks [arrowtail=teeodot, arrowhead=crowodot, tooltip="review_tasks.transfer_request_id"];
+ users -> review_tasks [arrowtail=teeodot, arrowhead=crowodot, tooltip="review_tasks.assigned_to"];
+ customers -> discount_transfer_requests [arrowtail=tee, arrowhead=crow, tooltip="discount_transfer_requests.customer_id"];
+ orders -> discount_transfer_requests [arrowtail=teeodot, arrowhead=crowodot, tooltip="discount_transfer_requests.order_id"];
+ insurance_companies -> discount_transfer_requests [arrowtail=tee, arrowhead=crow, tooltip="discount_transfer_requests.insurance_company_id"];
+ insurance_company_rulesets -> discount_transfer_requests [arrowtail=tee, arrowhead=crow, tooltip="discount_transfer_requests.applied_ruleset_id"];
+ vehicles -> discount_transfer_requests [arrowtail=tee, arrowhead=crow, tooltip="discount_transfer_requests.source_vehicle_id"];
+ vehicles -> discount_transfer_requests [arrowtail=tee, arrowhead=crow, tooltip="discount_transfer_requests.target_vehicle_id"];
+ users -> discount_transfer_requests [arrowtail=teeodot, arrowhead=crowodot, tooltip="discount_transfer_requests.reviewed_by"];
+ discount_transfer_requests -> discount_certificates [arrowtail=teeodot, arrowhead=crowodot, tooltip="discount_certificates.transfer_request_id"];
+ insurance_companies -> discount_certificates [arrowtail=tee, arrowhead=crow, tooltip="discount_certificates.issuing_insurer_id"];
+ customers -> documents [arrowtail=tee, arrowhead=crow, tooltip="documents.customer_id"];
+ orders -> documents [arrowtail=teeodot, arrowhead=crowodot, tooltip="documents.order_id"];
+ discount_transfer_requests -> documents [arrowtail=teeodot, arrowhead=crowodot, tooltip="documents.transfer_request_id"];
+ customers -> notifications [arrowtail=teeodot, arrowhead=crowodot, tooltip="notifications.customer_id"];
+ users -> notifications [arrowtail=teeodot, arrowhead=crowodot, tooltip="notifications.user_id"];
+ users -> audit_logs [arrowtail=teeodot, arrowhead=crowodot, tooltip="audit_logs.actor_user_id"];
+ customers -> audit_logs [arrowtail=teeodot, arrowhead=crowodot, tooltip="audit_logs.actor_customer_id"];
+}

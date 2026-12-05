@@ -1,0 +1,92 @@
+@page "/admin/invite"
+@model InsuHub.SuperAdmin.Pages.Admin.InviteModel
+@{
+    Layout = "_AuthLayout";
+}
+
+@if (Model.Accepted)
+{
+    <div class="mb-6">
+        <span class="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+        </span>
+        <h1 class="mt-4 text-xl ">حساب شما فعال شد</h1>
+        <p class="mt-2 text-sm leading-6 text-ink-muted">
+            @Model.DisplayName، رمز عبور شما ثبت شد و اکنون می‌توانید وارد پنل
+            @(Model.TenantName is null ? "مدیریت" : $"کارگزاری {Model.TenantName}") شوید.
+        </p>
+    </div>
+
+    <a href="/admin/login"
+       class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm  text-white shadow-card transition hover:bg-brand-700">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+        ورود به پنل
+    </a>
+}
+else if (Model.InvalidToken)
+{
+    <div class="mb-6">
+        <span class="grid size-12 place-items-center rounded-2xl bg-red-50 text-red-700">
+            <i class="fa-solid fa-link-slash" aria-hidden="true"></i>
+        </span>
+        <h1 class="mt-4 text-xl ">لینک دعوت معتبر نیست</h1>
+        <p class="mt-2 text-sm leading-6 text-ink-muted">
+            این لینک منقضی شده، قبلاً استفاده شده یا باطل شده است. از مدیر کارگزاری لینک تازه بخواهید.
+        </p>
+    </div>
+
+    <a href="/admin/login"
+       class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line px-4 py-3 text-sm  text-ink-muted transition hover:text-brand">
+        بازگشت به صفحه ورود
+    </a>
+}
+else
+{
+    <div class="mb-6">
+        <h1 class="text-xl ">پذیرش دعوت</h1>
+        <p class="mt-2 text-sm leading-6 text-ink-muted">
+            @Model.DisplayName، برای فعال‌سازی حساب
+            @(Model.TenantName is null ? string.Empty : $"در کارگزاری {Model.TenantName} ")
+            یک رمز عبور تعیین کنید.
+        </p>
+        <p class="mt-2 text-xs text-ink-muted" dir="ltr">@Model.Email</p>
+    </div>
+
+    <form method="post" class="space-y-5" novalidate>
+        <input type="hidden" asp-for="Token" />
+
+        @if (Model.ErrorMessage is not null)
+        {
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <div>
+            <label asp-for="Input.Password" class="mb-1.5 block text-sm "></label>
+            <input asp-for="Input.Password"
+                   type="password"
+                   dir="ltr"
+                   autocomplete="new-password"
+                   class="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-left text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20" />
+            <span asp-validation-for="Input.Password" class="mt-1 block text-xs text-red-600"></span>
+            <p class="mt-1 text-xs text-ink-muted">حداقل ۱۰ نویسه، شامل حرف و رقم.</p>
+        </div>
+
+        <div>
+            <label asp-for="Input.ConfirmPassword" class="mb-1.5 block text-sm "></label>
+            <input asp-for="Input.ConfirmPassword"
+                   type="password"
+                   dir="ltr"
+                   autocomplete="new-password"
+                   class="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-left text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20" />
+            <span asp-validation-for="Input.ConfirmPassword" class="mt-1 block text-xs text-red-600"></span>
+        </div>
+
+        <button type="submit"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm  text-white shadow-card transition hover:bg-brand-700">
+            <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+            فعال‌سازی حساب
+        </button>
+    </form>
+}

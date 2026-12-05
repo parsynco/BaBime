@@ -1,4 +1,4 @@
-# بابیمه (BaBimeh)
+# InsuHub
 
 پلتفرم SaaS بیمه خودرو برای کارگزاری‌ها. پایه Sprint 0 پیاده‌سازی شده است: لندینگ Razor، دروازه ورود tenant، احراز هویت کوکی کارکنان، پنل مدیریت محافظت‌شده، EF Core + RLS پایه audit و دو SPA React (مشتری و کارشناس) با design system مشترک.
 
@@ -11,7 +11,7 @@
 ```bash
 pnpm --dir web install
 pnpm --dir web build          # SPAها + Tailwind + tokens + FontAwesome → wwwroot
-dotnet run --project src/Babimeh.Web
+dotnet run --project src/InsuHub.Core
 ```
 
 سپس:
@@ -31,13 +31,13 @@ dotnet run --project src/Babimeh.Web
 | `http://demo-broker.localhost:5000/` | ریشه زیردامنه tenant → SPA مشتری |
 | `http://panel.localhost:5000/` | ریشه زیردامنه panel → SPA کارشناس |
 
-پروفایل پیش‌فرض HTTP است. برای HTTPS: `dotnet run --project src/Babimeh.Web --launch-profile https` (پورت ۵۰۰۱؛ گواهی dev باید زیردامنه‌های `*.localhost` را پوشش دهد).
+پروفایل پیش‌فرض HTTP است. برای HTTPS: `dotnet run --project src/InsuHub.Core --launch-profile https` (پورت ۵۰۰۱؛ گواهی dev باید زیردامنه‌های `*.localhost` را پوشش دهد).
 
 در محیط Development دو حساب نمونه از `appsettings.Development.json` seed می‌شوند:
 
 | نقش | ایمیل | رمز |
 | --- | --- | --- |
-| مدیر کل پلتفرم | `admin@babimeh.local` | `Admin!23456` |
+| مدیر کل پلتفرم | `admin@insuhub.local` | `Admin!23456` |
 | مدیر کارگزاری نمونه | `tenant@demo.local` | `Tenant!23456` |
 
 این اعتبارنامه‌ها فقط توسعه‌اند؛ در production کاربران باید از مسیر مدیریتی/استقرار امن ایجاد شوند.
@@ -48,13 +48,13 @@ dotnet run --project src/Babimeh.Web
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d postgres
-export ConnectionStrings__Default="Host=localhost;Database=babimeh;Username=babimeh;Password=babimeh"
+export ConnectionStrings__Default="Host=localhost;Database=insuhub;Username=insuhub;Password=insuhub"
 
 dotnet ef database update \
-  --project src/Babimeh.Infrastructure \
-  --startup-project src/Babimeh.Web
+  --project src/InsuHub.Infrastructure \
+  --startup-project src/InsuHub.Core
 
-dotnet run --project src/Babimeh.Web
+dotnet run --project src/InsuHub.Core
 ```
 
 مهاجرت‌ها (`Persistence/Migrations`) جدول‌های `tenants`، `users` و `audit_logs` را می‌سازند، سه tenant نمونه را seed می‌کنند و RLS پایه audit را فعال می‌کنند. سپس دیتابیس منبع tenantهاست و تغییرات appsettings اثری ندارد.
@@ -76,8 +76,8 @@ pnpm --dir web dev            # Vite روی 5173 (مشتری) و 5174 (کارش�
 ## بررسی
 
 ```bash
-dotnet build Babimeh.sln
-dotnet test Babimeh.sln       # Domain + integration (redirectها، ۴۰۳، branding API، ورود/نقش/audit)
+dotnet build InsuHub.sln
+dotnet test InsuHub.sln       # Domain + integration (redirectها، ۴۰۳، branding API، ورود/نقش/audit)
 pnpm --dir web build
 ```
 
@@ -85,10 +85,10 @@ pnpm --dir web build
 
 | مسیر | توضیح |
 | --- | --- |
-| `src/Babimeh.Domain` | موجودیت‌های دامنه (`Tenant`، `StaffUser`، `AuditLog` و branding) |
-| `src/Babimeh.Application` | قراردادها، tenant context و گزینه‌های پلتفرم |
-| `src/Babimeh.Infrastructure` | EF Core/PostgreSQL، RLS audit، staff/audit، پیاده‌سازی in-memory fallback |
-| `src/Babimeh.Web` | میزبان ASP.NET Core: Razor Pages، API عمومی، میدل‌ور سطح‌بندی |
+| `src/InsuHub.Domain` | موجودیت‌های دامنه (`Tenant`، `StaffUser`، `AuditLog` و branding) |
+| `src/InsuHub.Application` | قراردادها، tenant context و گزینه‌های پلتفرم |
+| `src/InsuHub.Infrastructure` | EF Core/PostgreSQL، RLS audit، staff/audit، پیاده‌سازی in-memory fallback |
+| `src/InsuHub.Core` | میزبان ASP.NET Core: Razor Pages، API عمومی، میدل‌ور سطح‌بندی |
 | `web/shared-ui` | tokens، preset مشترک Tailwind، hook برندینگ، فونت/آیکن |
 | `web/customer` | SPA مشتری (React 19 + Vite) |
 | `web/issuer` | SPA کارشناس (React 19 + Vite) |

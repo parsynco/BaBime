@@ -1,0 +1,79 @@
+@page "/app/details"
+@model InsuHub.Customer.Pages.App.DetailsModel
+@{
+    ViewData["Title"] = "اطلاعات تکمیلی | InsuHub";
+}
+<section class="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
+    <div class="rounded-sm border border-line bg-surface p-6">
+        <p class="text-xs text-brand">اطلاعات تکمیلی</p>
+        <h1 class="mt-2 text-2xl">تاریخ تولد، موبایل و کد پستی</h1>
+        <p class="mt-2 text-sm text-ink-muted">برای استعلام نهایی این اطلاعات لازم است.</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Plate))
+        {
+            <p class="mt-3 text-sm text-ink-muted">پلاک: <span class="numeric font-medium text-ink" dir="ltr">@Model.Plate</span></p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <p role="alert" class="mt-3 text-sm text-red-600">@Model.Error</p>
+        }
+
+        <form method="post" class="mt-6 grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="plate" value="@Model.Plate" />
+            <input type="hidden" name="nationalId" value="@Model.NationalId" />
+            <input type="hidden" name="tenantCode" value="@Model.TenantCode" />
+            <input type="hidden" name="vehicleType" value="@Model.VehicleType" />
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-ink-muted">تاریخ تولد (میلادی)</label>
+                <input type="date" name="BirthDate" value="@Model.BirthDate" dir="ltr" class="numeric w-full rounded-sm border border-line px-4 py-3 text-sm outline-none focus:border-brand" />
+            </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-ink-muted">موبایل مالک</label>
+                <input name="Mobile" value="@Model.Mobile" maxlength="11" dir="ltr" inputmode="numeric" placeholder="0912xxxxxxx" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm outline-none focus:border-brand" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="mb-2 block text-sm font-medium text-ink-muted">کد پستی</label>
+                <input name="PostalCode" value="@Model.PostalCode" maxlength="10" dir="ltr" inputmode="numeric" placeholder="۱۰ رقم" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm outline-none focus:border-brand" />
+            </div>
+
+            <div class="sm:col-span-2 flex gap-2">
+                <a href="/app" class="rounded-sm border border-line px-4 py-3 text-sm text-ink-muted">بازگشت</a>
+                <button type="submit" class="flex-1 rounded-sm border border-navy bg-navy px-5 py-3.5 text-sm font-medium text-white" style="border-color:#1B2A4A;background:#1B2A4A;">شروع استعلام</button>
+            </div>
+        </form>
+    </div>
+</section>
+@section Scripts {
+<script>
+(function(){
+  const key = 'insuhub.customer.details.draft';
+  const form = document.querySelector('form[method="post"]');
+  if (!form) return;
+  // restore
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.BirthDate) form.querySelector('[name="BirthDate"]').value = d.BirthDate;
+      if (d.Mobile) form.querySelector('[name="Mobile"]').value = d.Mobile;
+      if (d.PostalCode) form.querySelector('[name="PostalCode"]').value = d.PostalCode;
+    }
+  } catch(e){}
+  // save on input
+  form.addEventListener('input', function(){
+    try {
+      const d = {
+        BirthDate: form.querySelector('[name="BirthDate"]').value,
+        Mobile: form.querySelector('[name="Mobile"]').value,
+        PostalCode: form.querySelector('[name="PostalCode"]').value
+      };
+      localStorage.setItem(key, JSON.stringify(d));
+    } catch(e){}
+  });
+  // clear on submit (server will redirect; best effort)
+  form.addEventListener('submit', function(){ try { localStorage.removeItem(key); } catch(e){} });
+})();
+</script>
+}

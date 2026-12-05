@@ -1,12 +1,12 @@
 ---
-name: babimeh-platform-spec
-description: Full product and technical knowledge base for Babimeh (بابیمه), a multi-tenant SaaS platform for selling and issuing vehicle insurance via brokerages in Iran. Use when writing, extending, reviewing or answering questions about the Babimeh SRS/PRD, FR IDs, verification engine, discount-transfer rule engine, tenant UX policy, RBAC, data models, or the SaaS business model and pricing.
+name: insuhub-platform-spec
+description: Full product and technical knowledge base for InsuHub, a multi-tenant SaaS platform for selling and issuing vehicle insurance via brokerages in Iran. Use when writing, extending, reviewing or answering questions about the InsuHub SRS/PRD, FR IDs, verification engine, discount-transfer rule engine, tenant UX policy, RBAC, data models, or the SaaS business model and pricing.
 ---
 
-# بابیمه (Babimeh) — دانش کامل محصول و سند فنی
+# InsuHub — دانش کامل محصول و سند فنی
 
 نسخه سند: ۱.۱ (آماده توسعه). زبان سند: فارسی. مخاطب: تیم فنی، محصول و معماری.
-این اسکیل همه تصمیم‌ها، نیازمندی‌ها و مدل‌های داده‌ای را که تا اینجا تدوین شده نگه می‌دارد. هنگام کار روی سند بابیمه، شناسه‌ها (FR-…، VER-…، BO-…) را تغییر نده و ثبات آن‌ها را حفظ کن.
+این اسکیل همه تصمیم‌ها، نیازمندی‌ها و مدل‌های داده‌ای را که تا اینجا تدوین شده نگه می‌دارد. هنگام کار روی سند InsuHub، شناسه‌ها (FR-…، VER-…، BO-…) را تغییر نده و ثبات آن‌ها را حفظ کن.
 
 ## چگونه از این اسکیل استفاده کنی
 
@@ -18,7 +18,7 @@ description: Full product and technical knowledge base for Babimeh (بابیمه
 
 ## ۱. معرفی محصول
 
-بابیمه یک پلتفرم SaaS چند-مستأجری (Multi-Tenant) برای فروش و صدور بیمه‌نامه خودرو است که به‌صورت White-Label در اختیار کارگزاری‌های بیمه قرار می‌گیرد. هدف اصلی: حذف هزینه آموزش نیروی صدور با یکسان‌سازی پنل همه کارگزاری‌ها.
+InsuHub یک پلتفرم SaaS چند-مستأجری (Multi-Tenant) برای فروش و صدور بیمه‌نامه خودرو است که به‌صورت White-Label در اختیار کارگزاری‌های بیمه قرار می‌گیرد. هدف اصلی: حذف هزینه آموزش نیروی صدور با یکسان‌سازی پنل همه کارگزاری‌ها.
 
 ### سطوح محصول (۴ سطح)
 
@@ -313,7 +313,7 @@ FR-RBAC-001: هر نقش فقط به منابع مجاز دسترسی دارد. 
 
 ## ۹. مدل کسب‌وکار SaaS (فصل ۱۴)
 
-اصل: درآمد از اشتراک نرم‌افزار و خدمات ارزش‌افزوده، نه از کارمزد بیمه‌نامه؛ بابیمه توانمندساز کارگزاری است، نه رقیب.
+اصل: درآمد از اشتراک نرم‌افزار و خدمات ارزش‌افزوده، نه از کارمزد بیمه‌نامه؛ InsuHub توانمندساز کارگزاری است، نه رقیب.
 
 ### جریان‌های درآمدی
 
@@ -355,7 +355,7 @@ FR-RBAC-001: هر نقش فقط به منابع مجاز دسترسی دارد. 
 
 ### همسویی با کارگزاری
 
-بابیمه از حجم پرونده درآمد نمی‌گیرد (جز مصرف اضافی). معیار موفقیت: هزینه اشتراک ماهانه کمتر از ۳۰٪ صرفه‌جویی کارگزاری در هزینه نیروی انسانی. ارزش‌ها: حذف هزینه آموزش، کاهش ۵۰ تا ۷۰٪ بار کاری، کاهش خطا، صدور زیر ۱۰ دقیقه، حذف هزینه زیرساخت.
+InsuHub از حجم پرونده درآمد نمی‌گیرد (جز مصرف اضافی). معیار موفقیت: هزینه اشتراک ماهانه کمتر از ۳۰٪ صرفه‌جویی کارگزاری در هزینه نیروی انسانی. ارزش‌ها: حذف هزینه آموزش، کاهش ۵۰ تا ۷۰٪ بار کاری، کاهش خطا، صدور زیر ۱۰ دقیقه، حذف هزینه زیرساخت.
 
 ### نیازمندی‌های FR-BIZ
 

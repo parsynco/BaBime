@@ -430,7 +430,7 @@ CREATE INDEX idx_outbox_pending ON outbox_events(status, available_at) WHERE sta
 
 ## ۷.۷ مهاجرت و نسخه‌بندی داده
 
-- ابزار: **EF Core Migrations** (`dotnet ef migrations add <Name>`)؛ نام‌گذاری `YYYYMMDD_Description`؛ مهاجرت‌ها در `src/Babimeh.Infrastructure/Persistence/Migrations`.
+- ابزار: **EF Core Migrations** (`dotnet ef migrations add <Name>`)؛ نام‌گذاری `YYYYMMDD_Description`؛ مهاجرت‌ها در `src/InsuHub.Infrastructure/Persistence/Migrations`.
 - الگوی expand/contract برای تغییرات ناسازگار: افزودن ستون → backfill → تغییر کد → حذف ستون در نسخه بعد.
 - backfill سنگین در batch و خارج از ساعات اوج، با امکان توقف.
 - هر مهاجرت باید در CI روی یک دیتابیس با داده seed اجرا و rollback آن مستند شود (rollback دستی با اسکریپت جبران).

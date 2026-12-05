@@ -1,0 +1,340 @@
+@page "/issuer"
+@model InsuHub.Issuer.Pages.Issuer.IndexModel
+@using InsuHub.Application.Experts
+@using InsuHub.Domain.Identity
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "پنل صدور | InsuHub";
+    ViewData["Heading"] = "صف کار صدور";
+
+    string StatusLabel(string s) => s switch
+    {
+        "pending_review" => "در انتظار بررسی",
+        "pending_documents" => "نیازمند مدرک",
+        "pending_payment" => "در انتظار پرداخت",
+        "paid" => "پرداخت‌شده",
+        "issuing" => "در حال صدور",
+        "issued" => "صادرشده",
+        "rejected" => "ردشده",
+        "cancelled" => "لغوشده",
+        _ => s
+    };
+    string StatusStyle(string s) => s switch
+    {
+        "pending_review" => "bg-amber-50 text-amber-700",
+        "pending_documents" => "bg-sky-50 text-sky-700",
+        "issued" => "bg-emerald-50 text-emerald-700",
+        "rejected" => "bg-rose-50 text-rose-700",
+        _ => "bg-surface-muted text-ink-muted"
+    };
+    string ReasonLabel(string code) => code switch
+    {
+        "DOCUMENTS_MISMATCH" => "ناخوانا یا ناسازگار بودن مدارک",
+        "VEHICLE_MISMATCH" => "عدم تطابق پلاک/مالکیت خودرو",
+        "PREMIUM_MISMATCH" => "اختلاف در حق بیمه",
+        "POLICY_NOT_ISSUABLE" => "قابل صدور نبودن در شرکت بیمه",
+        "DUPLICATE_REQUEST" => "درخواست تکراری/بیمه‌نامه فعال",
+        "OTHER" => "سایر موارد",
+        "ISSUER_DOWN" => "در دسترس نبودن سامانه شرکت بیمه",
+        "ISSUER_UNAVAILABLE" => "نبود adapter صدور برای این شرکت",
+        "ISSUER_FAILED" => "خطای صدور در شرکت بیمه",
+        "ISSUER_INVALID_REQUEST" => "رد درخواست صدور توسط شرکت بیمه",
+        "VERIFICATION_EXPIRED" => "منقضی شدن اعتبار استعلام",
+        "VERIFICATION_NOT_PROCEED" => "نتیجه استعلام اجازه صدور خودکار نمی‌دهد",
+        "VERIFICATION_NOT_COMPLETED" => "ناقص بودن استعلام",
+        "VERIFICATION_MISSING" => "نبود نتیجه استعلام",
+        "VERIFICATION_SERVICE_UNHEALTHY" => "خطا در یکی از سرویس‌های استعلام",
+        "PAYMENT_NOT_VERIFIED" => "تأیید نشدن پرداخت",
+        "POLICY_NUMBER_TAKEN" => "تکراری بودن شماره بیمه‌نامه",
+        _ => code
+    };
+    string DecisionLabel(string d) => d switch
+    {
+        "approved" => "هویت و مدارک تأیید شد",
+        "needs_correction" => "نیازمند اصلاح توسط مشتری",
+        "referred" => "ارجاع به کارشناس",
+        "rejected" => "رد استعلام",
+        "pending_provider" => "در انتظار سرویس بیرونی",
+        _ => d
+    };
+    string EventLabel(string t) => t switch
+    {
+        "order.created" => "ایجاد سفارش",
+        "quote.accepted" => "پذیرش نرخ",
+        "payment.verified" => "تأیید پرداخت",
+        "policy.issuing" => "شروع صدور",
+        "order.pending_review" => "ارجاع به بررسی",
+        "order.assigned" => "تخصیص کارشناس",
+        "order.pending_documents" => "درخواست مدرک",
+        "order.rejected" => "رد پرونده",
+        "policy.issued" => "صدور بیمه‌نامه",
+        "order.cancelled" => "لغو سفارش",
+        "expert.sla_breached" => "نقض SLA بررسی",
+        _ => t
+    };
+    string FormatMinutes(int minutes)
+    {
+        if (minutes < 60) return $"{minutes:N0} دقیقه";
+        var h = minutes / 60;
+        var r = minutes % 60;
+        return r == 0 ? $"{h:N0} ساعت" : $"{h:N0} ساعت و {r:N0} دقیقه";
+    }
+    var filters = new[] {
+        ("pending_review","در انتظار بررسی"),
+        ("pending_documents","نیازمند مدرک"),
+        ("issued","صادرشده"),
+        ("rejected","ردشده"),
+        ("all","همه")
+    };
+}
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-xs text-brand">پنل کارشناس (Server-Side)</p>
+            <h1 class="mt-1 text-2xl">صف کار صدور</h1>
+            <p class="mt-1 text-sm text-ink-muted">کارگزاری: <span dir="ltr">@(Model.TenantCode ?? "-")</span></p>
+        </div>
+        <div class="flex gap-2">
+            <a href="/issuer/discount-transfers" class="rounded-lg border border-line px-3 py-2 text-xs text-ink-muted hover:text-brand">درخواست‌های انتقال تخفیف</a>
+            <a href="/issuer?status=@Model.Status&search=@Uri.EscapeDataString(Model.Search)" class="rounded-lg border border-line px-3 py-2 text-xs text-ink-muted hover:text-brand">به‌روزرسانی</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.Message</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">@Model.Error</p>
+    }
+
+    @if (Model.Queue is not null)
+    {
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">در انتظار بررسی</p>
+                <p class="mt-2 text-2xl">@Model.Queue.Summary.PendingReview.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">نیازمند مدارک</p>
+                <p class="mt-2 text-2xl">@Model.Queue.Summary.PendingDocuments.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">صدور امروز</p>
+                <p class="mt-2 text-2xl">@Model.Queue.Summary.IssuedToday.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">بیش از ۳۰ دقیقه</p>
+                <p class="mt-2 text-2xl">@Model.Queue.Summary.Overdue.ToString("N0")</p>
+            </article>
+        </section>
+
+        <section class="rounded-2xl border border-line bg-surface">
+            <div class="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    @foreach (var (key, label) in filters)
+                    {
+                        var active = string.Equals(Model.Status, key, StringComparison.OrdinalIgnoreCase);
+                        <a href="/issuer?status=@key&search=@Uri.EscapeDataString(Model.Search)"
+                           class="rounded-full px-3 py-1.5 text-[11px] transition @(active ? "bg-brand text-white" : "bg-surface-muted text-ink-muted hover:text-brand")">@label</a>
+                    }
+                </div>
+                <form method="get" action="/issuer" class="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+                    <input type="hidden" name="status" value="@Model.Status" />
+                    <i class="fa-solid fa-magnifying-glass text-[11px] text-ink-muted" aria-hidden="true"></i>
+                    <input name="search" value="@Model.Search" placeholder="پلاک، کد ملی یا شماره سفارش"
+                           class="w-48 bg-transparent text-xs outline-none placeholder:text-ink-muted/70" />
+                    <button type="submit" class="text-xs text-brand">جستجو</button>
+                </form>
+            </div>
+
+            @if (Model.Queue.Items.Count == 0)
+            {
+                <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+                    <span class="grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand">
+                        <i class="fa-solid fa-inbox text-xl" aria-hidden="true"></i>
+                    </span>
+                    <p class="mt-4 text-sm">پرونده‌ای با این فیلتر نیست</p>
+                    <p class="mt-2 max-w-sm text-xs leading-6 text-ink-muted">پرونده‌های ارجاعی پس از پرداخت و در صورت نیاز به بررسی، در این فهرست قرار می‌گیرند.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="divide-y divide-line">
+                    @foreach (var item in Model.Queue.Items)
+                    {
+                        var selected = Model.SelectedCaseId == item.OrderId;
+                        <li>
+                            <a href="/issuer?status=@Model.Status&search=@Uri.EscapeDataString(Model.Search)&caseId=@item.OrderId"
+                               class="flex w-full flex-col gap-3 px-5 py-4 text-right transition hover:bg-surface-muted/60 sm:flex-row sm:items-center @(selected ? "bg-brand-soft/40" : "")">
+                                <div class="min-w-0 flex-1 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-sm">سفارش @item.OrderNo.ToString("N0")</span>
+                                        <span class="rounded-full px-2 py-0.5 text-[10px] @StatusStyle(item.Status)">@StatusLabel(item.Status)</span>
+                                        @if (item.Overdue)
+                                        {
+                                            <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] text-rose-600">خارج از SLA</span>
+                                        }
+                                    </div>
+                                    <p class="truncate text-xs text-ink-muted">
+                                        @item.CompanyName · پلاک @(item.VehiclePlateDisplay ?? "—") · کد ملی
+                                        <span dir="ltr">@(item.MaskedNationalId ?? "—")</span>
+                                    </p>
+                                    <p class="text-[11px] text-ink-muted">
+                                        @(item.AssignedExpertName is not null ? $"کارشناس: {item.AssignedExpertName}" : "بدون تخصیص")
+                                        @(item.PolicyNumber is not null ? $" · بیمه‌نامه {item.PolicyNumber}" : "")
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-1">
+                                    <span class="text-xs">@item.TotalAmount.ToString("N0") ریال</span>
+                                    <span class="text-[11px] @(item.Overdue ? "text-rose-600" : "text-ink-muted")">@FormatMinutes(item.WaitingMinutes) در صف</span>
+                                </div>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+
+    @if (Model.Case is { } detail)
+    {
+        var isOpen = detail.Item.Status is "pending_review" or "pending_documents";
+        <section class="rounded-2xl border border-line bg-surface">
+            <div class="flex items-center justify-between border-b border-line px-5 py-4">
+                <h2 class="flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-folder-open text-brand" aria-hidden="true"></i>
+                    خلاصه پرونده
+                </h2>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full px-2 py-0.5 text-[10px] @StatusStyle(detail.Item.Status)">@StatusLabel(detail.Item.Status)</span>
+                    @if (detail.Item.Overdue)
+                    {
+                        <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] text-rose-600">خارج از SLA</span>
+                    }
+                    <a href="/issuer?status=@Model.Status&search=@Uri.EscapeDataString(Model.Search)" class="text-[11px] text-ink-muted hover:text-brand">بستن</a>
+                </div>
+            </div>
+
+            <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                <div class="space-y-4">
+                    <dl class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">مشتری</dt><dd class="mt-0.5 text-xs" dir="ltr">@(detail.CustomerPhoneMasked ?? "—")</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">نتیجه استعلام</dt><dd class="mt-0.5 text-xs">@(detail.Decision is null ? "—" : DecisionLabel(detail.Decision))</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">شرکت بیمه</dt><dd class="mt-0.5 text-xs">@detail.Item.CompanyName</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">حق بیمه</dt><dd class="mt-0.5 text-xs">@detail.Item.TotalAmount.ToString("N0") ریال</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">پلاک</dt><dd class="mt-0.5 text-xs">@(detail.Item.VehiclePlateDisplay ?? "—")</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">کد ملی</dt><dd class="mt-0.5 text-xs" dir="ltr">@(detail.Item.MaskedNationalId ?? "—")</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">علت ارجاع</dt><dd class="mt-0.5 text-xs">@(detail.Item.ReviewReasonCode is null ? "—" : ReasonLabel(detail.Item.ReviewReasonCode))</dd></div>
+                        <div class="rounded-lg bg-surface-muted/60 px-3 py-2"><dt class="text-[10px] text-ink-muted">کارشناس</dt><dd class="mt-0.5 text-xs">@(detail.Item.AssignedExpertName ?? "تخصیص نیافته")</dd></div>
+                    </dl>
+
+                    <div>
+                        <h3 class="text-xs text-ink-muted">سرویس‌های استعلام</h3>
+                        <ul class="mt-2 flex flex-wrap gap-2">
+                            @foreach (var svc in detail.Verification)
+                            {
+                                var ok = svc.Status == "success";
+                                <li class="rounded-lg px-2.5 py-1.5 text-[11px] @(ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")">
+                                    @svc.Service: @svc.Status @(svc.ErrorCode is not null ? $"({svc.ErrorCode})" : "")
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs text-ink-muted">رویدادهای پرونده</h3>
+                        <ol class="mt-2 space-y-2 border-r border-line pr-4">
+                            @foreach (var ev in detail.Events)
+                            {
+                                <li class="relative text-[11px] text-ink-muted">
+                                    <span class="absolute -right-[21px] top-1.5 size-2 rounded-full bg-brand"></span>
+                                    <span class="text-ink">@EventLabel(ev.Type)</span> · @StatusLabel(ev.To) · @ev.At.ToLocalTime().ToString("yyyy/MM/dd HH:mm") · @ev.ActorType
+                                </li>
+                            }
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="rounded-xl border border-line p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs">تخصیص و اقدام</p>
+                            <span class="text-[10px] text-ink-muted">نسخه @detail.Item.Version.ToString("N0")</span>
+                        </div>
+
+                        <form method="post" asp-page-handler="Assign" class="mt-3">
+                            <input type="hidden" name="caseId" value="@detail.Item.OrderId" />
+                            <input type="hidden" name="expectedVersion" value="@detail.Item.Version" />
+                            <input type="hidden" name="status" value="@Model.Status" />
+                            <input type="hidden" name="search" value="@Model.Search" />
+                            <button type="submit" @(!isOpen ? "disabled" : "")
+                                    class="w-full rounded-lg border border-line px-3 py-2 text-xs text-ink transition hover:border-brand hover:text-brand disabled:opacity-50">
+                                تخصیص به من
+                            </button>
+                        </form>
+
+                        <form method="post" asp-page-handler="Approve" class="mt-4 space-y-3">
+                            <input type="hidden" name="caseId" value="@detail.Item.OrderId" />
+                            <input type="hidden" name="expectedVersion" value="@detail.Item.Version" />
+                            <input type="hidden" name="status" value="@Model.Status" />
+                            <input type="hidden" name="search" value="@Model.Search" />
+                            <div>
+                                <label class="block text-[11px] text-ink-muted">شماره بیمه‌نامه شرکت (اختیاری)</label>
+                                <input name="policyNumber" value="@Model.PolicyNumber" placeholder="مثلاً 123456789" dir="ltr"
+                                       class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-ink-muted">کد رهگیری (اختیاری)</label>
+                                <input name="trackingCode" value="@Model.TrackingCode" dir="ltr"
+                                       class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-ink-muted">یادداشت</label>
+                                <textarea name="note" rows="2" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand">@Model.Note</textarea>
+                            </div>
+                            <button type="submit" @(!detail.CanIssue ? "disabled" : "")
+                                    class="w-full rounded-lg bg-brand px-3 py-2.5 text-xs text-white transition hover:bg-brand/90 disabled:opacity-50">
+                                تأیید و صدور
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="rounded-xl border border-line p-4">
+                        <form method="post" class="space-y-3">
+                            <input type="hidden" name="caseId" value="@detail.Item.OrderId" />
+                            <input type="hidden" name="expectedVersion" value="@detail.Item.Version" />
+                            <input type="hidden" name="status" value="@Model.Status" />
+                            <input type="hidden" name="search" value="@Model.Search" />
+                            <div>
+                                <label class="block text-[11px] text-ink-muted">دلیل</label>
+                                <select name="reasonCode" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand">
+                                    @foreach (var code in detail.ReasonCodes)
+                                    {
+                                        <option value="@code" selected="@(code == Model.ReasonCode)">@ReasonLabel(code)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-ink-muted">یادداشت</label>
+                                <textarea name="note" rows="2" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand">@Model.Note</textarea>
+                            </div>
+                            <div class="grid gap-2 sm:grid-cols-2">
+                                <button type="submit" formaction="/issuer?handler=RequestDocuments" @(!isOpen ? "disabled" : "")
+                                        class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-700 transition hover:bg-sky-100 disabled:opacity-50">
+                                    درخواست مدرک
+                                </button>
+                                <button type="submit" formaction="/issuer?handler=Reject" @(!isOpen ? "disabled" : "")
+                                        class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
+                                    رد پرونده و بازگشت وجه
+                                </button>
+                            </div>
+                            <p class="text-[10px] leading-5 text-ink-muted">با رد پرونده، وجه پرداخت‌شده به‌صورت خودکار به مشتری بازگردانده می‌شود؛ اگر بازگشت وجه ناموفق باشد پرونده رد نمی‌شود.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+</div>

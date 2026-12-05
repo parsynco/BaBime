@@ -1,0 +1,13 @@
+@font-face {
+    font-family: 'Rubik';
+    src: url('Rubik-Light.eot');
+    src: local('Rubik Light'), local('Rubik-Light'),
+        url('Rubik-Light.eot?#iefix') format('embedded-opentype'),
+        url('Rubik-Light.woff2') format('woff2'),
+        url('Rubik-Light.woff') format('woff'),
+        url('Rubik-Light.svg#Rubik-Light') format('svg');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+

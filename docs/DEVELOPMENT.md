@@ -27,20 +27,20 @@
 ## ۲. راه‌اندازی سریع
 
 ```bash
-git clone <repo> babimeh && cd babimeh
+git clone <repo> insuhub && cd insuhub
 cp .env.example .env                     # فقط برای docker compose و ابزارها
 dotnet restore
 pnpm --dir web install
 
 docker compose -f infra/docker-compose.yml up -d postgres
-dotnet run --project src/Babimeh.Web --launch-profile http   # مهاجرت‌ها + سه tenant و دو کاربر کارکنان نمونه seed می‌شوند
+dotnet run --project src/InsuHub.Core --launch-profile http   # مهاجرت‌ها + سه tenant و دو کاربر کارکنان نمونه seed می‌شوند
 
-# بدون Docker: اجرای موقت روی SQLite (پروفایل پیش‌فرض dotnet run)، فایل babimeh-dev.db در پوشه پروژه وب
-dotnet run --project src/Babimeh.Web   # launch profile «sqlite»: Database__Provider=Sqlite + Data Source=babimeh-dev.db
+# بدون Docker: اجرای موقت روی SQLite (پروفایل پیش‌فرض dotnet run)، فایل insuhub-dev.db در پوشه پروژه وب
+dotnet run --project src/InsuHub.Core   # launch profile «sqlite»: Database__Provider=Sqlite + Data Source=insuhub-dev.db
 
 # Postgres از محیط/شل (بدون پروفایل):
-Database__Provider=Postgres ConnectionStrings__Default='Host=localhost;Database=babimeh;Username=babimeh;Password=babimeh' \
-  dotnet run --project src/Babimeh.Web --no-launch-profile
+Database__Provider=Postgres ConnectionStrings__Default='Host=localhost;Database=insuhub;Username=insuhub;Password=insuhub' \
+  dotnet run --project src/InsuHub.Core --no-launch-profile
 
 # ترمینال دوم: هر دو SPA با proxy به /api
 pnpm --dir web dev
@@ -56,7 +56,7 @@ pnpm --dir web dev
 | API | http://localhost:5000/api/v1 | فعلاً `GET /api/v1/public/tenant` |
 | پنل مشتری (dev) | http://localhost:5173 | Vite + proxy `/api` |
 | پنل کارشناس (dev) | http://localhost:5174 | Vite + proxy `/api` |
-| Postgres | `localhost:5432` | `babimeh` / `babimeh` |
+| Postgres | `localhost:5432` | `insuhub` / `insuhub` |
 | Redis | `localhost:6379` | — |
 | MinIO | http://localhost:9001 | `minio` / `minio12345` |
 | Mailpit | http://localhost:8025 | ایمیل‌های لوکال |
@@ -71,7 +71,7 @@ pnpm --dir web dev
 
 | نقش | ورود | رمز | مسیر |
 | --- | --- | --- | --- |
-| مدیر کل | `admin@babimeh.local` | `Admin!23456` | `/admin` (کوکی) |
+| مدیر کل | `admin@insuhub.local` | `Admin!23456` | `/admin` (کوکی) |
 | مدیر tenant | `tenant@demo.local` | `Tenant!23456` | `/admin` (کوکی) |
 | کارشناس | — | — | از `/admin/users` با نقش «کارشناس صدور» دعوت و از `/admin/invite?token=...` فعال می‌شود (S10) |
 | مشتری | `09120000000` | OTP | Sprint 1 — هنوز پیاده نشده |
@@ -84,20 +84,20 @@ pnpm --dir web dev
 
 | کلید | مثال | الزامی |
 | --- | --- | --- |
-| `ConnectionStrings__Default` | `Host=localhost;Database=babimeh;Username=babimeh;Password=babimeh` یا `Data Source=babimeh-dev.db` | با provider انتخاب‌شده؛ بدون آن دموی in-memory |
+| `ConnectionStrings__Default` | `Host=localhost;Database=insuhub;Username=insuhub;Password=insuhub` یا `Data Source=insuhub-dev.db` | با provider انتخاب‌شده؛ بدون آن دموی in-memory |
 | `Database__Provider` | `Postgres` (پیش‌فرض) \| `Sqlite` \| `SqlServer` (آینده) | `Sqlite` فقط موقت توسعه/دمو؛ `SqlServer` هنوز پشتیبانی نمی‌شود و استارتاپ خطا می‌دهد |
 | `Database__AutoMigrate` | `true` | فقط برای استقرار کنترل‌شده؛ پیش‌فرض `false` |
-| `Platform__Staff__0__Email` | `admin@babimeh.local` | فقط Development |
+| `Platform__Staff__0__Email` | `admin@insuhub.local` | فقط Development |
 | `Platform__Staff__0__Password` | `Admin!23456` | فقط Development |
 | `Redis__Configuration` | `localhost:6379` | ✅ |
-| `Jwt__Issuer` / `Jwt__Audience` | `babimeh` / `babimeh-web` | ✅ |
+| `Jwt__Issuer` / `Jwt__Audience` | `insuhub` / `insuhub-web` | ✅ |
 | `Jwt__SigningKey` | رشته تصادفی ۳۲+ بایت | ✅ |
-| `Auth__CookieName` | `babimeh.staff.auth` (ثابت در S0) | ❌ |
+| `Auth__CookieName` | `insuhub.staff.auth` (ثابت در S0) | ❌ |
 | `Storage__Endpoint` / `__Bucket` / `__AccessKey` / `__SecretKey` | MinIO لوکال | ✅ |
 | `Sms__Provider` | `mock` \| نام provider | ✅ |
 | `Payments__Provider` | `mock` \| نام درگاه | ✅ |
 | `Verification__Mode` | `mock` \| `live` | ✅ |
-| `Platform__BaseDomain` | `babimeh.ir` | ✅ |
+| `Platform__BaseDomain` | `insuhub.ir` | ✅ |
 | `Platform__DefaultTenantCode` | `demo-broker` | ✅ |
 | `Sentry__Dsn` | — | ❌ |
 | `VITE_API_BASE_URL` | `/api/v1` (پیش‌فرض dev) | ❌ |
@@ -109,15 +109,15 @@ pnpm --dir web dev
 
 | دستور | کار |
 | --- | --- |
-| `dotnet run --project src/Babimeh.Web` | اجرای میزبان (لندینگ + admin + API) |
-| `dotnet watch --project src/Babimeh.Web` | اجرای hot-reload بک‌اند |
+| `dotnet run --project src/InsuHub.Core` | اجرای میزبان (لندینگ + admin + API) |
+| `dotnet watch --project src/InsuHub.Core` | اجرای hot-reload بک‌اند |
 | `dotnet build -warnaserror` | بیلد سخت‌گیرانه |
 | `dotnet test` | تست‌های واحد و integration |
-| `dotnet ef migrations add <Name> --project src/Babimeh.Infrastructure --startup-project src/Babimeh.Web` | مهاجرت جدید |
+| `dotnet ef migrations add <Name> --project src/InsuHub.Infrastructure --startup-project src/InsuHub.Core` | مهاجرت جدید |
 | `dotnet ef database update ...` | اعمال مهاجرت |
 | `dotnet ef migrations script --idempotent ...` | اسکریپت استقرار |
 | `pnpm --dir web dev` | هر دو SPA (پورت ۵۱۷۳/۵۱۷۴) |
-| `pnpm --dir web build` | بیلد SPAها + Tailwind Razor → `src/Babimeh.Web/wwwroot` |
+| `pnpm --dir web build` | بیلد SPAها + Tailwind Razor → `src/InsuHub.Core/wwwroot` |
 | `pnpm --dir web lint` / `typecheck` | ESLint / `tsc --noEmit` |
 | `pnpm --dir web test` | Vitest برای hook/utilityهای پیچیده |
 | `pnpm --dir web e2e` | Playwright |
@@ -131,14 +131,14 @@ pnpm --dir web dev
 ### ۵.۱ لایه‌بندی هر ماژول
 
 ```text
-Babimeh.Application/Modules/<Module>/
+InsuHub.Application/Modules/<Module>/
 ├─ <Action>Command.cs / <Action>Query.cs     # ورودی use case
 ├─ <Action>Handler.cs                        # orchestration + تراکنش
 ├─ <Action>Validator.cs                      # FluentValidation
 ├─ <Module>Dto.cs                            # خروجی/نگاشت
 └─ Ports/                                    # interfaceهای وابسته به بیرون
 
-Babimeh.Web/
+InsuHub.Core/
 ├─ Api/<Module>Endpoints.cs                  # فقط HTTP: نگاشت، policy، پاسخ
 └─ Pages/Admin/<Area>/<Page>.cshtml(.cs)     # PageModel نازک
 ```
@@ -177,7 +177,7 @@ Babimeh.Web/
 ### ۵.۴ tenancy در کد
 
 ```csharp
-// Babimeh.Application/Common/ITenantContext.cs
+// InsuHub.Application/Common/ITenantContext.cs
 public interface ITenantContext
 {
     bool IsAuthenticated { get; }
@@ -186,12 +186,12 @@ public interface ITenantContext
     bool IsPlatformAdmin { get; }
 }
 
-// Babimeh.Infrastructure/Persistence/BabimehDbContext.cs
+// InsuHub.Infrastructure/Persistence/InsuHubDbContext.cs
 modelBuilder.Entity<StaffUser>()
     .HasQueryFilter(user => IsPlatformAdmin
         || (CurrentTenantCode != null && user.TenantCode == CurrentTenantCode));
 
-// Babimeh.Infrastructure/Persistence/TenantRlsInterceptor.cs
+// InsuHub.Infrastructure/Persistence/TenantRlsInterceptor.cs
 public override async Task ConnectionOpenedAsync(
     DbConnection connection, ConnectionEndEventData eventData, CancellationToken ct = default)
 {
@@ -249,7 +249,7 @@ module.exports = {
 };
 ```
 
-- سه بیلد Tailwind: `web/customer`، `web/issuer`، `src/Babimeh.Web/wwwroot/css/site.css`؛ هر سه از preset واحد استفاده می‌کنند.
+- سه بیلد Tailwind: `web/customer`، `web/issuer`، `src/InsuHub.Core/wwwroot/css/site.css`؛ هر سه از preset واحد استفاده می‌کنند.
 - آیکون‌ها: FontAwesome 6 (Free برای شروع؛ Pro در صورت خرید لایسنس)؛ import فقط آیکون‌های مصرف‌شده.
 - وزن‌های فونت: حداکثر دو فایل در بار اول (Regular + Bold)؛ بقیه `font-display: swap`.
 - فونت و چیدمان قفل است؛ تنها رنگ/لوگو/نام از برندینگ tenant می‌آید (۲.۶.۳).
@@ -268,8 +268,8 @@ module.exports = {
 
 ### دود-تست‌های S13
 
-- **E2E سفر پایلوت:** `dotnet test tests/Babimeh.Api.IntegrationTests --filter FullyQualifiedName~PilotJourney` مسیر واقعی HTTP را می‌رود: OTP مشتری → ثبت استعلام → نرخ‌گیری → پذیرش Quote → پرداخت mock → callback → صدور بیمه‌نامه → دانلود PDF.
-- **دود-تست بار:** `dotnet test tests/Babimeh.Api.IntegrationTests --filter FullyQualifiedName~LoadSmokeTests --logger "console;verbosity=detailed"` با ۶۰ درخواست و هم‌زمانی ۱۰ روی `/health`، `/` و `/admin/login`؛ p95 در خروجی چاپ می‌شود (آستانه شکست ۵ ثانیه). این جایگزین k6 برای بنچمارک نیست و فقط خطای هم‌زمانی/رگرسیون سنگین را می‌گیرد.
+- **E2E سفر پایلوت:** `dotnet test tests/InsuHub.Api.IntegrationTests --filter FullyQualifiedName~PilotJourney` مسیر واقعی HTTP را می‌رود: OTP مشتری → ثبت استعلام → نرخ‌گیری → پذیرش Quote → پرداخت mock → callback → صدور بیمه‌نامه → دانلود PDF.
+- **دود-تست بار:** `dotnet test tests/InsuHub.Api.IntegrationTests --filter FullyQualifiedName~LoadSmokeTests --logger "console;verbosity=detailed"` با ۶۰ درخواست و هم‌زمانی ۱۰ روی `/health`، `/` و `/admin/login`؛ p95 در خروجی چاپ می‌شود (آستانه شکست ۵ ثانیه). این جایگزین k6 برای بنچمارک نیست و فقط خطای هم‌زمانی/رگرسیون سنگین را می‌گیرد.
 - **امنیت گزارش‌ها:** `ReportAccessSecurityTests` ریدایرکت ناشناس، ۴۰۳ مدیر tenant روی CSV سراسری و صفحات پلتفرم، و نادیده گرفتن پارامتر `tenant` جعلی را می‌سنجد.
 
 ### پیامک واقعی (SMS)
@@ -384,14 +384,14 @@ release:   approve → ef database update → deploy → پایش ۳۰ دقیق�
 
 **۱) بسته و نسخه**
 
-- افزودن `Microsoft.EntityFrameworkCore.SqlServer` با همان نسخه `9.0.0` به `Babimeh.Infrastructure` (هم‌راستا با `Npgsql.EntityFrameworkCore.PostgreSQL` و `EF Core`).
+- افزودن `Microsoft.EntityFrameworkCore.SqlServer` با همان نسخه `9.0.0` به `InsuHub.Infrastructure` (هم‌راستا با `Npgsql.EntityFrameworkCore.PostgreSQL` و `EF Core`).
 - ثبت `UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(...))`؛ پارامترهای retry از config (تعداد تلاش/تأخیر) خوانده شوند.
-- `Microsoft.Data.SqlClient` را با `Encrypt=True;TrustServerCertificate=False` و `Application Name=Babimeh` استفاده کنید؛ گواهی TLS معتبر الزامی است.
+- `Microsoft.Data.SqlClient` را با `Encrypt=True;TrustServerCertificate=False` و `Application Name=InsuHub` استفاده کنید؛ گواهی TLS معتبر الزامی است.
 
 **۲) Migration جداگانه (مسدودکننده)**
 
 - migrationهای موجود با annotationهای Npgsql تولید شده‌اند (`NpgsqlValueGenerationStrategy`, `uuid`, `timestamp with time zone`) و **قابل اعمال روی SQL Server نیستند**.
-- راه‌حل: assemblies جداگانه migration برای هر provider (مثلاً `Babimeh.Infrastructure.Migrations.Postgres` و `.SqlServer`) و `MigrationsAssembly(...)` بر اساس provider؛ یا baseline تازه برای SQL Server با `dotnet ef migrations add InitialSqlServer` روی provider جدید.
+- راه‌حل: assemblies جداگانه migration برای هر provider (مثلاً `InsuHub.Infrastructure.Migrations.Postgres` و `.SqlServer`) و `MigrationsAssembly(...)` بر اساس provider؛ یا baseline تازه برای SQL Server با `dotnet ef migrations add InitialSqlServer` روی provider جدید.
 - snapshot مدل هر provider جدا نگه داشته شود؛ drift check در CI برای هر دو اجرا شود (`ef migrations script --idempotent`).
 - اسکریپت استقرار: `--idempotent` برای هر نسخه؛ اجرای migration در pipeline جدا از استارتاپ اپ.
 
@@ -459,9 +459,9 @@ release:   approve → ef database update → deploy → پایش ۳۰ دقیق�
 
 ## ۱۴. مسیر یادگیری سریع کد
 
-1. `src/Babimeh.Web/Program.cs` — ترکیب احراز هویت، tenancy، Surface Router و DI.
-2. `src/Babimeh.Infrastructure/Persistence` — DbContext، Query Filter، RLS interceptor.
-3. `src/Babimeh.Application/Modules/Verification` — الگوی Adapter + موازی‌سازی.
-4. `src/Babimeh.Application/Modules/Rules` — ارزیابی RuleSet و Dry Run.
-5. `src/Babimeh.Web/Pages/Public` — لندینگ و `/start` (مسیر ورود مشتری).
+1. `src/InsuHub.Core/Program.cs` — ترکیب احراز هویت، tenancy، Surface Router و DI.
+2. `src/InsuHub.Infrastructure/Persistence` — DbContext، Query Filter، RLS interceptor.
+3. `src/InsuHub.Application/Modules/Verification` — الگوی Adapter + موازی‌سازی.
+4. `src/InsuHub.Application/Modules/Rules` — ارزیابی RuleSet و Dry Run.
+5. `src/InsuHub.Core/Pages/Public` — لندینگ و `/start` (مسیر ورود مشتری).
 6. `web/customer/src/routes` — جریان کامل مشتری در React.

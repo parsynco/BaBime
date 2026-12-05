@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\InsuHub.Domain\InsuHub.Domain.csproj" />
+    <ProjectReference Include="..\InsuHub.Web.Auth\InsuHub.Web.Auth.csproj" />
+    <ProjectReference Include="..\InsuHub.SuperAdmin\InsuHub.SuperAdmin.csproj" />
+    <ProjectReference Include="..\InsuHub.TenantPanel\InsuHub.TenantPanel.csproj" />
+    <ProjectReference Include="..\InsuHub.Issuer\InsuHub.Issuer.csproj" />
+    <ProjectReference Include="..\InsuHub.Customer\InsuHub.Customer.csproj" />
+    <ProjectReference Include="..\InsuHub.Application\InsuHub.Application.csproj" />
+    <ProjectReference Include="..\InsuHub.Infrastructure\InsuHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\InsuHub.Infrastructure.SqlServerMigrations\InsuHub.Infrastructure.SqlServerMigrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

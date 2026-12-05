@@ -1,0 +1,80 @@
+@page "/app"
+@model InsuHub.Customer.Pages.App.IndexModel
+@{
+    ViewData["Title"] = "استعلام بیمه خودرو | InsuHub";
+}
+<section class="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
+    <div class="rounded-sm border border-line bg-surface p-6">
+        <p class="text-xs text-brand">استعلام بیمه شخص ثالث</p>
+        <h1 class="mt-2 text-2xl">پلاک خودرو و کد ملی مالک</h1>
+        <p class="mt-2 text-sm text-ink-muted">پلاک را به صورت جداگانه وارد کنید؛ سپس کد ملی مالک را وارد کنید.</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <p role="alert" class="mt-3 text-sm text-red-600">@Model.Error</p>
+        }
+
+        <form method="post" class="mt-6 space-y-5">
+            <input type="hidden" name="vehicleType" value="@Model.VehicleType" />
+
+            <div>
+                <span class="mb-2 block text-sm font-medium text-ink-muted">نوع وسیله نقلیه</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex cursor-pointer items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3">
+                        <input type="radio" name="vehicleType" value="car" checked="@(Model.VehicleType != "moto")" class="accent-[#1B2A4A]" />
+                        <span class="flex flex-col"><span class="text-sm font-medium text-ink">خودرو</span><span class="text-xs text-ink-muted">سواری / وانت</span></span>
+                    </label>
+                    <label class="flex cursor-pointer items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3">
+                        <input type="radio" name="vehicleType" value="moto" checked="@(Model.VehicleType == "moto")" class="accent-[#1B2A4A]" />
+                        <span class="flex flex-col"><span class="text-sm font-medium text-ink">موتورسیکلت</span><span class="text-xs text-ink-muted">دوچرخ / سه‌چرخ</span></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="carPlate" class="@(Model.VehicleType == "moto" ? "hidden" : "")">
+                <span class="mb-2 block text-sm font-medium text-ink-muted">پلاک خودرو</span>
+                <div class="flex flex-wrap items-center justify-center gap-2" dir="ltr">
+                    <input name="Plate2" value="@Model.Plate2" maxlength="2" placeholder="۱۲" class="numeric w-16 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                    <input name="PlateChar" value="@Model.PlateChar" maxlength="2" placeholder="ب" class="w-16 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                    <input name="Plate3" value="@Model.Plate3" maxlength="3" placeholder="۳۴۵" class="numeric w-20 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                    <span class="text-lg text-ink-muted">-</span>
+                    <input name="PlateIran" value="@Model.PlateIran" maxlength="2" placeholder="۶۷" class="numeric w-16 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                </div>
+            </div>
+
+            <div id="motoPlate" class="@(Model.VehicleType == "moto" ? "" : "hidden")">
+                <span class="mb-2 block text-sm font-medium text-ink-muted">پلاک موتورسیکلت [۳ رقم][۵ رقم]</span>
+                <div class="flex items-center justify-center gap-2" dir="ltr">
+                    <input name="MotoCode" value="@Model.MotoCode" maxlength="3" placeholder="۱۲۳" class="numeric w-20 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                    <input name="MotoSerial" value="@Model.MotoSerial" maxlength="5" placeholder="۱۲۳۴۵" class="numeric w-28 rounded-sm border border-line px-2 py-3 text-center text-lg outline-none focus:border-brand" />
+                </div>
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-ink-muted">کد ملی مالک</label>
+                <input name="NationalId" value="@Model.NationalId" maxlength="10" dir="ltr" inputmode="numeric" placeholder="۱۰ رقم" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm outline-none focus:border-brand" />
+            </div>
+
+            <button type="submit" class="w-full rounded-sm border border-navy bg-navy px-5 py-3.5 text-sm font-medium text-white" style="border-color:#1B2A4A;background:#1B2A4A;">بررسی و ادامه</button>
+        </form>
+        <p class="mt-4 text-center text-xs text-ink-muted">
+            <a href="/app/login" class="hover:text-brand">ورود مشتری</a>
+            <span class="mx-2">|</span>
+            <a href="/app/resume" class="hover:text-brand">ادامه پرونده</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+  (function(){
+    const radios = document.querySelectorAll('input[name="vehicleType"]');
+    const car = document.getElementById('carPlate');
+    const moto = document.getElementById('motoPlate');
+    radios.forEach(r => r.addEventListener('change', function(){
+      if (this.value === 'moto') { car.classList.add('hidden'); moto.classList.remove('hidden'); }
+      else { moto.classList.add('hidden'); car.classList.remove('hidden'); }
+    }));
+  })();
+</script>
+}

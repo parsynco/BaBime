@@ -1,0 +1,25 @@
+@page "/superadmin"
+@model InsuHub.SuperAdmin.Pages.SuperAdmin.IndexModel
+@using InsuHub.Domain.Identity
+@{
+    Layout = "_AdminLayout";
+}
+<div class="mx-auto max-w-6xl space-y-6">
+    <section class="rounded-2xl border border-line bg-surface p-6">
+        <h1 class="text-lg ">پنل مدیر پلتفرم (Super Admin)</h1>
+        <p class="mt-2 text-sm text-ink-muted">
+            این پنل برای مدیریت کل پلتفرم (کارگزاری‌ها، پلن‌ها، تعرفه‌ها، کاربران پلتفرم) است.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-3">
+            <a href="/admin/tenants" class="rounded-xl bg-brand px-4 py-2 text-sm  text-white">کارگزاری‌ها</a>
+            <a href="/admin/platform-users" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">حساب‌های پلتفرم</a>
+            <a href="/admin/plans" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">پلن‌ها و اشتراک</a>
+            <a href="/admin/tariffs" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">تعرفه‌ها</a>
+            <a href="/admin/rulesets" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">RuleSet</a>
+            <a href="/admin/companies" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">شرکت‌های بیمه</a>
+        </div>
+    </section>
+    <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="text-sm  text-ink">داشبورد کامل پلتفرم در <a href="/admin" class="text-brand underline">/admin</a> موجود است.</p>
+    </section>
+</div>

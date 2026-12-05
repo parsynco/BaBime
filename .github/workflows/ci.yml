@@ -35,23 +35,30 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Restore .NET
-        run: dotnet restore Babimeh.sln
+        run: dotnet restore InsuHub.sln
 
       - name: Verify .NET formatting
-        run: dotnet format whitespace Babimeh.sln --verify-no-changes --no-restore
+        run: dotnet format whitespace InsuHub.sln --verify-no-changes --no-restore
 
       - name: Build .NET
-        run: dotnet build Babimeh.sln --no-restore -c Release
+        run: dotnet build InsuHub.sln --no-restore -c Release
+
+      - name: Smoke build panel projects
+        run: |
+          set -euo pipefail
+          for p in InsuHub.SuperAdmin InsuHub.TenantPanel InsuHub.Issuer InsuHub.Customer InsuHub.Core.Client InsuHub.Web.Auth InsuHub.SuperAdmin.Host InsuHub.Tenant.Host InsuHub.Issuer.Host InsuHub.Customer.Host; do
+            dotnet build src/$p/$p.csproj --no-restore -c Release
+          done
 
       - name: Test .NET with coverage
         run: |
           set -euo pipefail
           mkdir -p artifacts/coverage
-          dotnet test tests/Babimeh.Domain.Tests/Babimeh.Domain.Tests.csproj \
+          dotnet test tests/InsuHub.Domain.Tests/InsuHub.Domain.Tests.csproj \
             --no-build -c Release --nologo \
             --collect:"XPlat Code Coverage" \
             --results-directory artifacts/coverage/domain
-          dotnet test tests/Babimeh.Api.IntegrationTests/Babimeh.Api.IntegrationTests.csproj \
+          dotnet test tests/InsuHub.Api.IntegrationTests/InsuHub.Api.IntegrationTests.csproj \
             --no-build -c Release --nologo \
             --collect:"XPlat Code Coverage" \
             --results-directory artifacts/coverage/integration
@@ -72,7 +79,7 @@ jobs:
       - name: Scan .NET dependencies for vulnerabilities
         run: |
           set -euo pipefail
-          dotnet list Babimeh.sln package --vulnerable --include-transitive 2>&1 | tee artifacts/dotnet-vulnerabilities.txt
+          dotnet list InsuHub.sln package --vulnerable --include-transitive 2>&1 | tee artifacts/dotnet-vulnerabilities.txt
           if grep -q "has the following vulnerable packages" artifacts/dotnet-vulnerabilities.txt; then
             echo "Vulnerable .NET packages detected."
             exit 1
@@ -92,14 +99,14 @@ jobs:
           dotnet tool install --global dotnet-ef --version 9.0.0
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef migrations has-pending-model-changes \
-            --project src/Babimeh.Infrastructure \
-            --startup-project src/Babimeh.Web \
+            --project src/InsuHub.Infrastructure \
+            --startup-project src/InsuHub.Core \
             --configuration Release \
             --no-build
           mkdir -p artifacts
           dotnet ef migrations script --idempotent \
-            --project src/Babimeh.Infrastructure \
-            --startup-project src/Babimeh.Web \
+            --project src/InsuHub.Infrastructure \
+            --startup-project src/InsuHub.Core \
             --configuration Release \
             --no-build \
             --output artifacts/migrations.sql

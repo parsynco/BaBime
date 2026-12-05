@@ -53,10 +53,10 @@
 ## ۱۶.۶ پذیرش فنی قبل از اعلام آمادگی
 
 ```bash
-dotnet build Babimeh.sln --nologo -v quiet
-dotnet test Babimeh.sln --no-build --nologo -v minimal
-dotnet test tests/Babimeh.Api.IntegrationTests --no-build --filter FullyQualifiedName~PilotJourney
-dotnet test tests/Babimeh.Api.IntegrationTests --no-build --filter FullyQualifiedName~LoadSmokeTests --logger "console;verbosity=detailed"
+dotnet build InsuHub.sln --nologo -v quiet
+dotnet test InsuHub.sln --no-build --nologo -v minimal
+dotnet test tests/InsuHub.Api.IntegrationTests --no-build --filter FullyQualifiedName~PilotJourney
+dotnet test tests/InsuHub.Api.IntegrationTests --no-build --filter FullyQualifiedName~LoadSmokeTests --logger "console;verbosity=detailed"
 ```
 
 - build بدون warning/error و کل تست‌ها سبز (وضعیت فعلی: ۰ warning، ۲۴۰ تست؛ ۹۹ دامنه + ۱۴۱ integration).

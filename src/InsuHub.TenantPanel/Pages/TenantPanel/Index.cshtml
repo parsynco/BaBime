@@ -1,0 +1,23 @@
+@page "/tenant"
+@model InsuHub.TenantPanel.Pages.TenantPanel.IndexModel
+@using InsuHub.Domain.Identity
+@{
+    Layout = "_AdminLayout";
+}
+<div class="mx-auto max-w-6xl space-y-6">
+    <section class="rounded-2xl border border-line bg-surface p-6">
+        <h1 class="text-lg ">پنل کارگزاری (Tenant)</h1>
+        <p class="mt-2 text-sm text-ink-muted">
+            این پنل برای مدیریت یک کارگزاری (کاربران، صورتحساب‌ها، پیکربندی، گزارش‌ها) است.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-3">
+            <a href="/admin" class="rounded-xl bg-brand px-4 py-2 text-sm  text-white">داشبورد</a>
+            <a href="/admin/users" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">کاربران</a>
+            <a href="/admin/invoices" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">صورتحساب‌ها</a>
+            <a href="/admin/policies" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">آرشیو بیمه‌نامه‌ها</a>
+            <a href="/admin/flags" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">ماژول‌ها</a>
+            <a href="/admin/domain" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">دامنه اختصاصی</a>
+            <a href="/admin/audit" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">حسابرسی</a>
+        </div>
+    </section>
+</div>

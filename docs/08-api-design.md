@@ -37,7 +37,7 @@ Accept-Language: fa-IR
 
 - APIهای `/api/v1` فقط از دو طرح بالا پذیرش می‌کنند؛ کلید/توکن سرویس برای Adapterهای داخلی جداست.
 - ورود پنل مدیریت از صفحه Razor `/admin/login` انجام می‌شود (کوکی) و از API عبور نمی‌کند؛ `/auth/login` مخصوص SPA پنل کارشناس است.
-- SPAها و API **same-origin** هستند؛ CORS فقط در صورت استقرار جداگانه SPA روی CDN باید allowlist شود (`https://*.babimeh.ir`).
+- SPAها و API **same-origin** هستند؛ CORS فقط در صورت استقرار جداگانه SPA روی CDN باید allowlist شود (`https://*.insuhub.ir`).
 - در محیط توسعه، Vite proxy مسیر `/api` را به میزبان .NET هدایت می‌کند (راه‌اندازی در `DEVELOPMENT.md`).
 
 ## ۸.۳ قالب پاسخ و خطا
@@ -159,13 +159,12 @@ Authorization: Bearer <customer_token>
 
 | متد | مسیر | دسترسی | توضیح |
 | --- | --- | --- | --- |
-| GET | `/me/customers` | مشتری | مشتریان مرتبط با حساب |
 | GET | `/me/policies` | مشتری | بیمه‌نامه‌های خود |
 | GET | `/me/quotes/{id}` | مشتری | جزئیات Quote خودی |
 | POST | `/quotes/{id}/accept` | مشتری | انتخاب Quote و ایجاد سفارش |
 | GET | `/me/orders` | مشتری | سفارش‌های خود |
 | GET | `/me/orders/{id}` | مشتری | وضعیت و تاریخچه سفارش |
-| POST | `/me/orders/{id}/resume` | مشتری | ازسرگیری پرونده با کد پیگیری |
+| GET | `/me/orders/{id}/receipt` | مشتری | رسید پرداخت قابل دانلود |
 | GET | `/public/tenant` | عمومی | برندینگ و تنظیمات نمایشی tenant |
 
 ### انتقال تخفیف
@@ -175,9 +174,10 @@ Authorization: Bearer <customer_token>
 | POST | `/discount-transfers/precheck` | مشتری/کارشناس | پیش‌بررسی S1..S4 بدون ساخت درخواست |
 | POST | `/discount-transfers` | مشتری/کارشناس | ایجاد درخواست |
 | GET | `/discount-transfers/{id}` | مالک/کارشناس | وضعیت و نتایج |
-| POST | `/discount-transfers/{id}/documents` | مشتری | افزودن مدرک |
-| POST | `/discount-transfers/{id}/review` | کارشناس | تأیید/رد با دلیل |
-| POST | `/discount-transfers/{id}/cancel` | مشتری | انصراف |
+| POST | `/discount-transfers/{id}/documents` | مشتری | افزودن مدرک (multipart) |
+| POST | `/discount-transfers/{id}/documents/presign` | مشتری | دریافت توکن آپلود مستقیم |
+| PUT | `/discount-transfers/documents/upload/{token}` | مشتری | آپلود مستقیم با توکن امضاشده |
+| POST | `/discount-transfers/{id}/review` | کارشناس | تأیید/رد با دلیل (مسیر کارشناس) |
 
 **نمونه — پیش‌بررسی**
 
@@ -213,7 +213,7 @@ POST /api/v1/discount-transfers/precheck
 | POST | `/orders/{id}/payments` | مشتری | ایجاد پرداخت و دریافت URL درگاه |
 | GET | `/payments/{id}` | مالک/مالی | وضعیت پرداخت |
 | POST | `/payments/callback/{gateway}` | عمومی (امضا) | callback درگاه |
-| POST | `/payments/{id}/refund` | سرپرست/مدیر کل | بازگشت دستی |
+| POST | `/api/v1/admin/payments/reconcile` | مالی/مدیر کل | تسویه و همگام‌سازی پرداخت‌های معلق |
 
 ### کارشناس و سفارش
 
@@ -227,9 +227,10 @@ POST /api/v1/discount-transfers/precheck
 | POST | `/orders/{id}/request-documents` | کارشناس | درخواست مدرک |
 | POST | `/orders/{id}/escalate` | کارشناس | ارجاع به سرپرست |
 | POST | `/orders/{id}/issue` | کارشناس | صدور دستی (شماره بیمه‌نامه) |
-| POST | `/orders/{id}/notes` | کارشناس | یادداشت داخلی |
-| GET | `/orders/{id}/events` | کارشناس | تاریخچه |
-| POST | `/orders/{id}/reprocess` | مدیر کل | بازاجرای استعلام/صدور (Audit اجباری) |
+| GET | `/expert/cases/{id}` | کارشناس | جزئیات پرونده + رویدادها (events) + یادداشت‌ها |
+| POST | `/expert/cases/{id}/notes` | کارشناس | یادداشت داخلی |
+| POST | `/expert/cases/{id}/escalate` | کارشناس | ارجاع به سرپرست |
+| POST | `/api/v1/admin/maintenance/reprocess` | مدیر کل | بازاجرای صدور/تسویه (Audit اجباری) |
 
 ### مدیر کارگزاری
 
@@ -313,7 +314,7 @@ POST /api/v1/discount-transfers/precheck
 ## ۸.۹ نمونه قرارداد (C# → OpenAPI → TypeScript)
 
 ```csharp
-// Babimeh.Application/Verification/VerificationRunRequest.cs
+// InsuHub.Application/Verification/VerificationRunRequest.cs
 public sealed record VerificationRunRequest
 {
     [Required, RegularExpression(@"^\d{2}[آ-ی]\d{3}-\d{2}$")]

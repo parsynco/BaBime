@@ -1,0 +1,262 @@
+@page "/"
+@model InsuHub.Customer.Pages.Public.IndexModel
+@{
+    ViewData["Title"] = "InsuHub | استعلام و صدور بیمه خودرو";
+    ViewData["Description"] = "استعلام، مقایسه و صدور بیمه خودرو در چند دقیقه، بدون کاغذ و تماس تلفنی.";
+}
+@{
+    var navy = "#1B2A4A";
+    var gold = "#B8973E";
+    var ivory = "#F7F3EA";
+    var ivoryAlt = "#EFE8D9";
+    var ink = "#1A1A2E";
+    var muted = "#4A5568";
+    var soft = "#6B7280";
+    var border = "rgba(27,42,74,0.16)";
+}
+
+<section class="relative overflow-hidden" style="background: linear-gradient(180deg, @ivory 0%, @ivoryAlt 100%);">
+    <!-- wave background -->
+    <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="@navy" stroke-width="0.6" opacity="0.03">
+            <path d="M0,120 C240,60 480,180 720,110 S1200,40 1440,130" />
+            <path d="M0,260 C300,320 540,200 780,290 S1260,360 1440,250" />
+            <path d="M0,420 C200,360 460,480 700,400 S1180,330 1440,430" />
+            <path d="M0,580 C260,640 520,520 760,600 S1220,680 1440,570" />
+            <path d="M0,740 C320,690 560,800 800,720 S1240,650 1440,760" />
+        </g>
+        <g fill="none" stroke="@gold" stroke-width="0.5" opacity="0.03">
+            <path d="M0,180 C280,240 520,120 760,200 S1220,280 1440,170" />
+            <path d="M0,340 C220,280 480,400 720,320 S1160,250 1440,350" />
+            <path d="M0,500 C300,560 540,440 780,520 S1240,600 1440,490" />
+            <path d="M0,660 C240,600 500,720 740,640 S1200,570 1440,670" />
+        </g>
+    </svg>
+
+    <div class="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+            <!-- copy -->
+            <div class="space-y-6">
+                <p class="text-sm font-medium uppercase tracking-[0.22em]" style="color:@gold;">InsuHub</p>
+                <h1 class="text-3xl font-light leading-[1.3] sm:text-4xl lg:text-5xl" style="color:@navy; font-weight:300;">
+                    بیمه خودرو را در چند دقیقه،
+                    <span style="color:@gold;">بدون کاغذ و تماس تلفنی</span>
+                    بگیرید.
+                </h1>
+                <p class="max-w-xl text-base leading-8 sm:text-lg" style="color:@muted;">
+                    پلاک و کد ملی را وارد کنید؛ تخفیف عدم خسارت، سابقه بیمه و کد پستی به‌صورت خودکار استعلام می‌شود.
+                    قیمت کارگزاری‌ها را مقایسه کنید و بیمه‌نامه را آنلاین دریافت کنید.
+                </p>
+                <ul class="grid gap-3 sm:grid-cols-2">
+                    <li class="flex items-start gap-2 text-sm" style="color:@muted;"><i class="fa-solid fa-circle-check mt-1" style="color:@gold;" aria-hidden="true"></i> استعلام همزمان هویت، کدپستی و سابقه</li>
+                    <li class="flex items-start gap-2 text-sm" style="color:@muted;"><i class="fa-solid fa-circle-check mt-1" style="color:@gold;" aria-hidden="true"></i> مقایسه شفاف نرخ شرکت‌ها</li>
+                    <li class="flex items-start gap-2 text-sm" style="color:@muted;"><i class="fa-solid fa-circle-check mt-1" style="color:@gold;" aria-hidden="true"></i> پرداخت امن و صدور آنی</li>
+                    <li class="flex items-start gap-2 text-sm" style="color:@muted;"><i class="fa-solid fa-circle-check mt-1" style="color:@gold;" aria-hidden="true"></i> بازیابی پرونده تا ۷۲ ساعت</li>
+                </ul>
+            </div>
+
+            <!-- form card -->
+            <div class="rounded-sm border" style="border-color:@border; background:@ivory;">
+                <div class="flex items-center justify-between border-b px-6 py-4" style="border-color:@border; background:@ivoryAlt;">
+                    <div class="flex items-center gap-3">
+                        <span class="grid size-9 place-items-center rounded-sm border" style="border-color:@border; background:#fff; color:@navy;">
+                            <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <p class="text-base font-medium" style="color:@ink;">استعلام قیمت بیمه</p>
+                            <p class="text-xs" style="color:@soft;">در کمتر از ۶۰ ثانیه</p>
+                        </div>
+                    </div>
+                    <span class="rounded-sm border px-2.5 py-1 text-xs font-medium" style="border-color:@border; color:@muted;">۳ گام</span>
+                </div>
+
+                <form method="get" action="/app/" class="space-y-5 p-6">
+                    <!-- vehicle type -->
+                    <div>
+                        <span class="mb-2 block text-sm font-medium" style="color:@muted;">نوع وسیله نقلیه</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex cursor-pointer items-center gap-3 rounded-sm border px-4 py-3" style="border-color:@border; background:#fff;">
+                                <input type="radio" name="vehicleType" value="car" checked class="accent-[#1B2A4A]" />
+                                <span class="flex flex-col">
+                                    <span class="text-sm font-medium" style="color:@ink;">خودرو</span>
+                                    <span class="text-xs" style="color:@soft;">سواری / وانت</span>
+                                </span>
+                            </label>
+                            <label class="flex cursor-pointer items-center gap-3 rounded-sm border px-4 py-3" style="border-color:@border; background:#fff;">
+                                <input type="radio" name="vehicleType" value="moto" class="accent-[#1B2A4A]" />
+                                <span class="flex flex-col">
+                                    <span class="text-sm font-medium" style="color:@ink;">موتورسیکلت</span>
+                                    <span class="text-xs" style="color:@soft;">دوچرخ / سه‌چرخ</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- plate -->
+                    <div>
+                        <span class="mb-2 block text-sm font-medium" style="color:@muted;">پلاک خودرو</span>
+                        <div class="rounded-sm border p-3" style="border-color:@border; background:@ivory;" dir="ltr">
+                            <div class="flex items-stretch gap-2">
+                                <div class="flex-1">
+                                    <input name="two" maxlength="2" inputmode="numeric" placeholder="۱۲" aria-label="دو رقم اول پلاک" class="numeric w-full rounded-sm border bg-transparent px-2 py-2.5 text-center text-xl font-medium outline-none" style="border-color:@border; color:@ink;" />
+                                    <span class="mt-1 block text-center text-[10px]" style="color:@muted;">۲ رقم</span>
+                                </div>
+                                <div class="flex-[1.2]">
+                                    <select name="letter" aria-label="حرف پلاک" class="w-full rounded-sm border bg-transparent px-2 py-2.5 text-center text-xl font-medium outline-none" style="border-color:@border; color:@ink;">
+                                        <option>ب</option><option>ج</option><option>د</option><option>س</option><option>ص</option><option>ط</option><option>ق</option><option>ل</option><option>م</option><option>ن</option><option>و</option><option>ه</option><option>ی</option>
+                                    </select>
+                                    <span class="mt-1 block text-center text-[10px]" style="color:@muted;">حرف</span>
+                                </div>
+                                <div class="flex-[1.4]">
+                                    <input name="three" maxlength="3" inputmode="numeric" placeholder="۳۴۵" aria-label="سه رقم پلاک" class="numeric w-full rounded-sm border bg-transparent px-2 py-2.5 text-center text-xl font-medium outline-none" style="border-color:@border; color:@ink;" />
+                                    <span class="mt-1 block text-center text-[10px]" style="color:@muted;">۳ رقم</span>
+                                </div>
+                                <div class="flex w-20 flex-col">
+                                    <div class="flex flex-1 flex-col items-center justify-center rounded-sm border px-2 py-1.5" style="border-color:@border; background:#fff;">
+                                        <span class="text-[9px] font-medium" style="color:@muted;">ایران</span>
+                                        <input name="prov" maxlength="2" inputmode="numeric" placeholder="۶۷" aria-label="کد استان پلاک" class="numeric w-full bg-transparent text-center text-xl font-medium outline-none" style="color:@ink;" />
+                                    </div>
+                                    <span class="mt-1 block text-center text-[10px]" style="color:@muted;">استان</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- national id -->
+                    <label class="block">
+                        <span class="mb-2 block text-sm font-medium" style="color:@muted;">کد ملی مالک</span>
+                        <input name="nationalId" type="text" maxlength="10" placeholder="۰۱۲۳۴۵۶۷۸۹" dir="ltr" aria-label="کد ملی مالک" class="numeric w-full rounded-sm border px-4 py-3 text-base outline-none" style="border-color:@border; background:@ivory; color:@ink;" />
+                        <span class="mt-1.5 block text-xs" style="color:@soft;">۱۰ رقم بدون خط تیره.</span>
+                    </label>
+
+                    <!-- birth date -->
+                    <label class="block">
+                        <span class="mb-2 block text-sm font-medium" style="color:@muted;">تاریخ تولد (میلادی)</span>
+                        <input name="birthDate" type="date" dir="ltr" aria-label="تاریخ تولد" class="numeric w-full rounded-sm border px-4 py-3 text-base outline-none" style="border-color:@border; background:@ivory; color:@ink;" />
+                        <span class="mt-1.5 block text-xs" style="color:@soft;">برای استعلام تخفیف عدم خسارت.</span>
+                    </label>
+
+                    <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-sm border px-5 py-3 text-sm font-medium transition" style="border-color:@navy; color:#fff; background:@navy;">
+                        محاسبه قیمت
+                        <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                    </button>
+
+                    <p class="flex items-center gap-2 text-xs" style="color:@soft;">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                        اطلاعات شما فقط برای استعلام استفاده می‌شود.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-y py-12" style="border-color:@border; background:@ivoryAlt;">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-6 flex items-center justify-between">
+            <p class="text-base font-medium" style="color:@soft;">شرکت‌های بیمه طرف قرارداد</p>
+            <span class="text-base" style="color:@soft;">۱۵+ شرکت</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 opacity-90">
+            <span class="text-sm font-medium" style="color:@muted;">ایران</span>
+            <span class="text-sm font-medium" style="color:@muted;">پارسیان</span>
+            <span class="text-sm font-medium" style="color:@muted;">دانا</span>
+            <span class="text-sm font-medium" style="color:@muted;">آسیا</span>
+            <span class="text-sm font-medium" style="color:@muted;">البرز</span>
+            <span class="text-sm font-medium" style="color:@muted;">کوثر</span>
+            <span class="text-sm font-medium" style="color:@muted;">معلم</span>
+            <span class="text-sm font-medium" style="color:@muted;">رازی</span>
+            <span class="text-sm font-medium" style="color:@muted;">پاسارگاد</span>
+            <span class="text-sm font-medium" style="color:@muted;">توسعه</span>
+            <span class="text-sm font-medium" style="color:@muted;">ملت</span>
+            <span class="text-sm font-medium" style="color:@muted;">ما</span>
+            <span class="text-sm font-medium" style="color:@muted;">سینا</span>
+            <span class="text-sm font-medium" style="color:@muted;">دی</span>
+            <span class="text-sm font-medium" style="color:@muted;">نوین</span>
+            <span class="text-sm font-medium" style="color:@muted;">سامان</span>
+        </div>
+    </div>
+</section>
+
+<section class="py-14 sm:py-20">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-8 flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between" style="border-color:@border;">
+            <div>
+                <p class="text-sm font-medium uppercase tracking-[0.22em]" style="color:@gold;">انواع بیمه</p>
+                <h2 class="mt-3 text-3xl font-light tracking-tight sm:text-4xl" style="font-weight:300; color:@navy;">منوی انواع بیمه</h2>
+            </div>
+            <p class="max-w-md text-base leading-8" style="color:@muted;">انواع پوشش‌های بیمه‌ای را در یک نگاه ببینید و سریعاً استعلام بگیرید.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="/app/" class="flex items-center gap-4 rounded-sm border p-5 transition hover:-translate-y-0.5" style="border-color:@border; background:#fff;">
+                <span class="grid size-12 shrink-0 place-items-center rounded-sm border" style="border-color:@border; background:@ivory; color:@navy;"><i class="fa-solid fa-car-burst text-lg" aria-hidden="true"></i></span>
+                <div><p class="text-base font-medium" style="color:@ink;">شخص ثالث</p><p class="mt-1 text-sm leading-7" style="color:@muted;">پوشش خسارت به شخص ثالث</p></div>
+            </a>
+            <a href="/app/" class="flex items-center gap-4 rounded-sm border p-5 transition hover:-translate-y-0.5" style="border-color:@border; background:#fff;">
+                <span class="grid size-12 shrink-0 place-items-center rounded-sm border" style="border-color:@border; background:@ivory; color:@navy;"><i class="fa-solid fa-fire text-lg" aria-hidden="true"></i></span>
+                <div><p class="text-base font-medium" style="color:@ink;">آتش‌سوزی</p><p class="mt-1 text-sm leading-7" style="color:@muted;">پوشش آتش‌سوزی و سرقت</p></div>
+            </a>
+            <a href="/app/" class="flex items-center gap-4 rounded-sm border p-5 transition hover:-translate-y-0.5" style="border-color:@border; background:#fff;">
+                <span class="grid size-12 shrink-0 place-items-center rounded-sm border" style="border-color:@border; background:@ivory; color:@navy;"><i class="fa-solid fa-motorcycle text-lg" aria-hidden="true"></i></span>
+                <div><p class="text-base font-medium" style="color:@ink;">موتورسیکلت</p><p class="mt-1 text-sm leading-7" style="color:@muted;">بیمه شخص ثالث موتور</p></div>
+            </a>
+            <a href="/app/" class="flex items-center gap-4 rounded-sm border p-5 transition hover:-translate-y-0.5" style="border-color:@border; background:#fff;">
+                <span class="grid size-12 shrink-0 place-items-center rounded-sm border" style="border-color:@border; background:@ivory; color:@navy;"><i class="fa-solid fa-plane text-lg" aria-hidden="true"></i></span>
+                <div><p class="text-base font-medium" style="color:@ink;">مسافرتی</p><p class="mt-1 text-sm leading-7" style="color:@muted;">بیمه مسافرتی خارج از کشور</p></div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="border-y py-12" style="border-color:@border; background:@ivoryAlt;">
+    <div class="mx-auto grid w-full max-w-7xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+            <p class="text-3xl font-light" style="color:@navy; font-weight:300;">۱۲۰K+</p>
+            <p class="mt-1 text-sm" style="color:@muted;">بیمه‌نامه صادرشده</p>
+        </div>
+        <div class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+            <p class="text-3xl font-light" style="color:@navy; font-weight:300;">۱۵+</p>
+            <p class="mt-1 text-sm" style="color:@muted;">شرکت بیمه طرف قرارداد</p>
+        </div>
+        <div class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+            <p class="text-3xl font-light" style="color:@navy; font-weight:300;">۶۰s</p>
+            <p class="mt-1 text-sm" style="color:@muted;">زمان متوسط استعلام</p>
+        </div>
+        <div class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+            <p class="text-3xl font-light" style="color:@navy; font-weight:300;">۴.۸★</p>
+            <p class="mt-1 text-sm" style="color:@muted;">رضایت مشتریان</p>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="py-14 sm:py-20">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="text-sm font-medium uppercase tracking-[0.22em]" style="color:@gold;">فرآیند خرید</p>
+            <h2 class="mt-3 text-2xl font-light sm:text-3xl" style="font-weight:300; color:@navy;">از پلاک تا بیمه‌نامه، در چهار گام</h2>
+            <p class="mt-3 text-sm leading-7 sm:text-base" style="color:@muted;">کارهای تکراری استعلام و مقایسه خودکار انجام می‌شود تا فقط تصمیم نهایی با شما باشد.</p>
+        </div>
+        <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <li class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+                <span class="grid size-9 place-items-center rounded-sm border text-sm font-medium" style="border-color:@border; background:@ivory; color:@navy;">۱</span>
+                <h3 class="mt-4 text-base font-medium" style="color:@ink;">ورود اطلاعات خودرو</h3>
+                <p class="mt-2 text-sm leading-6" style="color:@muted;">پلاک، کد ملی مالک، تاریخ تولد و کد پستی را وارد می‌کنید.</p>
+            </li>
+            <li class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+                <span class="grid size-9 place-items-center rounded-sm border text-sm font-medium" style="border-color:@border; background:@ivory; color:@navy;">۲</span>
+                <h3 class="mt-4 text-base font-medium" style="color:@ink;">استعلام خودکار</h3>
+                <p class="mt-2 text-sm leading-6" style="color:@muted;">هویت، کد پستی، سابقه خسارت و تخفیف به‌صورت موازی بررسی می‌شود.</p>
+            </li>
+            <li class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+                <span class="grid size-9 place-items-center rounded-sm border text-sm font-medium" style="border-color:@border; background:@ivory; color:@navy;">۳</span>
+                <h3 class="mt-4 text-base font-medium" style="color:@ink;">مقایسه و انتخاب</h3>
+                <p class="mt-2 text-sm leading-6" style="color:@muted;">پوشش و مبلغ شرکت‌های بیمه را کنار هم می‌بینید و انتخاب می‌کنید.</p>
+            </li>
+            <li class="rounded-sm border p-5" style="border-color:@border; background:#fff;">
+                <span class="grid size-9 place-items-center rounded-sm border text-sm font-medium" style="border-color:@border; background:@ivory; color:@navy;">۴</span>
+                <h3 class="mt-4 text-base font-medium" style="color:@ink;">پرداخت و دریافت</h3>
+                <p class="mt-2 text-sm leading-6" style="color:@muted;">پرداخت آنلاین انجام می‌شود و بیمه‌نامه در پنل شما آماده است.</p>
+            </li>
+        </ol>
+    </div>
+</section>

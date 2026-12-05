@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\InsuHub.Customer\InsuHub.Customer.csproj" />
+    <ProjectReference Include="..\InsuHub.Web.Auth\InsuHub.Web.Auth.csproj" />
+    <ProjectReference Include="..\InsuHub.Core.Client\InsuHub.Core.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../InsuHub.Infrastructure/InsuHub.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

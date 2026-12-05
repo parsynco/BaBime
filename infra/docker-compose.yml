@@ -10,7 +10,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_HTTP_PORTS: 8080
-      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-babimeh};Username=${POSTGRES_USER:-babimeh};Password=${POSTGRES_PASSWORD:-babimeh}
+      ConnectionStrings__Default: Host=postgres;Database=${POSTGRES_DB:-insuhub};Username=${POSTGRES_USER:-insuhub};Password=${POSTGRES_PASSWORD:-insuhub}
       Database__AutoMigrate: "true"
       Platform__BaseDomain: ${PLATFORM_BASE_DOMAIN:-localhost}
       Platform__DefaultTenantCode: ${PLATFORM_DEFAULT_TENANT_CODE:-demo-broker}
@@ -22,15 +22,15 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-babimeh}
-      POSTGRES_USER: ${POSTGRES_USER:-babimeh}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-babimeh}
+      POSTGRES_DB: ${POSTGRES_DB:-insuhub}
+      POSTGRES_USER: ${POSTGRES_USER:-insuhub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-insuhub}
     ports:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-babimeh} -d ${POSTGRES_DB:-babimeh}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-insuhub} -d ${POSTGRES_DB:-insuhub}"]
       interval: 5s
       timeout: 5s
       retries: 10

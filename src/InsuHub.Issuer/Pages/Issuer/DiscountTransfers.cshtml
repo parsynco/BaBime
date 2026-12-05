@@ -1,0 +1,206 @@
+@page "/issuer/discount-transfers"
+@model InsuHub.Issuer.Pages.Issuer.DiscountTransfersModel
+@using InsuHub.Application.DiscountTransfers
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "انتقال تخفیف | InsuHub";
+    ViewData["Heading"] = "بررسی انتقال تخفیف";
+    string DocLabel(string t) => t switch
+    {
+        "birth_certificate" => "شناسنامه",
+        "national_id_card" => "کارت ملی",
+        "vehicle_card" => "کارت خودرو",
+        "transfer_commitment" => "تعهدنامه انتقال تخفیف",
+        "death_certificate" => "گواهی فوت مالک",
+        "inheritance_document" => "گواهی انحصار وراثت",
+        _ => t
+    };
+    string StatusLabel(string s) => s switch
+    {
+        "pendingdocuments" => "در انتظار مدارک",
+        "pendingreview" => "در انتظار بررسی",
+        "approved" => "تأییدشده",
+        "rejected" => "ردشده",
+        "expired" => "منقضی‌شده",
+        _ => s
+    };
+    string ReasonLabel(string c) => c switch
+    {
+        "DOCUMENTS_INCOMPLETE" => "مدارک ناقص/ناخوانا",
+        "DOCUMENTS_MISMATCH" => "عدم تطابق مدارک با اطلاعات",
+        "IDENTITY_MISMATCH" => "عدم تطابق هویت",
+        "RULE_VIOLATION" => "نقض قواعد شرکت",
+        "OTHER" => "سایر موارد",
+        _ => c
+    };
+
+}
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-xs text-brand">انتقال تخفیف (Server-Side)</p>
+            <h1 class="mt-1 text-2xl">بررسی درخواست‌های انتقال تخفیف</h1>
+        </div>
+        <a href="/issuer" class="rounded-lg border border-line px-3 py-2 text-xs text-ink-muted hover:text-brand">بازگشت به صف صدور</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.Message</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">@Model.Error</p>
+    }
+
+    @if (Model.List is not null)
+    {
+        <section class="grid gap-4 sm:grid-cols-4">
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">در انتظار بررسی</p>
+                <p class="mt-2 text-2xl">@Model.List.Summary.PendingReview.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">در انتظار مدرک</p>
+                <p class="mt-2 text-2xl">@Model.List.Summary.PendingDocuments.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">تأییدشده امروز</p>
+                <p class="mt-2 text-2xl">@Model.List.Summary.ApprovedToday.ToString("N0")</p>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <p class="text-xs text-ink-muted">منقضی‌شده</p>
+                <p class="mt-2 text-2xl">@Model.List.Summary.Expired.ToString("N0")</p>
+            </article>
+        </section>
+
+        @if (Model.List.Items.Count == 0)
+        {
+            <p class="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-sm text-ink-muted">درخواستی در انتظار بررسی نیست.</p>
+        }
+        else
+        {
+            <section class="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <table class="w-full min-w-[720px] text-right text-xs">
+                    <thead class="text-ink-muted">
+                        <tr class="border-b border-line">
+                            <th class="py-2 px-3">شماره</th>
+                            <th class="py-2 px-3">شرکت / تخفیف</th>
+                            <th class="py-2 px-3">انتقال‌دهنده ← گیرنده</th>
+                            <th class="py-2 px-3">مدارک</th>
+                            <th class="py-2 px-3">مهلت</th>
+                            <th class="py-2 px-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.List.Items)
+                        {
+                            <tr class="border-b border-line/60">
+                                <td class="py-2.5 px-3">@item.RequestNo</td>
+                                <td class="py-2.5 px-3">@item.CompanyCode · @item.DiscountPercent٪</td>
+                                <td class="py-2.5 px-3 leading-6">
+                                    <span class="block" dir="ltr">@item.SourcePlate ← @item.TargetPlate</span>
+                                    <span class="text-[10px] text-ink-muted" dir="ltr">@item.TransferorMasked → @item.ReceiverMasked</span>
+                                </td>
+                                <td class="py-2.5 px-3">@item.DocumentCount/@item.RequiredDocumentCount</td>
+                                <td class="py-2.5 px-3">@item.ExpiresAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                                <td class="py-2.5 px-3 text-left">
+                                    <a href="/issuer/discount-transfers?requestId=@item.RequestId"
+                                       class="rounded-lg border border-line px-2.5 py-1.5 text-[11px] hover:border-brand hover:text-brand">بررسی</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+    }
+
+    @if (Model.Detail is { } d)
+    {
+        <section class="rounded-2xl border border-line bg-surface p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <p class="text-sm">درخواست #@d.Item.RequestNo · @d.Item.CompanyCode</p>
+                    <p class="mt-1 text-[11px] text-ink-muted">
+                        @StatusLabel(d.Item.Status) · RuleSet @d.RuleSetCode v@d.RuleSetVersion · نسخه @d.Item.Version
+                    </p>
+                </div>
+                <a href="/issuer/discount-transfers" class="text-[11px] text-ink-muted hover:text-brand">بستن</a>
+            </div>
+
+            <div class="grid gap-3 lg:grid-cols-2">
+                <div>
+                    <p class="text-[11px]">نتیجه قواعد (snapshot)</p>
+                    <ul class="mt-2 space-y-1 text-[11px] leading-6">
+                        @foreach (var check in d.Checks)
+                        {
+                            <li class="@(check.Passed ? "text-ink-muted" : "text-rose-700")">
+                                <i class="fa-solid ml-1 @(check.Passed ? "fa-check text-emerald-600" : "fa-xmark")" aria-hidden="true"></i>
+                                @(check.Passed ? check.Rule : (check.Message ?? check.Rule))
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-[11px]">مدارک و OCR</p>
+                    <ul class="mt-2 space-y-1.5 text-[11px]">
+                        @foreach (var doc in d.Documents)
+                        {
+                            <li class="flex items-center justify-between gap-2 rounded-lg bg-surface-muted/60 px-2 py-1.5">
+                                <span>
+                                    @DocLabel(doc.DocumentType)
+                                    <span class="mx-1 text-ink-muted">· @doc.ScanStatus</span>
+                                    @if (doc.OcrFullName is not null)
+                                    {
+                                        <span class="block text-ink-muted">OCR: @doc.OcrFullName / @doc.OcrBirthCertificateNo</span>
+                                    }
+                                </span>
+                                <a href="/api/v1/expert/discount-transfers/@d.Item.RequestId/documents/@doc.Id"
+                                   class="rounded border border-line px-2 py-0.5 text-[10px] hover:text-brand">دانلود</a>
+                            </li>
+                        }
+                        @if (d.Documents.Count == 0)
+                        {
+                            <li class="text-ink-muted">مدرکی بارگذاری نشده است.</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            @if (d.Events.Count > 0)
+            {
+                <div class="flex flex-wrap gap-1.5 text-[10px] text-ink-muted">
+                    @foreach (var ev in d.Events)
+                    {
+                        <span class="rounded-full bg-surface-muted px-2 py-1">@ev.Type · @ev.ActorType</span>
+                    }
+                </div>
+            }
+
+            @if (string.Equals(d.Item.Status, "pendingreview", StringComparison.OrdinalIgnoreCase))
+            {
+                <form method="post" class="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+                    <input type="hidden" name="requestId" value="@d.Item.RequestId" />
+                    <input type="hidden" name="expectedVersion" value="@d.Item.Version" />
+                    <input name="note" value="@(Model.Note ?? "")" placeholder="یادداشت کارشناس (اختیاری)"
+                           class="rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="submit" formaction="/issuer/discount-transfers?handler=Approve"
+                                class="rounded-xl bg-emerald-600 px-3 py-2 text-xs text-white disabled:opacity-50">تأیید انتقال</button>
+                        <select name="reasonCode" class="rounded-xl border border-line bg-surface px-2 py-2 text-xs">
+                            @foreach (var code in DiscountReviewReasonCodes.All)
+                            {
+                                <option value="@code" selected="@(code == (Model.FormReasonCode ?? Model.ReasonCode))">@ReasonLabel(code)</option>
+                            }
+                        </select>
+                        <button type="submit" formaction="/issuer/discount-transfers?handler=RequestDocuments"
+                                class="rounded-xl border border-line px-3 py-2 text-xs hover:text-brand disabled:opacity-50">درخواست مدرک</button>
+                        <button type="submit" formaction="/issuer/discount-transfers?handler=Reject"
+                                class="rounded-xl bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">رد درخواست</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+</div>

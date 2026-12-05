@@ -1,0 +1,120 @@
+@page "/admin/audit"
+@model InsuHub.SuperAdmin.Pages.Admin.AuditModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl  sm:text-2xl">گزارش حسابرسی</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                رکوردهای append-only؛ محدوده نمایش بر اساس نقش و tenant شما تعیین می‌شود.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-filter text-brand" aria-hidden="true"></i>
+            حداکثر ۱۰۰ رویداد
+        </span>
+    </div>
+
+    <form method="get" class="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div>
+            <label for="actor" class="mb-1.5 block text-xs  text-ink-muted">کاربر (بخشی از ایمیل)</label>
+            <input id="actor" name="actor" value="@Model.Actor" dir="ltr" autocomplete="off"
+                   placeholder="tenant@demo.local"
+                   class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+        </div>
+        <div>
+            <label for="action" class="mb-1.5 block text-xs  text-ink-muted">نوع اقدام</label>
+            <select id="action" name="action"
+                    class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100">
+                <option value="">همه اقدام‌ها</option>
+                @foreach (var action in Model.Actions)
+                {
+                    <option value="@action" selected="@(action == Model.Action)">@action</option>
+                }
+            </select>
+        </div>
+        @if (Model.IsPlatformAdmin)
+        {
+            <div>
+                <label for="tenant" class="mb-1.5 block text-xs  text-ink-muted">tenant</label>
+                <input id="tenant" name="tenant" value="@Model.Tenant" dir="ltr" autocomplete="off"
+                       placeholder="demo-broker"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="from" class="mb-1.5 block text-xs  text-ink-muted">از تاریخ</label>
+                    <input id="from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" dir="ltr"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+                <div>
+                    <label for="to" class="mb-1.5 block text-xs  text-ink-muted">تا تاریخ</label>
+                    <input id="to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" dir="ltr"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+            </div>
+        }
+        <div class="flex items-center gap-2 @(Model.IsPlatformAdmin ? "sm:col-span-2 xl:col-span-4" : "sm:col-span-2 xl:col-span-2")">
+            <button type="submit"
+                    class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-brand px-4 text-sm  text-white transition hover:bg-brand-700">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                جست‌وجو
+            </button>
+            @if (Model.HasFilter)
+            {
+                <a asp-page="/Admin/Audit"
+                   class="inline-flex h-[42px] items-center rounded-xl border border-line px-4 text-sm  text-ink-muted transition hover:text-ink">
+                    پاک کردن
+                </a>
+            }
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right ">زمان</th>
+                        <th scope="col" class="px-4 py-3 text-right ">رویداد</th>
+                        <th scope="col" class="px-4 py-3 text-right ">کاربر</th>
+                        <th scope="col" class="px-4 py-3 text-right ">tenant</th>
+                        <th scope="col" class="px-4 py-3 text-right ">IP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var record in Model.Records)
+                    {
+                        <tr>
+                            <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @record.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td class="px-4 py-3">
+                                <p>@record.Summary</p>
+                                <p class="mt-0.5 font-mono text-[10px] text-ink-muted" dir="ltr">@record.Action</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(record.ActorEmail ?? "—")
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(record.TenantCode ?? "platform")
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @(record.IpAddress ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Records.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">
+                رویدادی با این فیلتر ثبت نشده است.
+            </p>
+        }
+    </div>
+</div>

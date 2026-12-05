@@ -1,7 +1,5 @@
 packages:
   - shared-ui
-  - customer
-  - issuer
 
 onlyBuiltDependencies:
   - esbuild

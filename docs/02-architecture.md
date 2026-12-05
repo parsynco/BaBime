@@ -2,14 +2,14 @@
 
 ## ۲.۱ معماری کلان
 
-پلتفرم بابیمه بر پایه معماری SaaS چند-مستأجری طراحی می‌شود. چهار لایه:
+پلتفرم InsuHub بر پایه معماری SaaS چند-مستأجری طراحی می‌شود. چهار لایه:
 
 ```text
 ┌──────────────────────────────────────────────────────────────────┐
 │ ۱. لایه ارائه (Presentation)                                     │
 │  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐      │
-│  │ لندینگ     │ │ پنل مشتری  │ │ پنل کارشناس│ │ پنل مدیریت │      │
-│  │ (Razor)    │ │ (React)    │ │ (React)    │ │ (Razor)    │      │
+│  │ لندینگ     │ │ پنل مشتری  │ │ پنل صدور   │ │ پنل Tenant │ │ Super Admin│      │
+│  │ (Razor)    │ │ (Razor)    │ │ (Razor)    │ │ (Razor)    │ │ (Razor)    │      │
 │  └────────────┘ └────────────┘ └────────────┘ └────────────┘      │
 └───────────────────────────────┬──────────────────────────────────┘
                                 │ HTTPS / REST + Webhook
@@ -37,10 +37,11 @@
 
 | سطح | کاربر | مسیر | فناوری |
 | --- | --- | --- | --- |
-| لندینگ عمومی | بازدیدکننده | `https://babimeh.ir/` | Razor Pages + Tailwind + Dana |
-| پنل مشتری | بیمه‌گذار | `https://{tenant}.babimeh.ir/` | React SPA (Vite) |
-| پنل کارشناس صدور | کارشناس/سرپرست کارگزاری | `https://panel.babimeh.ir/` | React SPA (Vite) |
-| پنل مدیریت | مدیر کارگزاری + تیم بابیمه | `https://babimeh.ir/admin` | Razor Pages |
+| لندینگ عمومی | بازدیدکننده | `https://insuhub.ir/` | Razor Pages + Tailwind + Dana |
+| پنل مشتری (tenant-dependent) | بیمه‌گذار | `https://{tenant}.insuhub.ir/` (→ `/app`) | Razor Pages (server-side) |
+| پنل صدور / Issuer (tenant-dependent) | کارشناس/سرپرست کارگزاری | `https://panel.insuhub.ir/` (→ `/issuer`) | Razor Pages (server-side) |
+| پنل کارگزاری / Tenant | مدیر کارگزاری | `https://insuhub.ir/tenant` (alias `/admin`) | Razor Pages |
+| پنل مدیر کل / Super Admin | تیم InsuHub | `https://insuhub.ir/superadmin` (alias `/admin`) | Razor Pages |
 | API | همه سطوح | `https://*/api/v1` | ASP.NET Core 9 |
 
 > **ADR-019 (میزبان واحد):** لندینگ، پنل مدیریت و API در **یک میزبان ASP.NET Core** اجرا می‌شوند؛ SPAهای مشتری و کارشناس همان API را به‌صورت **same-origin** با مسیر نسبی `/api/v1` صدا می‌زنند. نتیجه: بدون CORS، بدون تکرار احراز هویت و یک استقرار برای MVP. تفکیک فیزیکی فقط در صورت نیاز واقعی مقیاس انجام می‌شود.
@@ -170,7 +171,7 @@ Tenant {
 
 - نام فیلدها، برچسب دکمه‌ها و متن پیام‌ها **ترجمه ثابت** دارند؛ tenant نمی‌تواند متن را تغییر دهد (به‌جز نام برند).
 - ترتیب مراحل، تعداد مراحل و شرط‌های عبور، در کد است.
-- feature flag فقط توسط تیم بابیمه و در سطح پلتفرم (نه per-tenant) روشن/خاموش می‌شود، مگر flagهای مربوط به پلن (مثل ماژول بدنه) که داده‌محورند.
+- feature flag فقط توسط تیم InsuHub و در سطح پلتفرم (نه per-tenant) روشن/خاموش می‌شود، مگر flagهای مربوط به پلن (مثل ماژول بدنه) که داده‌محورند.
 
 ### ۲.۳.۴ سیاست عدم سفارشی‌سازی (No-Customization Policy)
 
@@ -184,7 +185,7 @@ Tenant {
 
 پاسخ استاندارد به درخواست سفارشی‌سازی (برای تیم فروش/پشتیبانی):
 
-> «تغییرات جریان کاری در نقشه راه محصول بررسی می‌شود و در صورت تصویب، برای همه کارگزاری‌ها منتشر خواهد شد. پنل بابیمه برای همه کارگزاری‌ها یکسان است تا هزینه آموزش و جابه‌جایی نیرو حذف شود.»
+> «تغییرات جریان کاری در نقشه راه محصول بررسی می‌شود و در صورت تصویب، برای همه کارگزاری‌ها منتشر خواهد شد. پنل InsuHub برای همه کارگزاری‌ها یکسان است تا هزینه آموزش و جابه‌جایی نیرو حذف شود.»
 
 ### ۲.۳.۵ پیامدهای فنی
 
@@ -198,7 +199,7 @@ Tenant {
 
 ### شناسایی tenant در درخواست
 
-1. **دامنه/زیردامنه:** `{tenant-code}.babimeh.ir` یا دامنه اختصاصی → نگاشت در جدول `tenant_domains`.
+1. **دامنه/زیردامنه:** `{tenant-code}.insuhub.ir` یا دامنه اختصاصی → نگاشت در جدول `tenant_domains`.
 2. **توکن:** claim `tid` در JWT؛ برای APIهای پنل کارشناس/مدیر tenant اجباری است.
 3. **هدر `X-Tenant-Code`:** فقط در APIهای عمومی پنل مشتری، پیش از احراز هویت.
 4. تعارض بین سه منبع = `409 TENANT_MISMATCH`؛ هرگز «آخرین برد» پذیرفته نمی‌شود.
@@ -328,7 +329,7 @@ public interface IVerificationAdapter<TRequest, TResult>
 }
 ```
 
-- هر Adapter در `Babimeh.Infrastructure/Integrations/<Provider>` پیاده می‌شود و فقط از طریق interface در `Babimeh.Application` مصرف می‌شود.
+- هر Adapter در `InsuHub.Infrastructure/Integrations/<Provider>` پیاده می‌شود و فقط از طریق interface در `InsuHub.Application` مصرف می‌شود.
 - ثبت در DI با `AddHttpClient<...>()`، Polly (timeout/retry/circuit breaker) و `IHttpClientFactory`.
 
 قواعد اجباری: timeout پیش‌فرض ۵ ثانیه، حداکثر ۲ تلاش برای خطای گذرا، بدون retry برای `mismatch`، ثبت کامل request/response (با ماسک داده حساس) و ثبت idempotency در صورت وجود.
@@ -446,7 +447,7 @@ InsuranceCompanyRuleSet {
 | ADR-011 | پرداخت: **Adapter** بدون وابستگی به یک درگاه | — | تغییر درگاه بدون تغییر دامنه |
 | ADR-012 | Observability: **Serilog (JSON) + OpenTelemetry + Sentry** | — | ردیابی درخواست بین API/Adapter/Job با `traceId` واحد |
 | ADR-013 | Rule Engine داده‌محور نسخه‌دار | کد per-company | یکسان‌سازی و تغییر بدون استقرار |
-| ADR-014 | مونورپو: **یک `Babimeh.sln` + pnpm workspace برای `web/`** | چند مخزن | تغییر هم‌زمان API/پنل در یک PR؛ CI واحد |
+| ADR-014 | مونورپو: **یک `InsuHub.sln` + pnpm workspace برای `web/`** | چند مخزن | تغییر هم‌زمان API/پنل در یک PR؛ CI واحد |
 | ADR-015 | i18n/RTL: **fa-IR ثابت، RTL در همه سطوح**؛ تاریخ شمسی با `PersianCalendar` در .NET و `date-fns-jalali` در React؛ پول **integer ریال** | — | جلوگیری از خطای اعشار، تاریخ و دوباره‌کاری ترجمه |
 | ADR-016 | تست: **xUnit + Testcontainers + WebApplicationFactory**؛ E2E: **Playwright**؛ Load: k6 | Jest، Vitest | پوشش دامنه/API در یک زنجیره .NET؛ E2E مستقل از پیاده‌سازی |
 | ADR-017 | State/Data فرانت: **TanStack Query + React Hook Form + Zod**؛ typeها از OpenAPI | Redux، فرم دستی | کش سرور، فرم‌های schema-محور، حذف type دستی |
@@ -457,30 +458,30 @@ InsuranceCompanyRuleSet {
 
 | پروژه | مسئولیت | وابستگی مجاز |
 | --- | --- | --- |
-| `Babimeh.Domain` | موجودیت‌ها، Value Objectها، قواعد قیمت/تخفیف/وضعیت؛ بدون EF و HTTP | هیچ |
-| `Babimeh.Application` | Use Caseها، DTO، Validator، Port/adapter interface، `TenantContext` | Domain |
-| `Babimeh.Infrastructure` | EF Core + Migration، Adapterهای بیرونی، Hangfire، Storage، پیامک، پرداخت، Outbox | Application |
-| `Babimeh.Web` (میزبان) | API (`/api/v1`)، Razor Pages لندینگ و `/admin`، احراز هویت، Middlewareهای tenancy/host، فایل‌های SPA | Application + Infrastructure |
-| `Babimeh.Domain.Tests` / `Babimeh.Api.IntegrationTests` | تست واحد دامنه / تست API با Postgres واقعی | — |
+| `InsuHub.Domain` | موجودیت‌ها، Value Objectها، قواعد قیمت/تخفیف/وضعیت؛ بدون EF و HTTP | هیچ |
+| `InsuHub.Application` | Use Caseها، DTO، Validator، Port/adapter interface، `TenantContext` | Domain |
+| `InsuHub.Infrastructure` | EF Core + Migration، Adapterهای بیرونی، Hangfire، Storage، پیامک، پرداخت، Outbox | Application |
+| `InsuHub.Web` (میزبان) | API (`/api/v1`)، Razor Pages لندینگ و پنل‌ها (`/app`، `/issuer`، `/tenant`، `/superadmin`، `/admin` سازگار)، احراز هویت، Middlewareهای tenancy/host | Application + Infrastructure |
+| `InsuHub.Domain.Tests` / `InsuHub.Api.IntegrationTests` | تست واحد دامنه / تست API با Postgres واقعی | — |
 
 قواعد مرز: کنترلر/PageModel فقط HTTP و نگاشت؛ منطق در Application؛ هیچ کوئری EF خارج از Infrastructure؛ Domain به `Microsoft.AspNetCore.*` و `Npgsql` ارجاع نمی‌دهد.
 
 ### ساختار مخزن پیشنهادی
 
 ```text
-babimeh/
-├─ Babimeh.sln
+insuhub/
+├─ InsuHub.sln
 ├─ Directory.Build.props            # nullable, analyzers, LangVersion, TreatWarningsAsErrors
 ├─ src/
-│  ├─ Babimeh.Domain/
-│  ├─ Babimeh.Application/
+│  ├─ InsuHub.Domain/
+│  ├─ InsuHub.Application/
 │  │  ├─ Common/                    # TenantContext, Result, AppException
 │  │  └─ Modules/                   # Auth, Verification, Quotes, Orders, ...
-│  ├─ Babimeh.Infrastructure/
+│  ├─ InsuHub.Infrastructure/
 │  │  ├─ Persistence/               # DbContext, Configurations, Migrations, RLS interceptor
 │  │  ├─ Integrations/              # هدا، سنهاب، املاک، شرکت‌ها، پرداخت، پیامک
 │  │  └─ Jobs/                      # Hangfire jobs + Outbox dispatcher
-│  └─ Babimeh.Web/
+│  └─ InsuHub.Web/
 │     ├─ Api/                       # /api/v1 endpointها و filters
 │     ├─ Pages/Public/              # لندینگ، درباره، شرایط، حریم خصوصی
 │     ├─ Pages/Admin/               # پنل مدیر کارگزاری + مدیر کل
@@ -497,8 +498,8 @@ babimeh/
 │  ├─ issuer/                       # React SPA پنل کارشناس/کارگزاری
 │  └─ shared-ui/                    # توکن‌ها، Tailwind preset، فونت Dana، کامپوننت مشترک، کلاینت API
 ├─ tests/
-│  ├─ Babimeh.Domain.Tests/
-│  ├─ Babimeh.Api.IntegrationTests/
+│  ├─ InsuHub.Domain.Tests/
+│  ├─ InsuHub.Api.IntegrationTests/
 │  └─ e2e/                          # Playwright
 ├─ infra/
 │  ├─ docker-compose.yml
@@ -525,7 +526,7 @@ babimeh/
 
 - هیچ رنگ، شعاع، سایه یا فونت **hard-code** در پنل‌ها نیست؛ فقط توکن.
 - فونت **Dana** ثابت است و tenant نمی‌تواند آن را عوض کند (برخلاف رنگ و لوگو).
-- بیلد Tailwind برای Razor روی `src/Babimeh.Web/**/*.cshtml` و برای React روی `web/*/src/**/*.tsx` تنظیم می‌شود؛ توکن‌ها از یک منبع.
+- بیلد Tailwind برای Razor روی `src/InsuHub.Web/**/*.cshtml` و برای React روی `web/*/src/**/*.tsx` تنظیم می‌شود؛ توکن‌ها از یک منبع.
 - لایه‌بندی RTL و `dir="rtl"` در هر سه سطح؛ اعداد و تاریخ شمسی در نمایش.
 - Visual regression حداقل روی دو تم برندینگ (پیش‌فرض + یک tenant) در CI اختیاری است.
 
@@ -541,7 +542,7 @@ React (مشتری/کارشناس):
   → رنگ پیش‌فرض پلتفرم تا قبل از پاسخ (بدون پرش بصری)
 ```
 
-- لندینگ همیشه برند **پلتفرم بابیمه** را نشان می‌دهد؛ برندینگ کارگزاری فقط بعد از ورود به پنل مشتری اعمال می‌شود.
+- لندینگ همیشه برند **پلتفرم InsuHub** را نشان می‌دهد؛ برندینگ کارگزاری فقط بعد از ورود به پنل مشتری اعمال می‌شود.
 - تم روشن پیش‌فرض MVP؛ ساختار توکن‌ها برای تم تاریک آماده نگه داشته می‌شود (بدون پیاده‌سازی).
 
 ### ۲.۶.۴ لندینگ عمومی و مسیر ورود مشتری
@@ -550,7 +551,7 @@ React (مشتری/کارشناس):
 
 | بخش | محتوا |
 | --- | --- |
-| Hero | ارزش پیشنهادی، دکمه اصلی «شروع استعلام» → پنل مشتری، دکمه ثانویه «ورود کارگزاری» → `panel.babimeh.ir` |
+| Hero | ارزش پیشنهادی، دکمه اصلی «شروع استعلام» → پنل مشتری، دکمه ثانویه «ورود کارگزاری» → `panel.insuhub.ir` |
 | اعتماد | معرفی کوتاه، آمار مجاز، لوگوی شرکت‌های بیمه (با اجازه استفاده) |
 | چگونه کار می‌کند | ۳–۴ گام: پلاک و کد ملی → استعلام خودکار → مقایسه قیمت → پرداخت و بیمه‌نامه |
 | مزیت کارگزاری | CTA «درخواست دمو» → فرم تماس (ثبت لید) |
@@ -559,14 +560,14 @@ React (مشتری/کارشناس):
 **مسیر دکمه مشتری (قطعی و تست‌پذیر):**
 
 ```text
-GET https://babimeh.ir/            → لندینگ
-GET https://babimeh.ir/start       → انتخاب tenant (پارامتر ?broker=code یا DEFAULT_TENANT_CODE)
+GET https://insuhub.ir/            → لندینگ
+GET https://insuhub.ir/start       → انتخاب tenant (پارامتر ?broker=code یا DEFAULT_TENANT_CODE)
                                    → بررسی tenant فعال بودن
-                                   → 302 به https://{tenant-code}.babimeh.ir/?utm_source=landing
+                                   → 302 به https://{tenant-code}.insuhub.ir/?utm_source=landing
                                    → tenant غیرفعال/ناموجود: صفحه پیام + راه تماس (بدون خطای خام)
 ```
 
-- لینک مستقیم هر کارگزاری قابل اشتراک است: `https://babimeh.ir/start?broker=alborz`.
+- لینک مستقیم هر کارگزاری قابل اشتراک است: `https://insuhub.ir/start?broker=alborz`.
 - هیچ توکن یا داده شخصی در URL لندینگ قرار نمی‌گیرد.
 - دکمه «ورود کارگزاری» به پنل کارشناس می‌رود و اگر Host اشتباه باشد، Surface Router آن را به دامنه صحیح هدایت می‌کند.
 - مسیر `/start` در `robots.txt` مجاز است اما در sitemap نیست (صفحه تبدیلی است، نه محتوایی).

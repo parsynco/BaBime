@@ -1,5 +1,5 @@
 groups:
-  - name: babimeh
+  - name: insuhub
     interval: 30s
     rules:
       - alert: HighErrorRate

@@ -1,0 +1,27 @@
+@page "/app/login"
+@model InsuHub.Customer.Pages.App.LoginModel
+@{
+    ViewData["Title"] = "ورود مشتری | InsuHub";
+}
+<section class="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
+    <div class="rounded-sm border border-line bg-surface p-6">
+        <p class="text-xs text-brand">ورود / ثبت‌نام مشتری</p>
+        <h1 class="mt-2 text-2xl">شماره موبایل خود را وارد کنید</h1>
+        <p class="mt-2 text-sm text-ink-muted">کد تأیید ۵ رقمی برای شما پیامک می‌شود.</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <p role="alert" class="mt-3 text-sm text-red-600">@Model.Error</p>
+        }
+
+        <form method="post" class="mt-6 space-y-4">
+            <input type="hidden" name="tenantCode" value="@Model.TenantCode" />
+            <div>
+                <label class="mb-2 block text-sm font-medium text-ink-muted">شماره موبایل</label>
+                <input name="Phone" value="@Model.Phone" maxlength="11" dir="ltr" inputmode="numeric" placeholder="0912xxxxxxx" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm outline-none focus:border-brand" />
+            </div>
+            <button type="submit" class="w-full rounded-sm border border-navy bg-navy px-5 py-3.5 text-sm font-medium text-white" style="border-color:#1B2A4A;background:#1B2A4A;">دریافت کد تأیید</button>
+        </form>
+        <p class="mt-4 text-center text-xs text-ink-muted"><a href="/app" class="hover:text-brand">بازگشت به استعلام</a></p>
+    </div>
+</section>

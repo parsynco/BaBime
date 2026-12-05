@@ -1,8 +1,8 @@
 {
   "dashboard": {
     "id": null,
-    "title": "Babimeh On-Call",
-    "tags": ["babimeh", "oncall"],
+    "title": "InsuHub On-Call",
+    "tags": ["insuhub", "oncall"],
     "timezone": "browser",
     "panels": [
       {

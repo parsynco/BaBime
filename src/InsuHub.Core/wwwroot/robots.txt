@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /start
+Disallow: /admin
+Disallow: /api/
+Disallow: /app/
+Disallow: /issuer/
+
+Sitemap: https://insuhub.ir/sitemap.xml

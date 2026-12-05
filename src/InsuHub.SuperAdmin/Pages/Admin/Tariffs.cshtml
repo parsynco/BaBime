@@ -1,0 +1,147 @@
+@page "/admin/tariffs"
+@model InsuHub.SuperAdmin.Pages.Admin.TariffsModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl  sm:text-2xl">تعرفه‌های سالانه</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                تعرفه فعال کاتالوگ بر نرخ adapter اولویت دارد؛ نسخه قدیمی برای بازتولید مبلغ حفظ می‌شود.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-money-bill-wave text-brand" aria-hidden="true"></i>
+            @Model.Tariffs.Count نسخه
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm ">ثبت نسخه جدید</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                با ثبت نسخه جدید، نسخه فعال قبلی همان شرکت/سال خودکار غیرفعال می‌شود.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="Create" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-6">
+            <div>
+                <label asp-for="Input.CompanyCode" class="mb-1.5 block text-xs  text-ink-muted">شرکت</label>
+                <select asp-for="Input.CompanyCode"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100">
+                    @foreach (var company in Model.Companies)
+                    {
+                        <option value="@company.Code">@company.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.CompanyCode" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Year" class="mb-1.5 block text-xs  text-ink-muted">سال</label>
+                <input asp-for="Input.Year" type="number" min="1300" max="1500" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Year" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.PremiumBase" class="mb-1.5 block text-xs  text-ink-muted">حق بیمه پایه (ریال)</label>
+                <input asp-for="Input.PremiumBase" type="number" min="1" step="1000" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.PremiumBase" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxDiscountPercent" class="mb-1.5 block text-xs  text-ink-muted">سقف تخفیف (%)</label>
+                <input asp-for="Input.MaxDiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.CommissionPercent" class="mb-1.5 block text-xs  text-ink-muted">کمیسیون (%)</label>
+                <input asp-for="Input.CommissionPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.CommissionPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.EffectiveFrom" class="mb-1.5 block text-xs  text-ink-muted">شروع اعتبار</label>
+                <input asp-for="Input.EffectiveFrom" type="date" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.EffectiveFrom" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="sm:col-span-2 xl:col-span-6">
+                <button type="submit"
+                        class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-brand px-4 text-sm  text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    ثبت و فعال‌سازی نسخه
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right ">شرکت / محصول</th>
+                        <th scope="col" class="px-4 py-3 text-right ">سال / نسخه</th>
+                        <th scope="col" class="px-4 py-3 text-right ">پایه (ریال)</th>
+                        <th scope="col" class="px-4 py-3 text-right ">تخفیف / کمیسیون</th>
+                        <th scope="col" class="px-4 py-3 text-right ">اعتبار</th>
+                        <th scope="col" class="px-4 py-3 text-right ">وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var tariff in Model.Tariffs)
+                    {
+                        <tr data-tariff-id="@tariff.Id">
+                            <td class="px-4 py-3">
+                                <p class="" dir="ltr">@tariff.CompanyCode</p>
+                                <p class="mt-0.5 font-mono text-[10px] text-ink-muted" dir="ltr">@tariff.ProductCode</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@tariff.Year / v@(tariff.Version)</td>
+                            <td class="px-4 py-3 text-xs" dir="ltr">@tariff.PremiumBase.ToString("N0")</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">
+                                @tariff.MaxDiscountPercent.ToString("0.##")% / @tariff.CommissionPercent.ToString("0.##")%
+                            </td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@tariff.EffectiveFrom.ToString("yyyy-MM-dd")</td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-[11px]  @(tariff.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-surface-muted text-ink-muted")">
+                                        @(tariff.IsActive ? "فعال" : "غیرفعال")
+                                    </span>
+                                    <form method="post" asp-page-handler="Toggle">
+                                        <input type="hidden" name="id" value="@tariff.Id" />
+                                        <input type="hidden" name="active" value="@(!tariff.IsActive)" />
+                                        <button type="submit"
+                                                class="rounded-lg border border-line px-2 py-1 text-[10px]  text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                            @(tariff.IsActive ? "غیرفعال" : "فعال")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Tariffs.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">
+                تعرفه‌ای ثبت نشده است؛ نرخ‌گیری با تعرفه adapter (mock) ادامه می‌یابد.
+            </p>
+        }
+    </section>
+</div>

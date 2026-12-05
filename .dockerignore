@@ -10,8 +10,8 @@
 artifacts
 docs
 text.txt
-src/Babimeh.Web/wwwroot/app
-src/Babimeh.Web/wwwroot/issuer
-src/Babimeh.Web/wwwroot/css/site.css
-src/Babimeh.Web/wwwroot/css/tokens.css
-src/Babimeh.Web/wwwroot/lib/fontawesome
+src/InsuHub.Core/wwwroot/app
+src/InsuHub.Core/wwwroot/issuer
+src/InsuHub.Core/wwwroot/css/site.css
+src/InsuHub.Core/wwwroot/css/tokens.css
+src/InsuHub.Core/wwwroot/lib/fontawesome

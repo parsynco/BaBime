@@ -20,7 +20,7 @@ dana-bold.woff2
 pnpm --dir web sync:razor
 ```
 
-اسکریپت، فونت‌ها را به `src/Babimeh.Web/wwwroot/fonts/dana/` کپی می‌کند تا هم Razor و هم SPAها
+اسکریپت، فونت‌ها را به `src/InsuHub.Web/wwwroot/fonts/dana/` کپی می‌کند تا هم Razor و هم SPAها
 (از مسیر مطلق `/fonts/dana/`) آن را سرو کنند. تا وقتی فایل‌ها موجود نباشند، مرورگر به فونت سیستمی
 fallback می‌کند و چیدمان نمی‌شکند.
 

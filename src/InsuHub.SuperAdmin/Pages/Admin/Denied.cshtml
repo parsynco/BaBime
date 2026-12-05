@@ -1,0 +1,27 @@
+@page "/admin/denied"
+@model InsuHub.SuperAdmin.Pages.Admin.DeniedModel
+@{
+    Layout = "_AuthLayout";
+}
+
+<div class="text-center">
+    <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-amber-50 text-amber-600">
+        <i class="fa-solid fa-lock text-lg" aria-hidden="true"></i>
+    </span>
+    <h1 class="mt-4 text-xl ">دسترسی به این بخش مجاز نیست</h1>
+    <p class="mt-2 text-sm leading-6 text-ink-muted">
+        نقش فعلی شما اجازه مشاهده این صفحه را ندارد. اگر فکر می‌کنید اشتباهی رخ داده،
+        با مدیر پلتفرم تماس بگیرید.
+    </p>
+    <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        <a href="/admin"
+           class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm  text-white transition hover:bg-brand-700">
+            <i class="fa-solid fa-gauge-high text-xs" aria-hidden="true"></i>
+            بازگشت به داشبورد
+        </a>
+        <a href="/admin/login"
+           class="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm  text-ink-muted transition hover:text-brand">
+            ورود با حساب دیگر
+        </a>
+    </div>
+</div>

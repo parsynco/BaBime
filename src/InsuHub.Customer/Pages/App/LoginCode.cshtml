@@ -1,0 +1,28 @@
+@page "/app/login/code"
+@model InsuHub.Customer.Pages.App.LoginCodeModel
+@{
+    ViewData["Title"] = "تأیید کد | InsuHub";
+}
+<section class="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
+    <div class="rounded-sm border border-line bg-surface p-6">
+        <p class="text-xs text-brand">تأیید شماره موبایل</p>
+        <h1 class="mt-2 text-2xl">کد تأیید را وارد کنید</h1>
+        <p class="mt-2 text-sm text-ink-muted">کد ۵ رقمی به <span dir="ltr">@Model.Phone</span> ارسال شد.</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <p role="alert" class="mt-3 text-sm text-red-600">@Model.Error</p>
+        }
+
+        <form method="post" class="mt-6 space-y-4">
+            <input type="hidden" name="tenantCode" value="@Model.TenantCode" />
+            <input type="hidden" name="phone" value="@Model.Phone" />
+            <div>
+                <label class="mb-2 block text-sm font-medium text-ink-muted">کد تأیید</label>
+                <input name="Code" value="@Model.Code" maxlength="5" dir="ltr" inputmode="numeric" placeholder="۵ رقم" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm tracking-[0.3em] outline-none focus:border-brand" />
+            </div>
+            <button type="submit" class="w-full rounded-sm border border-navy bg-navy px-5 py-3.5 text-sm font-medium text-white" style="border-color:#1B2A4A;background:#1B2A4A;">تأیید و ادامه</button>
+        </form>
+        <p class="mt-4 text-center text-xs text-ink-muted"><a href="/app/login" class="hover:text-brand">تغییر شماره موبایل</a></p>
+    </div>
+</section>

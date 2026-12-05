@@ -1,0 +1,221 @@
+@page "/admin/rulesets"
+@model InsuHub.SuperAdmin.Pages.Admin.RuleSetsModel
+@{
+    Layout = "_AdminLayout";
+    var breakdown = Model.DryRunResult?.Breakdown;
+    var dryRunRuleSet = Model.DryRunResult?.RuleSet;
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl  sm:text-2xl">قواعد محاسبه (RuleSet)</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                هر نسخه snapshot جداست؛ نسخه فعال در نرخ‌گیری جدید استفاده می‌شود و نسخه قدیمی حفظ می‌ماند.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-scale-balanced text-brand" aria-hidden="true"></i>
+            @Model.Versions.Count نسخه
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm ">نسخه جدید</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                سقف تخفیف قانونی ۷۰٪ است؛ مقدار بیشتر در محاسبه به ۷۰٪ محدود می‌شود.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="Create" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-5">
+            <div>
+                <label asp-for="Input.Code" class="mb-1.5 block text-xs  text-ink-muted">کد RuleSet</label>
+                <input asp-for="Input.Code" dir="ltr" autocomplete="off"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Code" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.RoundingUnit" class="mb-1.5 block text-xs  text-ink-muted">واحد گرد کردن (ریال)</label>
+                <input asp-for="Input.RoundingUnit" type="number" min="1" step="1" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.RoundingUnit" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxDiscountPercent" class="mb-1.5 block text-xs  text-ink-muted">سقف تخفیف (%)</label>
+                <input asp-for="Input.MaxDiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.DefaultLeviesAmount" class="mb-1.5 block text-xs  text-ink-muted">عوارض پیش‌فرض (ریال)</label>
+                <input asp-for="Input.DefaultLeviesAmount" type="number" min="0" step="100" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.DefaultLeviesAmount" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="flex items-end">
+                <button type="submit"
+                        class="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm  text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                    ثبت و فعال‌سازی
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right ">کد / نسخه</th>
+                        <th scope="col" class="px-4 py-3 text-right ">گرد کردن</th>
+                        <th scope="col" class="px-4 py-3 text-right ">سقف تخفیف</th>
+                        <th scope="col" class="px-4 py-3 text-right ">عوارض پیش‌فرض</th>
+                        <th scope="col" class="px-4 py-3 text-right ">ایجاد</th>
+                        <th scope="col" class="px-4 py-3 text-right ">وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var version in Model.Versions)
+                    {
+                        <tr data-ruleset="@version.Code" data-ruleset-version="@version.Version">
+                            <td class="px-4 py-3">
+                                <p class="" dir="ltr">@version.Code</p>
+                                <p class="mt-0.5 text-[11px] text-ink-muted" dir="ltr">v@(version.Version)</p>
+                            </td>
+                            <td class="px-4 py-3 text-xs" dir="ltr">@version.RoundingUnit.ToString("N0")</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@version.MaxDiscountPercent.ToString("0.##")%</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@version.DefaultLeviesAmount.ToString("N0")</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@version.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-[11px]  @(version.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-surface-muted text-ink-muted")">
+                                        @(version.IsActive ? "فعال" : "غیرفعال")
+                                    </span>
+                                    <form method="post" asp-page-handler="@(version.IsActive ? "Deactivate" : "Activate")">
+                                        <input type="hidden" name="code" value="@version.Code" />
+                                        <input type="hidden" name="version" value="@version.Version" />
+                                        <button type="submit"
+                                                class="rounded-lg border border-line px-2 py-1 text-[10px]  text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                            @(version.IsActive ? "غیرفعال" : "فعال")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface">
+        <div class="border-b border-line px-4 py-4 sm:px-5">
+            <h2 class="text-sm ">Dry Run</h2>
+            <p class="mt-1 text-xs text-ink-muted">
+                محاسبه کامل سمت سرور با همان <span class="font-mono" dir="ltr">PremiumCalculator</span>؛ هیچ تغییری ذخیره نمی‌شود.
+            </p>
+        </div>
+        <form method="post" asp-page-handler="DryRun" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-6">
+            <div class="xl:col-span-2">
+                <label asp-for="DryRun.RuleSet" class="mb-1.5 block text-xs  text-ink-muted">نسخه RuleSet</label>
+                <select asp-for="DryRun.RuleSet"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100">
+                    @foreach (var version in Model.Versions)
+                    {
+                        <option value="@($"{version.Code}:{version.Version}")">@version.Code — v@(version.Version)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label asp-for="DryRun.PremiumBase" class="mb-1.5 block text-xs  text-ink-muted">حق بیمه پایه (ریال)</label>
+                <input asp-for="DryRun.PremiumBase" type="number" min="1" step="1000" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="DryRun.DiscountPercent" class="mb-1.5 block text-xs  text-ink-muted">تخفیف درخواستی (%)</label>
+                <input asp-for="DryRun.DiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="DryRun.ClaimPenaltyPercent" class="mb-1.5 block text-xs  text-ink-muted">جریمه خسارت (%)</label>
+                <input asp-for="DryRun.ClaimPenaltyPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label asp-for="DryRun.ExtrasAmount" class="mb-1.5 block text-xs  text-ink-muted">الحاقی (ریال)</label>
+                    <input asp-for="DryRun.ExtrasAmount" type="number" min="0" step="100" dir="ltr"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+                <div>
+                    <label asp-for="DryRun.LeviesAmount" class="mb-1.5 block text-xs  text-ink-muted">عوارض (ریال)</label>
+                    <input asp-for="DryRun.LeviesAmount" type="number" min="0" step="100" dir="ltr" placeholder="پیش‌فرض"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+            </div>
+            <div class="sm:col-span-2 xl:col-span-6">
+                <button type="submit"
+                        class="inline-flex h-[42px] items-center gap-2 rounded-xl border border-brand bg-brand-50 px-4 text-sm  text-brand-700 transition hover:bg-brand-100">
+                    <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                    محاسبه آزمایشی
+                </button>
+            </div>
+        </form>
+
+        @if (Model.DryRunResult is not null)
+        {
+            <div class="border-t border-line px-4 py-4 sm:px-5">
+                @if (!Model.DryRunResult.Succeeded || breakdown is null)
+                {
+                    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                        @Model.DryRunResult.ErrorMessage
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                        <span class="rounded-lg bg-surface-muted px-2 py-1 font-mono" dir="ltr">@dryRunRuleSet!.Code v@(dryRunRuleSet.Version)</span>
+                        <span>گرد کردن: @dryRunRuleSet.RoundingUnit.ToString("N0")</span>
+                        <span>سقف مؤثر تخفیف: @dryRunRuleSet.MaxDiscountPercent.ToString("0.##")%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-line text-sm">
+                            <thead class="text-xs text-ink-muted">
+                                <tr>
+                                    <th class="py-2 pl-3 text-right ">جزء</th>
+                                    <th class="py-2 pl-3 text-right ">مبلغ (ریال)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-line">
+                                <tr><td class="py-2 pl-3">حق بیمه پایه</td><td class="py-2 pl-3" dir="ltr">@breakdown.PremiumBase.ToString("N0")</td></tr>
+                                <tr><td class="py-2 pl-3">تخفیف اعمال‌شده (@breakdown.DiscountPercent.ToString("0.##")%)</td><td class="py-2 pl-3 text-red-700" dir="ltr">−@breakdown.DiscountAmount.ToString("N0")</td></tr>
+                                <tr><td class="py-2 pl-3">جریمه خسارت</td><td class="py-2 pl-3" dir="ltr">@breakdown.PenaltyAmount.ToString("N0")</td></tr>
+                                <tr><td class="py-2 pl-3">الحاقی</td><td class="py-2 pl-3" dir="ltr">@breakdown.ExtrasAmount.ToString("N0")</td></tr>
+                                <tr><td class="py-2 pl-3">عوارض</td><td class="py-2 pl-3" dir="ltr">@breakdown.LeviesAmount.ToString("N0")</td></tr>
+                                <tr><td class="py-2 pl-3">تعدیل گرد کردن</td><td class="py-2 pl-3" dir="ltr">@breakdown.RoundingAdjustment.ToString("N0")</td></tr>
+                                <tr class="">
+                                    <td class="py-2 pl-3">مبلغ قابل پرداخت</td>
+                                    <td class="py-2 pl-3" dir="ltr">@breakdown.TotalAmount.ToString("N0")</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

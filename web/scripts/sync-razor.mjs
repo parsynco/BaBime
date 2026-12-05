@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(scriptsDir, "..");
 const repoRoot = path.resolve(webRoot, "..");
-const wwwroot = path.join(repoRoot, "src", "Babimeh.Web", "wwwroot");
+const wwwroot = path.join(repoRoot, "src", "InsuHub.Core", "wwwroot");
 
 async function copyTokens() {
   await mkdir(path.join(wwwroot, "css"), { recursive: true });
@@ -35,9 +35,9 @@ async function copyFontAwesome() {
   console.log("FontAwesome 6 -> wwwroot/lib/fontawesome");
 }
 
-async function copyDanaFonts() {
-  const source = path.join(webRoot, "shared-ui", "fonts", "dana");
-  const target = path.join(wwwroot, "fonts", "dana");
+async function copyRubikFonts() {
+  const source = path.join(webRoot, "shared-ui", "fonts", "rubik");
+  const target = path.join(wwwroot, "fonts", "rubik");
   await mkdir(target, { recursive: true });
 
   if (!existsSync(source)) {
@@ -45,11 +45,11 @@ async function copyDanaFonts() {
   }
 
   const files = await readdir(source);
-  const fontFiles = files.filter((file) => /\.(woff2?|ttf|otf)$/i.test(file));
+  const fontFiles = files.filter((file) => /\.(woff2?|ttf|otf|eot|svg)$/i.test(file));
 
   if (fontFiles.length === 0) {
     console.warn(
-      "Dana fonts not found. Add licensed woff2 files to web/shared-ui/fonts/dana/ (see its README).",
+      "Rubik fonts not found. Add woff2 files to web/shared-ui/fonts/rubik/.",
     );
     return;
   }
@@ -57,9 +57,9 @@ async function copyDanaFonts() {
   await Promise.all(
     fontFiles.map((file) => copyFile(path.join(source, file), path.join(target, file))),
   );
-  console.log(`Dana fonts -> wwwroot/fonts/dana (${fontFiles.length} files)`);
+  console.log(`Rubik fonts -> wwwroot/fonts/rubik (${fontFiles.length} files)`);
 }
 
 await copyTokens();
 await copyFontAwesome();
-await copyDanaFonts();
+await copyRubikFonts();

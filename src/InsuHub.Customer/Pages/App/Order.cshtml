@@ -1,0 +1,45 @@
+@page "/app/orders/{id:guid}"
+@model InsuHub.Customer.Pages.App.OrderModel
+@{
+    ViewData["Title"] = "جزئیات سفارش | InsuHub";
+}
+<section class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+    <div class="rounded-sm border border-line bg-surface p-6">
+        <p class="text-xs text-brand">جزئیات سفارش</p>
+        @if (Model.Order is null)
+        {
+            <p role="alert" class="mt-3 text-sm text-red-600">@(Model.Error ?? "سفارش یافت نشد.")</p>
+        }
+        else
+        {
+            <h1 class="mt-2 text-2xl">سفارش <span class="numeric" dir="ltr">@Model.Order.OrderNo</span></h1>
+            <dl class="mt-4 space-y-2 text-sm">
+                <div class="flex justify-between"><dt class="text-ink-muted">شرکت</dt><dd>@Model.Order.CompanyName</dd></div>
+                <div class="flex justify-between"><dt class="text-ink-muted">مبلغ</dt><dd class="numeric" dir="ltr">@Model.Order.TotalAmount.ToString("N0") ریال</dd></div>
+                <div class="flex justify-between"><dt class="text-ink-muted">وضعیت</dt><dd>@Model.Order.Status</dd></div>
+                <div class="flex justify-between"><dt class="text-ink-muted">تاریخ ثبت</dt><dd dir="ltr">@Model.Order.CreatedAt.ToString("yyyy/MM/dd HH:mm")</dd></div>
+                @if (Model.Policy is not null)
+                {
+                    <div class="flex justify-between"><dt class="text-ink-muted">شماره بیمه‌نامه</dt><dd dir="ltr">@Model.Policy.PolicyNumber</dd></div>
+                }
+            </dl>
+            @if (Model.Payments.Count > 0)
+            {
+                <h2 class="mt-6 text-lg">پرداخت‌ها</h2>
+                <ul class="mt-3 space-y-2">
+                    @foreach (var p in Model.Payments)
+                    {
+                        <li class="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-line px-3 py-2 text-xs">
+                            <span>@p.Gateway — @p.Status</span>
+                            <span class="numeric" dir="ltr">@p.Amount.ToString("N0") ریال</span>
+                        </li>
+                    }
+                </ul>
+            }
+            <div class="mt-6 flex flex-wrap gap-2">
+                <a href="/me/orders/@Model.Order.Id/receipt" class="rounded-sm border border-brand px-3 py-1.5 text-xs font-medium text-brand">رسید پرداخت</a>
+                <a href="/app/orders" class="rounded-sm border border-line px-3 py-1.5 text-xs text-ink-muted">بازگشت</a>
+            </div>
+        }
+    </div>
+</section>

@@ -27,14 +27,14 @@ node_modules/
 web/*/dist/
 
 # Generated SPA bundles and shared assets (pnpm --dir web build)
-src/Babimeh.Web/wwwroot/app/
-src/Babimeh.Web/wwwroot/issuer/
-src/Babimeh.Web/wwwroot/css/site.css
-src/Babimeh.Web/wwwroot/css/tokens.css
-src/Babimeh.Web/wwwroot/lib/fontawesome/
+src/InsuHub.Web/wwwroot/app/
+src/InsuHub.Web/wwwroot/issuer/
+src/InsuHub.Web/wwwroot/css/site.css
+src/InsuHub.Web/wwwroot/css/tokens.css
+src/InsuHub.Web/wwwroot/lib/fontawesome/
 
 # Licensed Dana font binaries (injected from secure artifact)
 web/shared-ui/fonts/dana/*
 !web/shared-ui/fonts/dana/README.md
-src/Babimeh.Web/wwwroot/fonts/dana/*
-!src/Babimeh.Web/wwwroot/fonts/dana/.gitkeep
+src/InsuHub.Web/wwwroot/fonts/dana/*
+!src/InsuHub.Web/wwwroot/fonts/dana/.gitkeep
