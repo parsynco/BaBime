@@ -106,7 +106,10 @@ public static class DependencyInjection
         else if (IsSqliteProvider(databaseProvider))
         {
             services.AddDbContextFactory<InsuHubDbContext>(
-                (_, options) => options.UseSqlite(connectionString),
+                (provider, options) =>
+                {
+                    options.UseSqlite(connectionString);
+                },
                 ServiceLifetime.Scoped);
 
             RegisterEfStores(services);
@@ -128,7 +131,7 @@ public static class DependencyInjection
         else if (IsSqlServerProvider(databaseProvider))
         {
             services.AddDbContextFactory<InsuHubDbContext>(
-                (_, options) => options
+                (provider, options) => options
                     .UseSqlServer(connectionString, sql =>
                     {
                         sql.EnableRetryOnFailure();
@@ -173,6 +176,7 @@ public static class DependencyInjection
         services.AddSingleton(provider =>
             provider.GetRequiredService<IOptions<VerificationResilienceOptions>>().Value);
         services.AddSingleton<CircuitBreakerRegistry>();
+        services.AddSingleton<ICircuitBreakerSnapshot>(provider => provider.GetRequiredService<CircuitBreakerRegistry>());
         services.AddSingleton<VerificationInvoker>();
         services.AddHttpClient(HttpVerificationAdapter.HttpVerificationClientName);
 
@@ -541,7 +545,16 @@ public static class DependencyInjection
     private static void RegisterEncryption(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<EncryptionOptions>(configuration.GetSection(EncryptionOptions.SectionName));
-        services.AddSingleton<IEncryptionService, AesGcmEncryptionService>();
+        services.Configure<PqcOptions>(configuration.GetSection(PqcOptions.SectionName));
+
+        services.AddSingleton<AesGcmEncryptionService>();
+        services.AddSingleton<PqcEncryptionService>();
+        services.AddSingleton<IPqcEncryptionService>(provider => provider.GetRequiredService<PqcEncryptionService>());
+        services.AddSingleton<IPostQuantumEncryptionService>(provider => provider.GetRequiredService<PqcEncryptionService>());
+
+        // Unified service: encrypts with PQC (ML-KEM-768 + AES-256-GCM), decrypts PQC + legacy AES-GCM.
+        services.AddSingleton<UnifiedCryptoService>();
+        services.AddSingleton<IEncryptionService>(provider => provider.GetRequiredService<UnifiedCryptoService>());
     }
 
     private static void RegisterFileSecurity(IServiceCollection services, IConfiguration configuration)

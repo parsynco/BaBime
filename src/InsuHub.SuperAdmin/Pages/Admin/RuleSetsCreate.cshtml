@@ -1,0 +1,58 @@
+@page "/admin/rulesets/create"
+@model InsuHub.SuperAdmin.Pages.Admin.RuleSetsCreateModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-4xl space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl sm:text-2xl">ثبت نسخه جدید RuleSet</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">سقف تخفیف قانونی ۷۰٪ است؛ مقدار بیشتر در محاسبه به ۷۰٪ محدود می‌شود.</p>
+        </div>
+        <a href="/admin/rulesets" class="text-sm text-ink-muted hover:text-brand">بازگشت به لیست</a>
+    </div>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div>
+                <label asp-for="Input.Code" class="mb-1.5 block text-xs text-ink-muted">کد RuleSet</label>
+                <input asp-for="Input.Code" dir="ltr" autocomplete="off"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Code" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.RoundingUnit" class="mb-1.5 block text-xs text-ink-muted">واحد گرد کردن (ریال)</label>
+                <input asp-for="Input.RoundingUnit" type="number" min="1" step="1" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.RoundingUnit" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxDiscountPercent" class="mb-1.5 block text-xs text-ink-muted">سقف تخفیف (%)</label>
+                <input asp-for="Input.MaxDiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.DefaultLeviesAmount" class="mb-1.5 block text-xs text-ink-muted">عوارض پیش‌فرض (ریال)</label>
+                <input asp-for="Input.DefaultLeviesAmount" type="number" min="0" step="100" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.DefaultLeviesAmount" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="sm:col-span-2 xl:col-span-4">
+                <button type="submit"
+                        class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-brand px-5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                    ثبت و فعال‌سازی
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

@@ -3,7 +3,7 @@
  * Rubik Light is the UI typeface (the only weight used in the UI).
  */
 
-/* Rubik Light - the only weight used in the UI */
+/* Rubik Light - the UI typeface */
 @font-face {
   font-family: "Rubik";
   src: url("/fonts/rubik/Rubik-Light.eot");
@@ -13,6 +13,17 @@
        url("/fonts/rubik/Rubik-Light.woff") format("woff"),
        url("/fonts/rubik/Rubik-Light.svg#Rubik-Light") format("svg");
   font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Dana ExtraLight - used for numbers and inputs */
+@font-face {
+  font-family: "Dana";
+  src: url("/fonts/dana/dana-extralight.woff2") format("woff2"),
+       url("/fonts/dana/dana-extralight.woff") format("woff"),
+       url("/fonts/dana/dana-extralight.ttf") format("truetype");
+  font-weight: 200;
   font-style: normal;
   font-display: swap;
 }
@@ -52,6 +63,7 @@
 
   /* Type */
   --font-sans: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Dana", "Rubik", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Depth */
@@ -73,9 +85,17 @@ h1, h2, h3, h4, h5, h6, strong, b {
   font-weight: 300;
 }
 
+/* Numbers and inputs use Dana ExtraLight */
+input,
+select,
+textarea,
+.numeric {
+  font-family: var(--font-numeric) !important;
+  font-weight: 200 !important;
+}
+
 /* Technical numbers (plate, national ID, amount) always LTR with Latin numerals */
 .numeric {
-  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;

@@ -63,7 +63,7 @@ public sealed class CustomerNotificationService(
                 ? string.Empty
                 : $"<p><a href=\"{WebUtility.HtmlEncode(Absolute(notification.Url))}\">مشاهده در پنل</a></p>";
             var html = $"""
-                <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.9">
+                <div dir="rtl" style="font-family:'Rubik',Arial,sans-serif;line-height:1.9">
                   <h2>{WebUtility.HtmlEncode(notification.Title)}</h2>
                   <p>{WebUtility.HtmlEncode(notification.Body)}</p>
                   {link}

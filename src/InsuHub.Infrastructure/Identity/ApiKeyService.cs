@@ -41,6 +41,9 @@ public sealed class ApiKeyService(IApiKeyStore store, TimeProvider timeProvider)
     public Task<IReadOnlyList<ApiKey>> ListAsync(string tenantCode, CancellationToken cancellationToken = default) =>
         store.ListForTenantAsync(tenantCode, cancellationToken);
 
+    public Task<ApiKey?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        store.FindByIdAsync(id, cancellationToken);
+
     public Task RevokeAsync(Guid id, CancellationToken cancellationToken = default) =>
         store.RevokeAsync(id, cancellationToken);
 

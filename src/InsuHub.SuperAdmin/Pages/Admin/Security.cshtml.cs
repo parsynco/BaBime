@@ -5,6 +5,7 @@ using InsuHub.Application.Identity;
 using InsuHub.Domain.Identity;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authentication;
+using Net.Codecrete.QrCodeGenerator;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -43,6 +44,7 @@ public sealed class SecurityModel(
     public int RemainingRecoveryCodes { get; private set; }
 
     public string OtpAuthUri { get; private set; } = string.Empty;
+    public string QrCodeSvg { get; private set; } = string.Empty;
 
     public string[] NewRecoveryCodes { get; private set; } = [];
 
@@ -215,6 +217,7 @@ public sealed class SecurityModel(
         if (!string.IsNullOrWhiteSpace(PendingSecret) && user is not null)
         {
             OtpAuthUri = totp.BuildOtpAuthUri(user, PendingSecret);
+            QrCodeSvg = BuildQrCode(OtpAuthUri);
         }
 
         NewRecoveryCodes = ReadTempRecoveryCodes();
@@ -234,6 +237,16 @@ public sealed class SecurityModel(
         return string.IsNullOrWhiteSpace(raw)
             ? []
             : raw.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private static string BuildQrCode(string text)
+    {
+        // Render as an inline SVG so the secret never leaves the page via a third-party service.
+        var qr = QrCode.EncodeText(text, QrCode.Ecc.Medium);
+        var svg = qr.ToSvgString(4);
+        // ToSvgString emits a viewBox but no width/height, which can collapse to 0x0 when
+        // embedded inline. Pin an explicit display size while keeping the viewBox for scaling.
+        return svg.Replace("<svg ", "<svg width=\"220\" height=\"220\" focusable=\"false\" aria-label=\"QR code\" ", StringComparison.Ordinal);
     }
 
     public sealed class SetupInput

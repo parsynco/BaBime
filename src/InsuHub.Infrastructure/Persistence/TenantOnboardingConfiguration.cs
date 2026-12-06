@@ -12,11 +12,11 @@ internal sealed class TenantOnboardingConfiguration : IEntityTypeConfiguration<T
         builder.ToTable("tenant_onboardings");
         builder.HasKey(row => row.TenantCode);
         builder.Property(row => row.TenantCode).HasColumnName("tenant_code").HasMaxLength(50);
-        builder.Property(row => row.LegalName).HasColumnName("legal_name").HasMaxLength(255);
-        builder.Property(row => row.NationalId).HasColumnName("national_id").HasMaxLength(10);
+        builder.Property(row => row.LegalName).HasColumnName("legal_name").HasMaxLength(4096);
+        builder.Property(row => row.NationalId).HasColumnName("national_id").HasMaxLength(256);
         builder.Property(row => row.SelectedCompanyCodes)
             .HasColumnName("selected_company_codes")
-            .HasMaxLength(400);
+            .HasMaxLength(4096);
         builder.Property(row => row.SelectedRuleSetCode)
             .HasColumnName("selected_ruleset_code")
             .HasMaxLength(60);
@@ -24,8 +24,8 @@ internal sealed class TenantOnboardingConfiguration : IEntityTypeConfiguration<T
         builder.Property(row => row.BillingPeriod).HasColumnName("billing_period").HasMaxLength(20);
         builder.Property(row => row.InvitedAdminEmail)
             .HasColumnName("invited_admin_email")
-            .HasMaxLength(255);
-        builder.Property(row => row.SandboxTestNote).HasColumnName("sandbox_test_note").HasMaxLength(500);
+            .HasMaxLength(4096);
+        builder.Property(row => row.SandboxTestNote).HasColumnName("sandbox_test_note").HasMaxLength(4096);
         builder.Property(row => row.T1CompletedAt).HasColumnName("t1_completed_at");
         builder.Property(row => row.T2CompletedAt).HasColumnName("t2_completed_at");
         builder.Property(row => row.T3CompletedAt).HasColumnName("t3_completed_at");

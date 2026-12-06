@@ -65,11 +65,32 @@ public sealed class EfInsuranceCompanyStore(IDbContextFactory<InsuHubDbContext> 
             return false;
         }
 
-        context.Entry(existing).CurrentValues.SetValues(company);
+                context.Entry(existing).CurrentValues.SetValues(company);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
-}
+
+    public async Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceCompany.NormalizeCode(code);
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var existing = await context.InsuranceCompanies
+            .SingleOrDefaultAsync(current => current.Code == normalized, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (existing is null)
+        {
+            return false;
+        }
+
+        context.InsuranceCompanies.Remove(existing);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+}
 
 public sealed class EfTariffStore(IDbContextFactory<InsuHubDbContext> contextFactory) : ITariffStore
 {

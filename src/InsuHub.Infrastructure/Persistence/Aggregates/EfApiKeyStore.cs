@@ -16,6 +16,12 @@ public sealed class EfApiKeyStore(IAggregateRepository repository) : IApiKeyStor
         return record is null ? null : ToModel(record);
     }
 
+    public async Task<ApiKey?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var record = await repository.FindAnyTenantAsync(AggregateRecordTypes.ApiKey, id, cancellationToken).ConfigureAwait(false);
+        return record is null ? null : ToModel(record);
+    }
+
     public Task IssueAsync(ApiKey key, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -73,6 +79,9 @@ public sealed class InMemoryApiKeyStore : IApiKeyStore
 
     public Task<ApiKey?> FindByPrefixAsync(string prefix, CancellationToken cancellationToken = default) =>
         Task.FromResult(_items.Values.FirstOrDefault(k => k.KeyPrefix == prefix));
+
+    public Task<ApiKey?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.TryGetValue(id, out var key) ? key : null);
 
     public Task IssueAsync(ApiKey key, CancellationToken cancellationToken = default)
     {

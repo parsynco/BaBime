@@ -79,8 +79,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("action");
 
                     b.Property<string>("ActorEmail")
-                        .HasMaxLength(254)
-                        .HasColumnType("nvarchar(254)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("actor_email");
 
                     b.Property<Guid?>("ActorId")
@@ -102,14 +102,14 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("entity_type");
 
                     b.Property<string>("IpAddress")
-                        .HasMaxLength(45)
-                        .HasColumnType("nvarchar(45)")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
                         .HasColumnName("ip_address");
 
                     b.Property<string>("Summary")
                         .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
+                        .HasMaxLength(8192)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("summary");
 
                     b.Property<string>("TenantCode")
@@ -167,8 +167,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("failed_at");
 
                     b.Property<string>("FailureReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("failure_reason");
 
                     b.Property<DateTimeOffset>("IssuedAt")
@@ -491,8 +491,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("display_name");
 
                     b.Property<string>("Email")
@@ -507,8 +507,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("password_hash");
 
                     b.Property<string>("Role")
@@ -535,16 +535,16 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.Property<string>("TotpRecoveryCodeHashes")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(2048)
-                        .HasColumnType("nvarchar(2048)")
+                        .HasMaxLength(8192)
+                        .HasColumnType("nvarchar(max)")
                         .HasDefaultValue("")
                         .HasColumnName("totp_recovery_code_hashes");
 
                     b.Property<string>("TotpSecret")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasDefaultValue("")
                         .HasColumnName("totp_secret");
 
@@ -570,9 +570,22 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("code");
 
+                    b.Property<int?>("BranchCount")
+                        .HasColumnType("int")
+                        .HasColumnName("branch_count");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("created_at");
+
+                    b.Property<int?>("FoundedYear")
+                        .HasColumnType("int")
+                        .HasColumnName("founded_year");
+
+                    b.Property<string>("ImageLogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("image_logo_url");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit")
@@ -598,6 +611,10 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("updated_at");
+
+                    b.Property<int?>("UserStars")
+                        .HasColumnType("int")
+                        .HasColumnName("user_stars");
 
                     b.HasKey("Code");
 
@@ -926,8 +943,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
 
                     b.Property<string>("Recipient")
                         .IsRequired()
-                        .HasMaxLength(320)
-                        .HasColumnType("nvarchar(320)");
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -935,8 +952,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Subject")
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TenantCode")
                         .IsRequired()
@@ -967,18 +984,18 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("billing_period");
 
                     b.Property<string>("InvitedAdminEmail")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("invited_admin_email");
 
                     b.Property<string>("LegalName")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("legal_name");
 
                     b.Property<string>("NationalId")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
                         .HasColumnName("national_id");
 
                     b.Property<string>("PlanCode")
@@ -987,13 +1004,13 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("plan_code");
 
                     b.Property<string>("SandboxTestNote")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("sandbox_test_note");
 
                     b.Property<string>("SelectedCompanyCodes")
-                        .HasMaxLength(400)
-                        .HasColumnType("nvarchar(400)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("selected_company_codes");
 
                     b.Property<string>("SelectedRuleSetCode")
@@ -1121,13 +1138,13 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
 
                             b1.Property<string>("DisplayName")
                                 .IsRequired()
-                                .HasMaxLength(255)
-                                .HasColumnType("nvarchar(255)")
+                                .HasMaxLength(4096)
+                                .HasColumnType("nvarchar(max)")
                                 .HasColumnName("branding_display_name");
 
                             b1.Property<string>("LogoUrl")
-                                .HasMaxLength(2048)
-                                .HasColumnType("nvarchar(2048)")
+                                .HasMaxLength(8192)
+                                .HasColumnType("nvarchar(max)")
                                 .HasColumnName("branding_logo_url");
 
                             b1.Property<string>("PrimaryColor")
@@ -1143,8 +1160,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                                 .HasColumnName("branding_secondary_color");
 
                             b1.Property<string>("SupportPhone")
-                                .HasMaxLength(32)
-                                .HasColumnType("nvarchar(32)")
+                                .HasMaxLength(256)
+                                .HasColumnType("nvarchar(256)")
                                 .HasColumnName("branding_support_phone");
 
                             b1.HasKey("TenantCode");

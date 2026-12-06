@@ -45,7 +45,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
             branding.Property(item => item.DisplayName)
                 .HasColumnName("branding_display_name")
-                .HasMaxLength(255)
+                .HasMaxLength(4096)
                 .IsRequired();
 
             branding.Property(item => item.PrimaryColor)
@@ -60,11 +60,11 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
             branding.Property(item => item.LogoUrl)
                 .HasColumnName("branding_logo_url")
-                .HasMaxLength(2048);
+                .HasMaxLength(8192);
 
             branding.Property(item => item.SupportPhone)
                 .HasColumnName("branding_support_phone")
-                .HasMaxLength(32);
+                .HasMaxLength(256);
 
             branding.HasData(
                 new

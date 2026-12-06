@@ -1,0 +1,95 @@
+@page "/admin/companies/{code}/edit"
+@model InsuHub.SuperAdmin.Pages.Admin.CompaniesEditModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-3xl space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl sm:text-2xl">ویرایش شرکت بیمه</h1>
+            <p class="mt-1.5 text-sm text-ink-muted font-mono" dir="ltr">@Model.Code</p>
+        </div>
+        <a href="/admin/companies" class="text-sm text-ink-muted hover:text-brand">بازگشت به لیست</a>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" asp-page-handler="Update" class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label class="mb-1.5 block text-xs text-ink-muted">کد شرکت</label>
+                <input value="@Model.Code" dir="ltr" disabled
+                       class="w-full rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-sm text-ink-muted" />
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs text-ink-muted">نام شرکت</label>
+                <input asp-for="Input.Name" autocomplete="off"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Name" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.LogoUrl" class="mb-1.5 block text-xs text-ink-muted">آدرس لوگو</label>
+                <input asp-for="Input.LogoUrl" dir="ltr" autocomplete="off" placeholder="https://…"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.ImageLogoUrl" class="mb-1.5 block text-xs text-ink-muted">تصویر لوگو</label>
+                <input asp-for="Input.ImageLogoUrl" dir="ltr" autocomplete="off" placeholder="https://…"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.FoundedYear" class="mb-1.5 block text-xs text-ink-muted">سال تاسیس (شمسی)</label>
+                <input asp-for="Input.FoundedYear" type="number" min="1200" max="1600"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.BranchCount" class="mb-1.5 block text-xs text-ink-muted">تعداد شعب</label>
+                <input asp-for="Input.BranchCount" type="number" min="0"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.UserStars" class="mb-1.5 block text-xs text-ink-muted">امتیاز کاربران (۰-۵)</label>
+                <input asp-for="Input.UserStars" type="number" min="0" max="5"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="flex items-end gap-3">
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.IsActive" type="checkbox" class="size-4 rounded border-line" />
+                    فعال
+                </label>
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.OffersBody" type="checkbox" class="size-4 rounded border-line" />
+                    بدنه
+                </label>
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    ذخیره تغییرات
+                </button>
+                <button type="submit" formmethod="post" formaction="?handler=Toggle&active=@(!Model.Input.IsActive)"
+                        class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700 transition hover:bg-amber-100">
+                    @(Model.Input.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                </button>
+                <button type="submit" formmethod="post" formaction="?handler=Delete"
+                        class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 transition hover:bg-red-100"
+                        onclick="return confirm('حذف شرکت؟');">
+                    حذف
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

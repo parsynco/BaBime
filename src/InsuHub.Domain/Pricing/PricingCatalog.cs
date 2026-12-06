@@ -17,9 +17,22 @@ public sealed class InsuranceCompany
     /// <summary> third_party.</summary>
     public string Products { get; private set; } = string.Empty;
 
-    public string? LogoUrl { get; private set; }
+        public string? LogoUrl { get; private set; }
+
+    /// <summary>Logo image URL (image-logo) displayed in company showcase.</summary>
+    public string? ImageLogoUrl { get; private set; }
+
+    /// <summary>Founded year in Shamsi calendar.</summary>
+    public int? FoundedYear { get; private set; }
+
+    /// <summary>Branch count across Iran.</summary>
+    public int? BranchCount { get; private set; }
+
+    /// <summary>User rating in stars (0-5).</summary>
+    public int? UserStars { get; private set; }
 
     public bool IsActive { get; private set; }
+
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -31,7 +44,11 @@ public sealed class InsuranceCompany
         string products,
         string? logoUrl = null,
         bool isActive = true,
-        DateTimeOffset? createdAt = null)
+        DateTimeOffset? createdAt = null,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null)
     {
         var now = createdAt ?? DateTimeOffset.UtcNow;
 
@@ -41,17 +58,32 @@ public sealed class InsuranceCompany
             Name = NormalizeName(name),
             Products = NormalizeProducts(products),
             LogoUrl = NormalizeLogo(logoUrl),
+            ImageLogoUrl = NormalizeLogo(imageLogoUrl),
+            FoundedYear = NormalizeFoundedYear(foundedYear),
+            BranchCount = NormalizeBranchCount(branchCount),
+            UserStars = NormalizeUserStars(userStars),
             IsActive = isActive,
             CreatedAt = now,
             UpdatedAt = now,
         };
     }
 
-    public void Update(string name, string products, string? logoUrl)
+    public void Update(
+        string name,
+        string products,
+        string? logoUrl,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null)
     {
         Name = NormalizeName(name);
         Products = NormalizeProducts(products);
         LogoUrl = NormalizeLogo(logoUrl);
+        ImageLogoUrl = NormalizeLogo(imageLogoUrl);
+        FoundedYear = NormalizeFoundedYear(foundedYear);
+        BranchCount = NormalizeBranchCount(branchCount);
+        UserStars = NormalizeUserStars(userStars);
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
@@ -122,13 +154,64 @@ public sealed class InsuranceCompany
             return null;
         }
 
+        // Allow absolute http(s) URLs or local static paths (e.g. /images/partners/iran.png).
+        if (normalized.StartsWith('/'))
+        {
+            return normalized.Length > 500 ? normalized[..500] : normalized;
+        }
+
         if (!Uri.TryCreate(normalized, UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
         {
-            throw new ArgumentException("Logo must be an absolute http(s) URL.", nameof(logoUrl));
+            throw new ArgumentException("Logo must be an absolute http(s) URL or a site-relative path.", nameof(logoUrl));
         }
 
         return normalized.Length > 500 ? normalized[..500] : normalized;
+    }
+
+    private static int? NormalizeFoundedYear(int? year)
+    {
+        if (year is null or 0)
+        {
+            return null;
+        }
+
+        if (year is < 1200 or > 1600)
+        {
+            throw new ArgumentOutOfRangeException(nameof(year), "Founded year must be a valid Shamsi year.");
+        }
+
+        return year;
+    }
+
+    private static int? NormalizeBranchCount(int? count)
+    {
+        if (count is null)
+        {
+            return null;
+        }
+
+        if (count < 0 || count > 100000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count), "Branch count is out of range.");
+        }
+
+        return count;
+    }
+
+    private static int? NormalizeUserStars(int? stars)
+    {
+        if (stars is null)
+        {
+            return null;
+        }
+
+        if (stars is < 0 or > 5)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stars), "User stars must be between 0 and 5.");
+        }
+
+        return stars;
     }
 }
 

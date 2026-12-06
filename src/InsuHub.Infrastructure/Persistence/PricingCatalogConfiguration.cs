@@ -16,6 +16,10 @@ internal sealed class InsuranceCompanyConfiguration : IEntityTypeConfiguration<I
         builder.Property(company => company.Name).HasColumnName("name").HasMaxLength(200).IsRequired();
         builder.Property(company => company.Products).HasColumnName("products").HasMaxLength(200).IsRequired();
         builder.Property(company => company.LogoUrl).HasColumnName("logo_url").HasMaxLength(500);
+        builder.Property(company => company.ImageLogoUrl).HasColumnName("image_logo_url").HasMaxLength(500);
+        builder.Property(company => company.FoundedYear).HasColumnName("founded_year");
+        builder.Property(company => company.BranchCount).HasColumnName("branch_count");
+        builder.Property(company => company.UserStars).HasColumnName("user_stars");
         builder.Property(company => company.IsActive).HasColumnName("is_active");
         builder.Property(company => company.CreatedAt).HasColumnName("created_at");
         builder.Property(company => company.UpdatedAt).HasColumnName("updated_at");

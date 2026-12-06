@@ -21,11 +21,11 @@ internal sealed class StaffUserConfiguration : IEntityTypeConfiguration<StaffUse
         builder.Property(user => user.Email).HasColumnName("email").HasMaxLength(254).IsRequired();
         builder.Property(user => user.DisplayName)
             .HasColumnName("display_name")
-            .HasMaxLength(200)
+            .HasMaxLength(4096)
             .IsRequired();
         builder.Property(user => user.PasswordHash)
             .HasColumnName("password_hash")
-            .HasMaxLength(512)
+            .HasMaxLength(4096)
             .IsRequired();
         builder.Property(user => user.Role).HasColumnName("role").HasMaxLength(40).IsRequired();
         builder.Property(user => user.Status)
@@ -42,12 +42,12 @@ internal sealed class StaffUserConfiguration : IEntityTypeConfiguration<StaffUse
         builder.Property(user => user.LastLoginAt).HasColumnName("last_login_at");
         builder.Property(user => user.TotpSecret)
             .HasColumnName("totp_secret")
-            .HasMaxLength(128)
+            .HasMaxLength(4096)
             .HasDefaultValue(string.Empty);
         builder.Property(user => user.TotpEnabledAt).HasColumnName("totp_enabled_at");
         builder.Property(user => user.TotpRecoveryCodeHashes)
             .HasColumnName("totp_recovery_code_hashes")
-            .HasMaxLength(2048)
+            .HasMaxLength(8192)
             .HasDefaultValue(string.Empty);
         builder.Property(user => user.CreatedAt).HasColumnName("created_at");
 

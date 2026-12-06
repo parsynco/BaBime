@@ -46,7 +46,7 @@ internal sealed class SubscriptionInvoiceConfiguration : IEntityTypeConfiguratio
         builder.Property(invoice => invoice.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         builder.Property(invoice => invoice.PaidAt).HasColumnName("paid_at");
         builder.Property(invoice => invoice.FailedAt).HasColumnName("failed_at");
-        builder.Property(invoice => invoice.FailureReason).HasColumnName("failure_reason").HasMaxLength(500);
+        builder.Property(invoice => invoice.FailureReason).HasColumnName("failure_reason").HasMaxLength(4096);
 
         builder.Ignore(invoice => invoice.InvoiceNo);
         builder.Ignore(invoice => invoice.Lines);

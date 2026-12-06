@@ -14,10 +14,19 @@
                 دعوت کاربر جدید، تغییر نقش، تعلیق دسترسی و حذف. هر اقدام در گزارش حسابرسی ثبت می‌شود.
             </p>
         </div>
-        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
-            <i class="fa-solid fa-user-shield text-brand" aria-hidden="true"></i>
-            @Model.Users.Count کاربر
-        </span>
+        <div class="flex items-center gap-2">
+            <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+                <i class="fa-solid fa-user-shield text-brand" aria-hidden="true"></i>
+                @Model.Users.Count کاربر
+            </span>
+            @if (Model.CanManage)
+            {
+                <a href="/admin/users/invite" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    دعوت کاربر
+                </a>
+            }
+        </div>
     </div>
 
     @if (Model.StatusMessage is not null)
@@ -49,44 +58,6 @@
             مدیریت کاربران در سطح کارگزاری انجام می‌شود. شما فهرست کاربران را به‌صورت فقط‌خواندنی می‌بینید؛
             برای دعوت یا تغییر نقش، با مدیر کارگزاری وارد شوید.
         </div>
-    }
-
-    @if (Model.CanManage)
-    {
-        <section class="rounded-2xl border border-line bg-surface">
-            <div class="border-b border-line px-4 py-4 sm:px-5">
-                <h2 class="text-sm ">دعوت کاربر جدید</h2>
-                <p class="mt-1 text-xs text-ink-muted">
-                    کاربر با وضعیت «دعوت‌شده» ساخته می‌شود و فقط با پذیرش لینک و تعیین رمز فعال می‌شود.
-                </p>
-            </div>
-            <form method="post" asp-page-handler="Invite" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
-                <div>
-                    <label asp-for="Input.Email" class="mb-1.5 block text-xs  text-ink-muted"></label>
-                    <input asp-for="Input.Email" type="email" dir="ltr" autocomplete="off"
-                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                    <span asp-validation-for="Input.Email" class="mt-1 block text-xs text-red-700"></span>
-                </div>
-                <div>
-                    <label asp-for="Input.DisplayName" class="mb-1.5 block text-xs  text-ink-muted"></label>
-                    <input asp-for="Input.DisplayName" autocomplete="off"
-                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                    <span asp-validation-for="Input.DisplayName" class="mt-1 block text-xs text-red-700"></span>
-                </div>
-                <div>
-                    <label asp-for="Input.Role" class="mb-1.5 block text-xs  text-ink-muted"></label>
-                    <select asp-for="Input.Role" asp-items="roleOptions"
-                            class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100"></select>
-                </div>
-                <div class="flex items-end">
-                    <button type="submit"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm  text-white transition hover:bg-brand-700">
-                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                        ساخت دعوت
-                    </button>
-                </div>
-            </form>
-        </section>
     }
 
     <section class="overflow-hidden rounded-2xl border border-line bg-surface">

@@ -1,0 +1,82 @@
+@page "/admin/plans/{code}/edit"
+@model InsuHub.SuperAdmin.Pages.Admin.PlansEditModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-4xl space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl sm:text-2xl">ویرایش پلن</h1>
+            <p class="mt-1.5 text-sm text-ink-muted font-mono" dir="ltr">@Model.Code</p>
+        </div>
+        <a href="/admin/plans" class="text-sm text-ink-muted hover:text-brand">بازگشت به لیست</a>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.StatusMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" asp-page-handler="Update" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div>
+                <label class="mb-1.5 block text-xs text-ink-muted">کد پلن</label>
+                <input value="@Model.Code" dir="ltr" disabled class="w-full rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-sm text-ink-muted" />
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs text-ink-muted">نام پلن</label>
+                <input asp-for="Input.Name" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.MonthlyPrice" class="mb-1.5 block text-xs text-ink-muted">قیمت ماهانه (ریال)</label>
+                <input asp-for="Input.MonthlyPrice" type="number" min="0" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.AnnualPrice" class="mb-1.5 block text-xs text-ink-muted">قیمت سالانه (ریال)</label>
+                <input asp-for="Input.AnnualPrice" type="number" min="0" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.QuarterlyDiscountPercent" class="mb-1.5 block text-xs text-ink-muted">تخفیف فصلی (٪)</label>
+                <input asp-for="Input.QuarterlyDiscountPercent" type="number" min="0" max="100" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.YearlyDiscountPercent" class="mb-1.5 block text-xs text-ink-muted">تخفیف سالانه (٪)</label>
+                <input asp-for="Input.YearlyDiscountPercent" type="number" min="0" max="100" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.MaxUsers" class="mb-1.5 block text-xs text-ink-muted">سقف کاربر</label>
+                <input asp-for="Input.MaxUsers" type="number" min="1" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.MaxCasesPerMonth" class="mb-1.5 block text-xs text-ink-muted">سقف پرونده/ماه</label>
+                <input asp-for="Input.MaxCasesPerMonth" type="number" min="1" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.OcrQuota" class="mb-1.5 block text-xs text-ink-muted">سهمیه OCR</label>
+                <input asp-for="Input.OcrQuota" type="number" min="1" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.SmsQuota" class="mb-1.5 block text-xs text-ink-muted">سهمیه پیامک</label>
+                <input asp-for="Input.SmsQuota" type="number" min="1" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="sm:col-span-2">
+                <label asp-for="Input.Modules" class="mb-1.5 block text-xs text-ink-muted">ماژول‌ها (کاما)</label>
+                <input asp-for="Input.Modules" dir="ltr" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="sm:col-span-2 xl:col-span-3 flex flex-wrap gap-2">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    ذخیره تغییرات
+                </button>
+                <button type="submit" formmethod="post" formaction="?handler=Toggle&active=@(!(Model.Plan?.IsActive ?? true))" class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm @((Model.Plan?.IsActive ?? true) ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-700")">
+                    @((Model.Plan?.IsActive ?? true) ? "غیرفعال‌سازی" : "فعال‌سازی")
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

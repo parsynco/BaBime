@@ -12,6 +12,8 @@ public interface IInsuranceCompanyStore
     Task AddAsync(InsuranceCompany company, CancellationToken cancellationToken = default);
 
     Task<bool> UpdateAsync(InsuranceCompany company, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Versioned tariffs per company/product/year (FR-ADM-004).</summary>
@@ -101,6 +103,10 @@ public interface IPlatformCatalogService
         string products,
         string? logoUrl,
         bool active,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null,
         CancellationToken cancellationToken = default);
 
     Task<CatalogResult> UpdateCompanyAsync(
@@ -110,6 +116,15 @@ public interface IPlatformCatalogService
         string products,
         string? logoUrl,
         bool active,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null,
+        CancellationToken cancellationToken = default);
+
+    Task<CatalogResult> DeleteCompanyAsync(
+        CatalogActor actor,
+        string code,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Tariff>> ListTariffsAsync(CancellationToken cancellationToken = default);

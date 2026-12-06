@@ -28,6 +28,10 @@ public sealed class PlatformCatalogService(
         string products,
         string? logoUrl,
         bool active,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(actor);
@@ -35,7 +39,7 @@ public sealed class PlatformCatalogService(
         InsuranceCompany company;
         try
         {
-            company = InsuranceCompany.Create(code, name, products, logoUrl, active);
+            company = InsuranceCompany.Create(code, name, products, logoUrl, active, imageLogoUrl: imageLogoUrl, foundedYear: foundedYear, branchCount: branchCount, userStars: userStars);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {
@@ -66,6 +70,10 @@ public sealed class PlatformCatalogService(
         string products,
         string? logoUrl,
         bool active,
+        string? imageLogoUrl = null,
+        int? foundedYear = null,
+        int? branchCount = null,
+        int? userStars = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(actor);
@@ -87,7 +95,7 @@ public sealed class PlatformCatalogService(
 
         try
         {
-            company.Update(name, products, logoUrl);
+            company.Update(name, products, logoUrl, imageLogoUrl, foundedYear, branchCount, userStars);
             company.SetActive(active);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
@@ -103,6 +111,44 @@ public sealed class PlatformCatalogService(
         await AuditAsync(
             "catalog.company_updated",
             $"اطلاعات شرکت «{company.Name}» ({company.Code}) به‌روزرسانی شد؛ وضعیت: {(company.IsActive ? "فعال" : "غیرفعال")}.",
+            actor,
+            "insurance_company",
+            company.Code,
+            cancellationToken).ConfigureAwait(false);
+
+        return CatalogResult.Ok();
+    }
+
+    public async Task<CatalogResult> DeleteCompanyAsync(
+        CatalogActor actor,
+        string code,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        InsuranceCompany? company;
+        try
+        {
+            company = await companies.FindAsync(code, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ArgumentException ex)
+        {
+            return Invalid(ex.Message);
+        }
+
+        if (company is null)
+        {
+            return CatalogResult.Fail("COMPANY_NOT_FOUND", "شرکت بیمه یافت نشد.");
+        }
+
+        if (!await companies.DeleteAsync(company.Code, cancellationToken).ConfigureAwait(false))
+        {
+            return CatalogResult.Fail("COMPANY_NOT_FOUND", "شرکت بیمه یافت نشد.");
+        }
+
+        await AuditAsync(
+            "catalog.company_deleted",
+            $"شرکت بیمه «{company.Name}» ({company.Code}) حذف شد.",
             actor,
             "insurance_company",
             company.Code,

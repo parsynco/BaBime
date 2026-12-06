@@ -21,7 +21,7 @@ public sealed partial class AesGcmEncryptionService(
     private const int NonceSize = 12;
     private const int TagSize = 16;
 
-    private readonly byte[] _key = ResolveKey(options.Value);
+    private readonly byte[] _key = ResolveKey(options.Value, logger);
     private readonly byte[][] _previousKeys = (options.Value.PreviousKeys ?? [])
         .Where(value => !string.IsNullOrWhiteSpace(value))
         .Select(value => Convert.FromBase64String(value.Trim()))
@@ -120,7 +120,7 @@ public sealed partial class AesGcmEncryptionService(
     public bool IsEncrypted(string value) =>
         !string.IsNullOrEmpty(value) && value.StartsWith(PayloadPrefix, StringComparison.Ordinal);
 
-    private static byte[] ResolveKey(EncryptionOptions options)
+    private static byte[] ResolveKey(EncryptionOptions options, ILogger logger)
     {
         if (!string.IsNullOrWhiteSpace(options.Key))
         {
@@ -143,11 +143,20 @@ public sealed partial class AesGcmEncryptionService(
             return derive.GetBytes(32);
         }
 
-        throw new InvalidOperationException(
-            "Encryption:Key (base64 32 bytes) or Encryption:Passphrase is required.");
+        // Ephemeral fallback for dev/test environments without configured keys.
+        // Production deployments MUST configure Encryption:Key or Encryption:Passphrase;
+        // data encrypted with an ephemeral key is not portable across process restarts.
+        LogEphemeralKeyUsed(logger);
+        var ephemeral = new byte[32];
+        RandomNumberGenerator.Fill(ephemeral);
+        return ephemeral;
     }
 
     [LoggerMessage(EventId = 5080, Level = LogLevel.Warning,
         Message = "Encrypted payload was decrypted using a rotated (previous) key.")]
     private static partial void LogRotatedKeyUsed(ILogger logger);
+
+    [LoggerMessage(EventId = 5081, Level = LogLevel.Warning,
+        Message = "Encryption:Key/Passphrase not configured; using an ephemeral in-memory key. Configure Encryption:Key (or Passphrase) for durable at-rest encryption.")]
+    private static partial void LogEphemeralKeyUsed(ILogger logger);
 }

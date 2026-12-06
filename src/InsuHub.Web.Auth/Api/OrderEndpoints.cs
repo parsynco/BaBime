@@ -354,7 +354,10 @@ public static class OrderEndpoints
               <meta charset="utf-8" />
               <title>رسید پرداخت سفارش {{Encode(order.OrderNo.ToString(System.Globalization.CultureInfo.InvariantCulture))}}</title>
               <style>
-                body{font-family:Tahoma,Arial,sans-serif;background:#f6f7fb;color:#1f2937;padding:32px}
+                @font-face{font-family:'Rubik';src:url('/fonts/rubik/Rubik-Light.woff2') format('woff2'),url('/fonts/rubik/Rubik-Light.woff') format('woff');font-weight:300;font-style:normal;font-display:swap}
+                @font-face{font-family:'Dana';src:url('/fonts/dana/dana-extralight.woff2') format('woff2'),url('/fonts/dana/dana-extralight.woff') format('woff');font-weight:200;font-style:normal;font-display:swap}
+                body{font-family:'Rubik',Arial,sans-serif;background:#f6f7fb;color:#1f2937;padding:32px}
+                td:not(:first-child),.total{font-family:'Dana',Arial,sans-serif;font-weight:200}
                 .card{max-width:640px;margin:auto;background:#fff;border-radius:16px;padding:32px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
                 h1{font-size:20px;margin:0 0 24px}
                 table{width:100%;border-collapse:collapse}

@@ -1,0 +1,75 @@
+@page "/admin/tariffs/create"
+@model InsuHub.SuperAdmin.Pages.Admin.TariffsCreateModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-4xl space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl sm:text-2xl">ثبت تعرفه جدید</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">با ثبت نسخه جدید، نسخه فعال قبلی همان شرکت/سال خودکار غیرفعال می‌شود.</p>
+        </div>
+        <a href="/admin/tariffs" class="text-sm text-ink-muted hover:text-brand">بازگشت به لیست</a>
+    </div>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div>
+                <label asp-for="Input.CompanyCode" class="mb-1.5 block text-xs text-ink-muted">شرکت</label>
+                <select asp-for="Input.CompanyCode"
+                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100">
+                    @foreach (var company in Model.Companies)
+                    {
+                        <option value="@company.Code">@company.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.CompanyCode" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Year" class="mb-1.5 block text-xs text-ink-muted">سال</label>
+                <input asp-for="Input.Year" type="number" min="1300" max="1500" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Year" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.PremiumBase" class="mb-1.5 block text-xs text-ink-muted">حق بیمه پایه (ریال)</label>
+                <input asp-for="Input.PremiumBase" type="number" min="1" step="1000" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.PremiumBase" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.MaxDiscountPercent" class="mb-1.5 block text-xs text-ink-muted">سقف تخفیف (%)</label>
+                <input asp-for="Input.MaxDiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.MaxDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.CommissionPercent" class="mb-1.5 block text-xs text-ink-muted">کمیسیون (%)</label>
+                <input asp-for="Input.CommissionPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.CommissionPercent" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.EffectiveFrom" class="mb-1.5 block text-xs text-ink-muted">شروع اعتبار</label>
+                <input asp-for="Input.EffectiveFrom" type="date" dir="ltr"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.EffectiveFrom" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div class="sm:col-span-2 xl:col-span-3">
+                <button type="submit"
+                        class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-brand px-5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    ثبت و فعال‌سازی نسخه
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

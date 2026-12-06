@@ -79,7 +79,7 @@ public sealed class StaffPasswordResetService(
                 PlainTextBody:
                     $"برای تعیین رمز عبور جدید از لینک زیر استفاده کنید (تا {options.Lifetime.TotalMinutes:N0} دقیقه معتبر است):\n{link}\n\nاگر این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.",
                 HtmlBody:
-                    $"<div dir=\"rtl\" style=\"font-family:Tahoma,Arial,sans-serif;line-height:1.9\"><p>برای تعیین رمز عبور جدید روی لینک زیر بزنید؛ این لینک یک‌بارمصرف و تا {options.Lifetime.TotalMinutes:N0} دقیقه معتبر است.</p><p><a href=\"{link}\">بازیابی رمز عبور</a></p><p style=\"color:#6b7280;font-size:12px\">اگر این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.</p></div>"),
+                    $"<div dir=\"rtl\" style=\"font-family:'Rubik',Arial,sans-serif;line-height:1.9\"><p>برای تعیین رمز عبور جدید روی لینک زیر بزنید؛ این لینک یک‌بارمصرف و تا {options.Lifetime.TotalMinutes:N0} دقیقه معتبر است.</p><p><a href=\"{link}\">بازیابی رمز عبور</a></p><p style=\"color:#6b7280;font-size:12px\">اگر این درخواست را نداده‌اید، این ایمیل را نادیده بگیرید.</p></div>"),
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -189,7 +189,7 @@ public sealed class InMemoryStaffPasswordResetService(
             new EmailMessage(
                 normalized,
                 "بازیابی رمز عبور پنل InsuHub",
-                $"<div dir=\"rtl\" style=\"font-family:Tahoma,Arial,sans-serif;line-height:1.9\"><p>لینک یک‌بارمصرف بازیابی رمز عبور:</p><p><a href=\"{link}\">بازیابی رمز عبور</a></p></div>",
+                $"<div dir=\"rtl\" style=\"font-family:'Rubik',Arial,sans-serif;line-height:1.9\"><p>لینک یک‌بارمصرف بازیابی رمز عبور:</p><p><a href=\"{link}\">بازیابی رمز عبور</a></p></div>",
                 $"لینک بازیابی رمز عبور (تا {options.Lifetime.TotalMinutes:N0} دقیقه): {link}"),
             cancellationToken).ConfigureAwait(false);
     }

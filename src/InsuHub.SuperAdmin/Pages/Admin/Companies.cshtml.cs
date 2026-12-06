@@ -47,6 +47,10 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
                 Products(Input.OffersBody),
                 Input.LogoUrl,
                 Input.IsActive,
+                Input.ImageLogoUrl,
+                Input.FoundedYear,
+                Input.BranchCount,
+                Input.UserStars,
                 cancellationToken)
             .ConfigureAwait(false);
 
@@ -60,10 +64,14 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
         string? logoUrl,
         bool active,
         bool body,
+        string? imageLogoUrl,
+        int? foundedYear,
+        int? branchCount,
+        int? userStars,
         CancellationToken cancellationToken)
     {
         var result = await catalog
-            .UpdateCompanyAsync(Actor(), code, name, Products(body), logoUrl, active, cancellationToken)
+            .UpdateCompanyAsync(Actor(), code, name, Products(body), logoUrl, active, imageLogoUrl, foundedYear, branchCount, userStars, cancellationToken)
             .ConfigureAwait(false);
 
         SetResult(result, "اطلاعات شرکت به‌روزرسانی شد.");
@@ -92,10 +100,26 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
                 company.Products,
                 company.LogoUrl,
                 active,
+                company.ImageLogoUrl,
+                company.FoundedYear,
+                company.BranchCount,
+                company.UserStars,
                 cancellationToken)
             .ConfigureAwait(false);
 
         SetResult(result, active ? "شرکت فعال شد." : "شرکت غیرفعال شد و از نرخ‌گیری کنار می‌رود.");
+        return RedirectToPage();
+    }
+
+        public async Task<IActionResult> OnPostDeleteAsync(
+        string code,
+        CancellationToken cancellationToken)
+    {
+        var result = await catalog
+            .DeleteCompanyAsync(Actor(), code, cancellationToken)
+            .ConfigureAwait(false);
+
+        SetResult(result, "شرکت بیمه حذف شد.");
         return RedirectToPage();
     }
 
@@ -116,25 +140,4 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
     private CatalogActor Actor() => new(
         Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty,
         User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name);
-
-    public sealed class CompanyInput
-    {
-        [Required(ErrorMessage = "کد شرکت الزامی است.")]
-        [StringLength(40, MinimumLength = 2, ErrorMessage = "کد شرکت باید ۲ تا ۴۰ نویسه باشد.")]
-        [RegularExpression("^[A-Za-z0-9-]+$", ErrorMessage = "کد شرکت فقط حروف انگلیسی، رقم و خط تیره.")]
-        public string Code { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "نام شرکت الزامی است.")]
-        [StringLength(200, MinimumLength = 2, ErrorMessage = "نام شرکت باید ۲ تا ۲۰۰ نویسه باشد.")]
-        public string Name { get; set; } = string.Empty;
-
-        [Url(ErrorMessage = "آدرس لوگو باید URL کامل باشد.")]
-        [StringLength(500, ErrorMessage = "آدرس لوگو بیش از حد طولانی است.")]
-        public string? LogoUrl { get; set; }
-
-        public bool IsActive { get; set; } = true;
-
-        /// <summary>FR-QUOTE-005: the company also offers body liability coverage.</summary>
-        public bool OffersBody { get; set; }
-    }
 }

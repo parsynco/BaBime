@@ -72,6 +72,22 @@ public sealed class InMemoryInsuranceCompanyStore : IInsuranceCompanyStore
             return Task.FromResult(true);
         }
     }
+
+    public Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceCompany.NormalizeCode(code);
+        lock (_gate)
+        {
+            var index = _companies.FindIndex(existing => existing.Code == normalized);
+            if (index < 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            _companies.RemoveAt(index);
+            return Task.FromResult(true);
+        }
+    }
 }
 
 /// <summary> adapter.</summary>

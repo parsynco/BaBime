@@ -15,7 +15,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(log => log.Id).HasColumnName("id");
         builder.Property(log => log.TenantCode).HasColumnName("tenant_code").HasMaxLength(50);
         builder.Property(log => log.ActorId).HasColumnName("actor_id");
-        builder.Property(log => log.ActorEmail).HasColumnName("actor_email").HasMaxLength(254);
+        builder.Property(log => log.ActorEmail).HasColumnName("actor_email").HasMaxLength(4096);
         builder.Property(log => log.Action).HasColumnName("action").HasMaxLength(100).IsRequired();
         builder.Property(log => log.EntityType)
             .HasColumnName("entity_type")
@@ -23,9 +23,9 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(log => log.EntityId).HasColumnName("entity_id").HasMaxLength(100);
         builder.Property(log => log.Summary)
             .HasColumnName("summary")
-            .HasMaxLength(1000)
+            .HasMaxLength(8192)
             .IsRequired();
-        builder.Property(log => log.IpAddress).HasColumnName("ip_address").HasMaxLength(45);
+        builder.Property(log => log.IpAddress).HasColumnName("ip_address").HasMaxLength(256);
         builder.Property(log => log.CreatedAt).HasColumnName("created_at");
 
         builder.HasIndex(log => new { log.TenantCode, log.CreatedAt })

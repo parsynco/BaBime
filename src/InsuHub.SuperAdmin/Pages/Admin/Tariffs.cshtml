@@ -12,10 +12,16 @@
                 تعرفه فعال کاتالوگ بر نرخ adapter اولویت دارد؛ نسخه قدیمی برای بازتولید مبلغ حفظ می‌شود.
             </p>
         </div>
-        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
-            <i class="fa-solid fa-money-bill-wave text-brand" aria-hidden="true"></i>
-            @Model.Tariffs.Count نسخه
-        </span>
+        <div class="flex items-center gap-2">
+            <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+                <i class="fa-solid fa-money-bill-wave text-brand" aria-hidden="true"></i>
+                @Model.Tariffs.Count نسخه
+            </span>
+            <a href="/admin/tariffs/create" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                ثبت تعرفه
+            </a>
+        </div>
     </div>
 
     @if (Model.StatusMessage is not null)
@@ -30,65 +36,6 @@
             @Model.ErrorMessage
         </div>
     }
-
-    <section class="rounded-2xl border border-line bg-surface">
-        <div class="border-b border-line px-4 py-4 sm:px-5">
-            <h2 class="text-sm ">ثبت نسخه جدید</h2>
-            <p class="mt-1 text-xs text-ink-muted">
-                با ثبت نسخه جدید، نسخه فعال قبلی همان شرکت/سال خودکار غیرفعال می‌شود.
-            </p>
-        </div>
-        <form method="post" asp-page-handler="Create" class="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-6">
-            <div>
-                <label asp-for="Input.CompanyCode" class="mb-1.5 block text-xs  text-ink-muted">شرکت</label>
-                <select asp-for="Input.CompanyCode"
-                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100">
-                    @foreach (var company in Model.Companies)
-                    {
-                        <option value="@company.Code">@company.Name</option>
-                    }
-                </select>
-                <span asp-validation-for="Input.CompanyCode" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div>
-                <label asp-for="Input.Year" class="mb-1.5 block text-xs  text-ink-muted">سال</label>
-                <input asp-for="Input.Year" type="number" min="1300" max="1500" dir="ltr"
-                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                <span asp-validation-for="Input.Year" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div>
-                <label asp-for="Input.PremiumBase" class="mb-1.5 block text-xs  text-ink-muted">حق بیمه پایه (ریال)</label>
-                <input asp-for="Input.PremiumBase" type="number" min="1" step="1000" dir="ltr"
-                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                <span asp-validation-for="Input.PremiumBase" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div>
-                <label asp-for="Input.MaxDiscountPercent" class="mb-1.5 block text-xs  text-ink-muted">سقف تخفیف (%)</label>
-                <input asp-for="Input.MaxDiscountPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
-                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                <span asp-validation-for="Input.MaxDiscountPercent" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div>
-                <label asp-for="Input.CommissionPercent" class="mb-1.5 block text-xs  text-ink-muted">کمیسیون (%)</label>
-                <input asp-for="Input.CommissionPercent" type="number" min="0" max="100" step="0.01" dir="ltr"
-                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                <span asp-validation-for="Input.CommissionPercent" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div>
-                <label asp-for="Input.EffectiveFrom" class="mb-1.5 block text-xs  text-ink-muted">شروع اعتبار</label>
-                <input asp-for="Input.EffectiveFrom" type="date" dir="ltr"
-                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
-                <span asp-validation-for="Input.EffectiveFrom" class="mt-1 block text-xs text-red-700"></span>
-            </div>
-            <div class="sm:col-span-2 xl:col-span-6">
-                <button type="submit"
-                        class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-brand px-4 text-sm  text-white transition hover:bg-brand-700">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    ثبت و فعال‌سازی نسخه
-                </button>
-            </div>
-        </form>
-    </section>
 
     <section class="overflow-hidden rounded-2xl border border-line bg-surface">
         <div class="overflow-x-auto">

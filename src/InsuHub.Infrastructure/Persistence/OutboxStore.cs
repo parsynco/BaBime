@@ -50,8 +50,8 @@ public sealed class OutboxRecordConfiguration : Microsoft.EntityFrameworkCore.IE
         builder.Property(message => message.TenantCode).HasMaxLength(40);
         builder.Property(message => message.Kind).HasMaxLength(20);
         builder.Property(message => message.Status).HasMaxLength(20);
-        builder.Property(message => message.Recipient).HasMaxLength(320);
-        builder.Property(message => message.Subject).HasMaxLength(300);
+        builder.Property(message => message.Recipient).HasMaxLength(4096);
+        builder.Property(message => message.Subject).HasMaxLength(4096);
 
         builder.HasIndex(message => new { message.Status, message.NextAttemptAt })
             .HasDatabaseName("ix_outbox_messages_due");

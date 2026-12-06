@@ -135,6 +135,7 @@ public sealed class DurableStoreTests : IDisposable
             {
                 ["ConnectionStrings:Default"] = $"Data Source={_databasePath}",
                 ["Database:Provider"] = "Sqlite",
+                ["Encryption:Passphrase"] = "durable-test-passphrase",
                 ["Policies:DocumentStorageRoot"] = _documentRoot,
             })
             .Build();

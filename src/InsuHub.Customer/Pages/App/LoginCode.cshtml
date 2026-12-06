@@ -1,28 +1,149 @@
 @page "/app/login/code"
 @model InsuHub.Customer.Pages.App.LoginCodeModel
 @{
-    ViewData["Title"] = "تأیید کد | InsuHub";
+    ViewData["Title"] = "تأیید شماره موبایل | InsuHub";
+    ViewData["Description"] = "تأیید کد یک‌بارمصرف برای ورود به حساب کاربری.";
+    var maskedPhone = Model.Phone ?? "";
 }
-<section class="mx-auto w-full max-w-md px-4 py-10 sm:px-6">
-    <div class="rounded-sm border border-line bg-surface p-6">
-        <p class="text-xs text-brand">تأیید شماره موبایل</p>
-        <h1 class="mt-2 text-2xl">کد تأیید را وارد کنید</h1>
-        <p class="mt-2 text-sm text-ink-muted">کد ۵ رقمی به <span dir="ltr">@Model.Phone</span> ارسال شد.</p>
 
-        @if (!string.IsNullOrWhiteSpace(Model.Error))
-        {
-            <p role="alert" class="mt-3 text-sm text-red-600">@Model.Error</p>
-        }
+<section class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div class="absolute -top-24 start-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-soft blur-3xl"></div>
+        <div class="absolute bottom-0 -end-16 h-56 w-56 rounded-full bg-brand-100/60 blur-3xl"></div>
+    </div>
 
-        <form method="post" class="mt-6 space-y-4">
-            <input type="hidden" name="tenantCode" value="@Model.TenantCode" />
-            <input type="hidden" name="phone" value="@Model.Phone" />
-            <div>
-                <label class="mb-2 block text-sm font-medium text-ink-muted">کد تأیید</label>
-                <input name="Code" value="@Model.Code" maxlength="5" dir="ltr" inputmode="numeric" placeholder="۵ رقم" class="numeric w-full rounded-sm border border-line px-4 py-3 text-left text-sm tracking-[0.3em] outline-none focus:border-brand" />
+    <div class="mx-auto flex w-full max-w-content items-center justify-center px-4 py-10 sm:px-6 lg:px-8" style="min-height:calc(100vh - 8rem);">
+        <div class="w-full max-w-md">
+            <div class="mb-6 text-center">
+                <a href="/" class="inline-flex items-center gap-2 text-ink">
+                    <span class="grid size-11 place-items-center rounded-2xl bg-brand text-white shadow-card">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-lg">InsuHub</span>
+                </a>
             </div>
-            <button type="submit" class="w-full rounded-sm border border-navy bg-navy px-5 py-3.5 text-sm font-medium text-white" style="border-color:#1B2A4A;background:#1B2A4A;">تأیید و ادامه</button>
-        </form>
-        <p class="mt-4 text-center text-xs text-ink-muted"><a href="/app/login" class="hover:text-brand">تغییر شماره موبایل</a></p>
+
+            <div class="rounded-3xl border border-line bg-surface/95 p-7 shadow-card backdrop-blur sm:p-8">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3 py-1 text-xs text-brand">
+                            <span class="size-1.5 rounded-full bg-brand"></span>
+                            تأیید شماره موبایل
+                        </p>
+                        <h1 class="mt-4 text-2xl leading-9 text-ink">کد تأیید را وارد کنید</h1>
+                        <p class="mt-2 text-sm leading-7 text-ink-muted">
+                            کد ۵ رقمی پیامک‌شده به شماره
+                            <span dir="ltr" class="numeric inline-block rounded-md bg-surface-muted px-2 py-0.5 text-ink">@maskedPhone</span>
+                            را وارد کنید.
+                        </p>
+                    </div>
+                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+                        <i class="fa-solid fa-message-sms text-lg" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Error))
+                {
+                    <div role="alert" class="mt-5 flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        <i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i>
+                        <span>@Model.Error</span>
+                    </div>
+                }
+
+                <form method="post" class="mt-7 space-y-5" id="otpForm">
+                    <input type="hidden" name="tenantCode" value="@Model.TenantCode" />
+                    <input type="hidden" name="phone" value="@Model.Phone" />
+                    <div>
+                        <label for="codeInput" class="mb-2 block text-sm text-ink">کد تأیید</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 start-4 flex items-center text-ink-muted">
+                                <i class="fa-solid fa-key" aria-hidden="true"></i>
+                            </span>
+                            <input id="codeInput"
+                                   name="Code"
+                                   value="@Model.Code"
+                                   type="text"
+                                   maxlength="5"
+                                   dir="ltr"
+                                   inputmode="numeric"
+                                   autocomplete="one-time-code"
+                                   placeholder="• • • • •"
+                                   autofocus
+                                   class="numeric w-full rounded-2xl border border-line bg-surface-muted py-4 pe-4 ps-11 text-center text-2xl tracking-[0.6em] outline-none transition placeholder:text-ink-muted/30 focus:border-brand focus:bg-surface focus:ring-4 focus:ring-brand-100" />
+                        </div>
+                        <div class="mt-2 flex items-center justify-between gap-3 text-xs text-ink-muted">
+                            <span>کد را وارد کنید؛ تأیید خودکار انجام می‌شود.</span>
+                            <span id="codeCount" class="numeric tabular-nums">۰/۵</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="otpSubmit"
+                            class="group flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-3.5 text-sm text-white shadow-card transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:opacity-70">
+                        <span>تأیید و ادامه</span>
+                        <i class="fa-solid fa-arrow-left text-xs transition group-hover:-translate-x-1" aria-hidden="true"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 flex items-center justify-between gap-4 border-t border-line pt-5 text-sm">
+                    <a href="/app/login?tenantCode=@Uri.EscapeDataString(Model.TenantCode)&amp;phone=@Uri.EscapeDataString(Model.Phone ?? "")" class="inline-flex items-center gap-2 text-ink-muted transition hover:text-brand">
+                        <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
+                        تغییر شماره
+                    </a>
+                    <span class="flex items-center gap-1.5 text-xs text-ink-muted">
+                        <i class="fa-solid fa-lock text-[10px] text-brand" aria-hidden="true"></i>
+                        ارتباط امن
+                    </span>
+                </div>
+            </div>
+
+            <p class="mt-5 text-center text-sm text-ink-muted">
+                <a href="/app" class="inline-flex items-center gap-2 transition hover:text-brand">
+                    <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                    بازگشت به استعلام
+                </a>
+            </p>
+        </div>
     </div>
 </section>
+
+@section Scripts {
+<script>
+  (function () {
+    var input = document.getElementById('codeInput');
+    var form = document.getElementById('otpForm');
+    var btn = document.getElementById('otpSubmit');
+    var count = document.getElementById('codeCount');
+    if (!input) return;
+    var fa = '۰۱۲۳۴۵۶۷۸۹'.split('');
+    var ar = '٠١٢٣٤٥٦٧٨٩'.split('');
+    var faDigits = '۰۱۲۳۴۵۶۷۸۹';
+    function toFa(n) { return String(n).split('').map(function (c) { var d = c.charCodeAt(0) - 48; return (d >= 0 && d <= 9) ? faDigits[d] : c; }).join(''); }
+    function normalize(v) {
+      var s = String(v || '');
+      for (var i = 0; i < 10; i++) { s = s.split(fa[i]).join(String(i)).split(ar[i]).join(String(i)); }
+      return s.replace(/[^0-9]/g, '').slice(0, 5);
+    }
+    function updateCount() { if (count) count.textContent = toFa(normalize(input.value).length) + '/۵'; }
+    input.addEventListener('input', function () {
+      var n = normalize(input.value);
+      if (input.value !== n) input.value = n;
+      updateCount();
+      if (n.length === 5 && form && !form.dataset.submitting) {
+        form.dataset.submitting = '1';
+        if (btn) btn.disabled = true;
+        // slight delay so the last digit is visible
+        setTimeout(function () { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }, 120);
+      }
+    });
+    input.addEventListener('focus', function () { try { input.select(); } catch (e) {} });
+    if (form) {
+      form.addEventListener('submit', function () {
+        input.value = normalize(input.value);
+        form.dataset.submitting = '1';
+        if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      });
+    }
+    updateCount();
+  })();
+</script>
+}

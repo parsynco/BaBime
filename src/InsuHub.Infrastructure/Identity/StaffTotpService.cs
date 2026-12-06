@@ -52,12 +52,21 @@ public sealed class StaffTotpService : IStaffTotpService
         var counter = now.ToUnixTimeSeconds() / StepSeconds;
         for (var offset = -1L; offset <= 1L; offset++)
         {
-            var candidate = Compute(key, counter + offset);
-            if (CryptographicOperations.FixedTimeEquals(
-                    Encoding.ASCII.GetBytes(candidate),
-                    Encoding.ASCII.GetBytes(normalized)))
+            // Accept both SHA-256 (declared in otpauth URI) and SHA-1 (default of
+            // many authenticator apps such as Google Authenticator/Authy) so that
+            // enrollment and login work regardless of the app's algorithm support.
+            foreach (var candidate in new[]
             {
-                return true;
+                ComputeSha256(key, counter + offset),
+                ComputeSha1(key, counter + offset),
+            })
+            {
+                if (CryptographicOperations.FixedTimeEquals(
+                        Encoding.ASCII.GetBytes(candidate),
+                        Encoding.ASCII.GetBytes(normalized)))
+                {
+                    return true;
+                }
             }
         }
 
@@ -88,7 +97,7 @@ public sealed class StaffTotpService : IStaffTotpService
         return Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant();
     }
 
-    private static string Compute(byte[] key, long counter)
+    private static string ComputeSha256(byte[] key, long counter)
     {
         Span<byte> message = stackalloc byte[8];
         for (var index = 7; index >= 0; index--)
@@ -104,6 +113,26 @@ public sealed class StaffTotpService : IStaffTotpService
             | (hash[offset + 2] << 8)
             | hash[offset + 3];
         return (binary % 1_000_000).ToString("D6", CultureInfo.InvariantCulture);
+    }
+
+    private static string ComputeSha1(byte[] key, long counter)
+    {
+#pragma warning disable CA5350 // SHA-1 is required for TOTP compatibility with authenticator apps that default to SHA-1.
+        Span<byte> message = stackalloc byte[8];
+        for (var index = 7; index >= 0; index--)
+        {
+            message[index] = (byte)(counter & 0xff);
+            counter >>= 8;
+        }
+
+        var hash = HMACSHA1.HashData(key, message);
+        var offset = hash[^1] & 0x0f;
+        var binary = ((hash[offset] & 0x7f) << 24)
+            | (hash[offset + 1] << 16)
+            | (hash[offset + 2] << 8)
+            | hash[offset + 3];
+        return (binary % 1_000_000).ToString("D6", CultureInfo.InvariantCulture);
+#pragma warning restore CA5350
     }
 
     private static string Base32Encode(ReadOnlySpan<byte> data)

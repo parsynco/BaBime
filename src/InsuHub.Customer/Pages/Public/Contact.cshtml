@@ -1,0 +1,87 @@
+@page "/contact"
+@model InsuHub.Customer.Pages.Public.ContactModel
+@{
+    ViewData["Title"] = "تماس با ما | InsuHub";
+    ViewData["Description"] = "راه‌های ارتباط با تیم InsuHub.";
+}
+
+<section class="mx-auto w-full max-w-content px-4 py-14 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+        <p class="text-xs uppercase tracking-[0.22em] text-brand">تماس</p>
+        <h1 class="mt-3 text-2xl text-ink sm:text-3xl">با ما در ارتباط باشید</h1>
+        <p class="mt-3 text-sm leading-7 text-ink-muted sm:text-base">
+            برای پرسش، پیشنهاد، گزارش مشکل یا همکاری کارگزاری‌ها با تیم ما تماس بگیرید.
+        </p>
+    </div>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <!-- contact cards -->
+        <div class="space-y-4">
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="text-sm text-ink">ایمیل پشتیبانی</p>
+                        <a href="mailto:support@insuhub.ir" class="text-sm text-brand" dir="ltr">support@insuhub.ir</a>
+                    </div>
+                </div>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="text-sm text-ink">همکاری کارگزاری‌ها</p>
+                        <a href="mailto:sales@insuhub.ir" class="text-sm text-brand" dir="ltr">sales@insuhub.ir</a>
+                    </div>
+                </div>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="text-sm text-ink">حریم خصوصی و داده‌ها</p>
+                        <a href="mailto:privacy@insuhub.ir" class="text-sm text-brand" dir="ltr">privacy@insuhub.ir</a>
+                    </div>
+                </div>
+            </article>
+            <article class="rounded-2xl border border-line bg-surface p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="text-sm text-ink">پشتیبانی تلفنی</p>
+                        <p class="text-sm text-ink-muted" dir="ltr">۰۲۱-۰۰۰۰۰۰۰۰</p>
+                        <p class="text-xs text-ink-muted">شنبه تا پنجشنبه، ۹ تا ۱۷</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- form (mailto fallback) -->
+        <div class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+            <h2 class="text-base text-ink">ارسال پیام</h2>
+            <p class="mt-1 text-xs text-ink-muted">پیام شما مستقیماً به ایمیل پشتیبانی ارسال می‌شود.</p>
+            <form class="mt-5 space-y-4" action="mailto:support@insuhub.ir" method="post" enctype="text/plain">
+                <label class="block">
+                    <span class="mb-1.5 block text-sm text-ink-muted">نام</span>
+                    <input name="name" type="text" required class="w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm outline-none focus:border-brand" />
+                </label>
+                <label class="block">
+                    <span class="mb-1.5 block text-sm text-ink-muted">ایمیل</span>
+                    <input name="email" type="email" required dir="ltr" class="w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm outline-none focus:border-brand" />
+                </label>
+                <label class="block">
+                    <span class="mb-1.5 block text-sm text-ink-muted">موضوع</span>
+                    <input name="subject" type="text" class="w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm outline-none focus:border-brand" />
+                </label>
+                <label class="block">
+                    <span class="mb-1.5 block text-sm text-ink-muted">پیام</span>
+                    <textarea name="message" rows="4" required class="w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm outline-none focus:border-brand"></textarea>
+                </label>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm text-white shadow-card transition hover:bg-brand-700">
+                    ارسال پیام
+                    <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

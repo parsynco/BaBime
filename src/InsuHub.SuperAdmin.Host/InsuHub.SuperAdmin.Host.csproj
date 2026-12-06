@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../InsuHub.Infrastructure/InsuHub.Infrastructure.csproj" />
+    <ProjectReference Include="../InsuHub.Infrastructure.SqlServerMigrations/InsuHub.Infrastructure.SqlServerMigrations.csproj" />
   </ItemGroup>
 </Project>

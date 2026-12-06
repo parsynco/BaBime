@@ -1,0 +1,58 @@
+@page "/admin/users/invite"
+@model InsuHub.SuperAdmin.Pages.Admin.UsersInviteModel
+@{
+    Layout = "_AdminLayout";
+    var roleOptions = Model.RoleOptions;
+}
+
+<div class="mx-auto max-w-3xl space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl sm:text-2xl">دعوت کاربر جدید</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">کاربر با وضعیت «دعوت‌شده» ساخته می‌شود و فقط با پذیرش لینک و تعیین رمز فعال می‌شود.</p>
+        </div>
+        <a href="/admin/users" class="text-sm text-ink-muted hover:text-brand">بازگشت به لیست</a>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.StatusMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+    @if (Model.InviteLink is not null)
+    {
+        <div class="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
+            <p class="text-sm text-brand-700">لینک دعوت (فقط یک‌بار نمایش داده می‌شود)</p>
+            <p class="mt-2 break-all rounded-lg bg-surface px-3 py-2 font-mono text-xs text-ink" dir="ltr">@Model.InviteLink</p>
+            <p class="mt-2 text-xs text-ink-muted">لینک را از مسیر امن به کاربر بدهید؛ توکن یک‌بارمصرف است و پس از تعیین رمز باطل می‌شود.</p>
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label asp-for="Input.Email" class="mb-1.5 block text-xs text-ink-muted"></label>
+                <input asp-for="Input.Email" type="email" dir="ltr" autocomplete="off" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.Email" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.DisplayName" class="mb-1.5 block text-xs text-ink-muted"></label>
+                <input asp-for="Input.DisplayName" autocomplete="off" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                <span asp-validation-for="Input.DisplayName" class="mt-1 block text-xs text-red-700"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Role" class="mb-1.5 block text-xs text-ink-muted"></label>
+                <select asp-for="Input.Role" asp-items="roleOptions" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100"></select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    ساخت دعوت
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

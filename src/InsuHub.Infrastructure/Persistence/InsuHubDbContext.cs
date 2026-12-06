@@ -5,6 +5,7 @@ using InsuHub.Domain.Billing;
 using InsuHub.Domain.Identity;
 using InsuHub.Domain.Pricing;
 using InsuHub.Domain.Tenancy;
+using InsuHub.Application.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuHub.Infrastructure.Persistence;
@@ -15,8 +16,10 @@ namespace InsuHub.Infrastructure.Persistence;
 /// </summary>
 public sealed class InsuHubDbContext(
     DbContextOptions<InsuHubDbContext> options,
-    ITenantContext tenantContext) : DbContext(options)
+    ITenantContext tenantContext,
+    IEncryptionService? encryptionService = null) : DbContext(options)
 {
+    private readonly IEncryptionService? _encryption = encryptionService;
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
     public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
@@ -95,10 +98,100 @@ public sealed class InsuHubDbContext(
         }
     }
 
+    private static void ApplyEncryptedConverters(ModelBuilder modelBuilder, IEncryptionService encryption)
+    {
+        var enc = EncryptedNonNullableStringConverter.Create(encryption);
+        var encN = EncryptedStringConverter.Create(encryption);
+
+        // Aggregate (business) records: encrypt the JSON payload (contains customer PII, tokens, orders, payments, etc.).
+        modelBuilder.Entity<AggregateRecord>()
+            .Property(record => record.Payload)
+            .HasConversion(enc);
+
+        // Background jobs: encrypt payload and last error (may contain PII/identifiers).
+        modelBuilder.Entity<BackgroundJobRecord>()
+            .Property(job => job.Payload)
+            .HasConversion(enc);
+        modelBuilder.Entity<BackgroundJobRecord>()
+            .Property(job => job.LastError)
+            .HasConversion(encN);
+
+        // Outbox messages: encrypt recipient/subject/body/last error.
+        modelBuilder.Entity<OutboxRecord>()
+            .Property(message => message.Recipient)
+            .HasConversion(enc);
+        modelBuilder.Entity<OutboxRecord>()
+            .Property(message => message.Subject)
+            .HasConversion(encN);
+        modelBuilder.Entity<OutboxRecord>()
+            .Property(message => message.Body)
+            .HasConversion(enc);
+        modelBuilder.Entity<OutboxRecord>()
+            .Property(message => message.LastError)
+            .HasConversion(encN);
+
+        // Staff users: encrypt sensitive secrets and PII. Email is kept plaintext for login/lookup/index.
+        modelBuilder.Entity<StaffUser>()
+            .Property(user => user.DisplayName)
+            .HasConversion(enc);
+        modelBuilder.Entity<StaffUser>()
+            .Property(user => user.PasswordHash)
+            .HasConversion(enc);
+        modelBuilder.Entity<StaffUser>()
+            .Property(user => user.TotpSecret)
+            .HasConversion(enc);
+        modelBuilder.Entity<StaffUser>()
+            .Property(user => user.TotpRecoveryCodeHashes)
+            .HasConversion(enc);
+
+        // Audit logs: encrypt PII-bearing fields.
+        modelBuilder.Entity<AuditLog>()
+            .Property(log => log.Summary)
+            .HasConversion(enc);
+        modelBuilder.Entity<AuditLog>()
+            .Property(log => log.IpAddress)
+            .HasConversion(encN);
+        modelBuilder.Entity<AuditLog>()
+            .Property(log => log.ActorEmail)
+            .HasConversion(encN);
+
+        // Tenant onboarding: encrypt PII.
+        modelBuilder.Entity<TenantOnboardingRecord>()
+            .Property(row => row.LegalName)
+            .HasConversion(encN);
+        modelBuilder.Entity<TenantOnboardingRecord>()
+            .Property(row => row.NationalId)
+            .HasConversion(encN);
+        modelBuilder.Entity<TenantOnboardingRecord>()
+            .Property(row => row.InvitedAdminEmail)
+            .HasConversion(encN);
+        modelBuilder.Entity<TenantOnboardingRecord>()
+            .Property(row => row.SandboxTestNote)
+            .HasConversion(encN);
+
+        // Tenant branding owned type: encrypt PII/contact fields.
+        modelBuilder.Entity<Tenant>().OwnsOne(tenant => tenant.Branding, branding =>
+        {
+            branding.Property(item => item.DisplayName).HasConversion(enc);
+            branding.Property(item => item.SupportPhone).HasConversion(encN);
+            branding.Property(item => item.LogoUrl).HasConversion(encN);
+        });
+
+        // Subscription invoices: encrypt failure reason (can contain provider details).
+        modelBuilder.Entity<SubscriptionInvoice>()
+            .Property(invoice => invoice.FailureReason)
+            .HasConversion(encN);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(InsuHubDbContext).Assembly);
+
+        if (_encryption is not null)
+        {
+            ApplyEncryptedConverters(modelBuilder, _encryption);
+        }
 
         modelBuilder.Entity<StaffUser>()
             .HasQueryFilter(user =>

@@ -108,6 +108,7 @@ public sealed class DurableP2StoreTests : IDisposable
             {
                 ["ConnectionStrings:Default"] = $"Data Source={_databasePath}",
                 ["Database:Provider"] = "Sqlite",
+                ["Encryption:Passphrase"] = "durable-test-passphrase",
             })
             .Build();
 

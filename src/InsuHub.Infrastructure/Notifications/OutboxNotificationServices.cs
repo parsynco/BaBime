@@ -125,7 +125,7 @@ public sealed class OutboxPolicyEmailNotifier(
             : $"<p>کد رهگیری: <strong>{WebUtility.HtmlEncode(trackingCode)}</strong></p>";
 
         var html = $"""
-            <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.9">
+            <div dir="rtl" style="font-family:'Rubik',Arial,sans-serif;line-height:1.9">
               <h2>بیمه‌نامه شما صادر شد</h2>
               <p>{WebUtility.HtmlEncode(customerName)} عزیز،</p>
               <p>بیمه‌نامه <strong>{WebUtility.HtmlEncode(policyNumber)}</strong> با موفقیت صادر شد.</p>

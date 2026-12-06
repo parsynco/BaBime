@@ -99,7 +99,7 @@ public sealed class StaffTotpLoginTests
             "/admin/security?handler=Begin",
             Form("__RequestVerificationToken", ExtractAntiforgeryToken(page)));
         var setup = await begin.Content.ReadAsStringAsync();
-        Assert.Contains("کلید را در برنامه احراز هویت ثبت کنید", setup, StringComparison.Ordinal);
+        Assert.Contains("یا کلید را دستی وارد کنید", setup, StringComparison.Ordinal);
 
         var secret = HiddenValue(setup, "PendingSecret");
         var recoveryCodes = WebUtility.HtmlDecode(HiddenValue(setup, "PendingRecoveryCodes"));

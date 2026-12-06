@@ -17,6 +17,7 @@ public interface IApiKeyStore
 {
     Task<IReadOnlyList<ApiKey>> ListForTenantAsync(string tenantCode, CancellationToken cancellationToken = default);
     Task<ApiKey?> FindByPrefixAsync(string prefix, CancellationToken cancellationToken = default);
+    Task<ApiKey?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task IssueAsync(ApiKey key, CancellationToken cancellationToken = default);
     Task RevokeAsync(Guid id, CancellationToken cancellationToken = default);
 }
@@ -31,6 +32,8 @@ public interface IApiKeyService
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ApiKey>> ListAsync(string tenantCode, CancellationToken cancellationToken = default);
+
+    Task<ApiKey?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task RevokeAsync(Guid id, CancellationToken cancellationToken = default);
 
