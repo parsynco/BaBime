@@ -11,10 +11,30 @@
     <link rel="icon" href="~/favicon.ico" />
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <style>
+        @@font-face {
+            font-family: "DanaRegular";
+            src: url("/fonts/dana/dana-regular.woff2") format("woff2"),
+                 url("/fonts/dana/dana-regular.woff") format("woff"),
+                 url("/fonts/dana/dana-regular.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        body.font-dana-regular { font-family: "DanaRegular", "Dana", "Rubik", ui-sans-serif, system-ui, sans-serif; font-weight: 400; }
+        body.font-dana-regular h1, body.font-dana-regular h2, body.font-dana-regular h3,
+        body.font-dana-regular h4, body.font-dana-regular h5, body.font-dana-regular h6,
+        body.font-dana-regular strong, body.font-dana-regular b { font-weight: 400; }
+        body.font-dana-regular input, body.font-dana-regular select,
+        body.font-dana-regular textarea, body.font-dana-regular .numeric {
+            font-family: "DanaRegular", "Dana", "Rubik", ui-sans-serif, system-ui, sans-serif !important;
+            font-weight: 400 !important;
+        }
+    </style>
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="grid min-h-screen place-items-center bg-surface-muted p-4 font-sans text-ink antialiased">
+<body class="grid min-h-screen place-items-center bg-surface-muted p-4 font-dana-regular text-ink antialiased">
     <main class="w-full max-w-md">
         <a href="/" class="mb-6 flex items-center justify-center gap-2 text-lg ">
             <span class="grid size-10 place-items-center rounded-xl bg-brand text-white shadow-card">

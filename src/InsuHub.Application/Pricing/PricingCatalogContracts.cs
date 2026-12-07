@@ -16,6 +16,20 @@ public interface IInsuranceCompanyStore
     Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Global insurance type catalog store.</summary>
+public interface IInsuranceTypeStore
+{
+    Task<IReadOnlyList<InsuranceType>> ListAsync(CancellationToken cancellationToken = default);
+
+    Task<InsuranceType?> FindAsync(string code, CancellationToken cancellationToken = default);
+
+    Task AddAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default);
+
+    Task<bool> UpdateAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default);
+}
+
 /// <summary>Versioned tariffs per company/product/year (FR-ADM-004).</summary>
 public interface ITariffStore
 {
@@ -107,6 +121,7 @@ public interface IPlatformCatalogService
         int? foundedYear = null,
         int? branchCount = null,
         int? userStars = null,
+        string? insuranceTypes = null,
         CancellationToken cancellationToken = default);
 
     Task<CatalogResult> UpdateCompanyAsync(
@@ -120,6 +135,7 @@ public interface IPlatformCatalogService
         int? foundedYear = null,
         int? branchCount = null,
         int? userStars = null,
+        string? insuranceTypes = null,
         CancellationToken cancellationToken = default);
 
     Task<CatalogResult> DeleteCompanyAsync(
@@ -147,6 +163,27 @@ public interface IPlatformCatalogService
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<RuleSetVersion>> ListRuleSetsAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<InsuranceType>> ListInsuranceTypesAsync(CancellationToken cancellationToken = default);
+
+    Task<CatalogResult> CreateInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        string name,
+        bool active,
+        CancellationToken cancellationToken = default);
+
+    Task<CatalogResult> UpdateInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        string name,
+        bool active,
+        CancellationToken cancellationToken = default);
+
+    Task<CatalogResult> DeleteInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        CancellationToken cancellationToken = default);
 
     Task<CatalogResult> CreateRuleSetVersionAsync(
         CatalogActor actor,

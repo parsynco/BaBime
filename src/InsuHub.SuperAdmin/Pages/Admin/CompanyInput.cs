@@ -16,9 +16,6 @@ public sealed class CompanyInput
     [StringLength(500, ErrorMessage = "آدرس لوگو بیش از حد طولانی است.")]
     public string? LogoUrl { get; set; }
 
-    [StringLength(500, ErrorMessage = "آدرس تصویر لوگو بیش از حد طولانی است.")]
-    public string? ImageLogoUrl { get; set; }
-
     [Range(1200, 1600, ErrorMessage = "سال تاسیس شمسی معتبر نیست.")]
     public int? FoundedYear { get; set; }
 
@@ -30,6 +27,13 @@ public sealed class CompanyInput
 
     public bool IsActive { get; set; } = true;
 
-    /// <summary>FR-QUOTE-005: the company also offers body liability coverage.</summary>
-    public bool OffersBody { get; set; }
+    /// <summary>Selected insurance type codes (multiselect).</summary>
+    public List<string> InsuranceTypeCodes { get; set; } = new();
+
+    /// <summary>Optional uploaded logo file (png/jpg/svg).</summary>
+    public Microsoft.AspNetCore.Http.IFormFile? LogoFile { get; set; }
+
+    public Microsoft.AspNetCore.Http.IFormFile? LogoUpload { get; set; }
+
+    public Microsoft.AspNetCore.Http.IFormFile? UploadLogo { get; set; }
 }

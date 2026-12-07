@@ -128,15 +128,15 @@ public sealed class PqcEncryptionService : IPqcEncryptionService, IPostQuantumEn
     private static KeyPair LoadOrCreate(PqcOptions o)
     {
         var random = new SecureRandom();
-        if (string.IsNullOrWhiteSpace(o.KeyPath))
-        {
-            var kg = new MLKemKeyPairGenerator();
-            kg.Init(new MLKemKeyGenerationParameters(random, MLKemParameters.ml_kem_768));
-            var kp = kg.GenerateKeyPair();
-            return new KeyPair((MLKemPublicKeyParameters)kp.Public, (MLKemPrivateKeyParameters)kp.Private);
-        }
+        // Persist the ML-KEM keypair on disk by default so encrypted at-rest data
+        // remains decryptable across process restarts. An explicit KeyPath overrides
+        // this; an empty value previously meant "ephemeral in-memory keys", which
+        // silently invalidated all PQC-encrypted data after every restart.
+        var keyPath = string.IsNullOrWhiteSpace(o.KeyPath)
+            ? Path.Combine(AppContext.BaseDirectory, "pqc-keys")
+            : o.KeyPath!;
 
-        var dir = o.KeyPath!;
+        var dir = keyPath;
         Directory.CreateDirectory(dir);
         var pubPath = Path.Combine(dir, "pqc-public.key");
         var privPath = Path.Combine(dir, "pqc-private.key.enc");

@@ -44,37 +44,18 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
                 Actor(),
                 Input.Code,
                 Input.Name,
-                Products(Input.OffersBody),
+                Products(Input.InsuranceTypeCodes),
                 Input.LogoUrl,
                 Input.IsActive,
-                Input.ImageLogoUrl,
+                null,
                 Input.FoundedYear,
                 Input.BranchCount,
                 Input.UserStars,
+                string.Join(',', Input.InsuranceTypeCodes),
                 cancellationToken)
             .ConfigureAwait(false);
 
         SetResult(result, "شرکت بیمه به کاتالوگ اضافه شد.");
-        return RedirectToPage();
-    }
-
-    public async Task<IActionResult> OnPostUpdateAsync(
-        string code,
-        string name,
-        string? logoUrl,
-        bool active,
-        bool body,
-        string? imageLogoUrl,
-        int? foundedYear,
-        int? branchCount,
-        int? userStars,
-        CancellationToken cancellationToken)
-    {
-        var result = await catalog
-            .UpdateCompanyAsync(Actor(), code, name, Products(body), logoUrl, active, imageLogoUrl, foundedYear, branchCount, userStars, cancellationToken)
-            .ConfigureAwait(false);
-
-        SetResult(result, "اطلاعات شرکت به‌روزرسانی شد.");
         return RedirectToPage();
     }
 
@@ -104,6 +85,7 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
                 company.FoundedYear,
                 company.BranchCount,
                 company.UserStars,
+                company.InsuranceTypes,
                 cancellationToken)
             .ConfigureAwait(false);
 
@@ -119,7 +101,7 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
             .DeleteCompanyAsync(Actor(), code, cancellationToken)
             .ConfigureAwait(false);
 
-        SetResult(result, "شرکت بیمه حذف شد.");
+        SetResult(result, "شرکت بیمه حذف شد (قابل بازیابی از پایگاه داده).");
         return RedirectToPage();
     }
 
@@ -135,7 +117,10 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
         }
     }
 
-    private static string Products(bool offersBody) => offersBody ? "third_party,body" : "third_party";
+    private static string Products(IEnumerable<string> insuranceTypeCodes) =>
+        insuranceTypeCodes.Any(code => string.Equals(code, "body", StringComparison.OrdinalIgnoreCase))
+            ? "third_party,body"
+            : "third_party";
 
     private CatalogActor Actor() => new(
         Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty,

@@ -1,0 +1,55 @@
+@page "/admin/insurance-types/{code}/edit"
+@model InsuHub.SuperAdmin.Pages.Admin.InsuranceTypesEditModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-3xl space-y-5">
+    <div class="flex items-center justify-between">
+        <h1 class="text-xl sm:text-2xl">ویرایش نوع بیمه</h1>
+        <a href="/admin/insurance-types" class="text-sm text-ink-muted hover:text-brand">بازگشت</a>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.StatusMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <form method="post" asp-page-handler="Update" class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label class="mb-1.5 block text-xs text-ink-muted">کد</label>
+                <input value="@Model.Code" dir="ltr" disabled class="w-full rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-sm text-ink-muted" />
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs text-ink-muted">نام</label>
+                <input asp-for="Input.Name" class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="flex items-end gap-3">
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.IsActive" type="checkbox" class="size-4 rounded border-line" />
+                    فعال
+                </label>
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    ذخیره
+                </button>
+                <button type="submit" formmethod="post" formaction="?handler=Toggle&active=@(!Model.Input.IsActive)"
+                        class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700 transition hover:bg-amber-100">
+                    @(Model.Input.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                </button>
+                <button type="submit" formmethod="post" formaction="?handler=Delete"
+                        class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 transition hover:bg-red-100"
+                        onclick="return confirm('حذف نوع بیمه؟');">
+                    حذف
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

@@ -12,8 +12,11 @@ public sealed class PlatformCatalogService(
     IInsuranceCompanyStore companies,
     ITariffStore tariffs,
     IRuleSetStore ruleSets,
-    IAuditLog audit) : IPlatformCatalogService
+    IAuditLog audit,
+    IInsuranceTypeStore? insuranceTypes = null) : IPlatformCatalogService
 {
+    private readonly IInsuranceTypeStore _insuranceTypes = insuranceTypes ?? new InMemoryInsuranceTypeStore(TimeProvider.System);
+
     private const string ProductCode = "third_party";
     private const string BaselineCode = "baseline-1404";
 
@@ -32,6 +35,7 @@ public sealed class PlatformCatalogService(
         int? foundedYear = null,
         int? branchCount = null,
         int? userStars = null,
+        string? insuranceTypes = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(actor);
@@ -39,7 +43,7 @@ public sealed class PlatformCatalogService(
         InsuranceCompany company;
         try
         {
-            company = InsuranceCompany.Create(code, name, products, logoUrl, active, imageLogoUrl: imageLogoUrl, foundedYear: foundedYear, branchCount: branchCount, userStars: userStars);
+            company = InsuranceCompany.Create(code, name, products, logoUrl, active, imageLogoUrl: imageLogoUrl, foundedYear: foundedYear, branchCount: branchCount, userStars: userStars, insuranceTypes: insuranceTypes);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {
@@ -74,6 +78,7 @@ public sealed class PlatformCatalogService(
         int? foundedYear = null,
         int? branchCount = null,
         int? userStars = null,
+        string? insuranceTypes = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(actor);
@@ -95,7 +100,7 @@ public sealed class PlatformCatalogService(
 
         try
         {
-            company.Update(name, products, logoUrl, imageLogoUrl, foundedYear, branchCount, userStars);
+            company.Update(name, products, logoUrl, imageLogoUrl, foundedYear, branchCount, userStars, insuranceTypes);
             company.SetActive(active);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
@@ -329,6 +334,116 @@ public sealed class PlatformCatalogService(
             actor,
             "ruleset",
             $"{ruleSet.Code}:{ruleSet.Version}",
+            cancellationToken).ConfigureAwait(false);
+
+        return CatalogResult.Ok();
+    }
+
+    public Task<IReadOnlyList<InsuranceType>> ListInsuranceTypesAsync(
+        CancellationToken cancellationToken = default) =>
+        _insuranceTypes.ListAsync(cancellationToken);
+
+    public async Task<CatalogResult> CreateInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        string name,
+        bool active,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        InsuranceType type;
+        try
+        {
+            type = InsuranceType.Create(code, name, active);
+        }
+        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
+        {
+            return Invalid(ex.Message);
+        }
+
+        if (await _insuranceTypes.FindAsync(type.Code, cancellationToken).ConfigureAwait(false) is not null)
+        {
+            return CatalogResult.Fail("INSURANCE_TYPE_EXISTS", "نوع بیمه‌ای با این کد قبلاً ثبت شده است.");
+        }
+
+        await _insuranceTypes.AddAsync(type, cancellationToken).ConfigureAwait(false);
+        await AuditAsync(
+            "catalog.insurance_type_created",
+            $"نوع بیمه «{type.Name}» ({type.Code}) ثبت شد.",
+            actor,
+            "insurance_type",
+            type.Code,
+            cancellationToken).ConfigureAwait(false);
+
+        return CatalogResult.Ok();
+    }
+
+    public async Task<CatalogResult> UpdateInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        string name,
+        bool active,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        var existing = await _insuranceTypes.FindAsync(code, cancellationToken).ConfigureAwait(false);
+        if (existing is null)
+        {
+            return CatalogResult.Fail("INSURANCE_TYPE_NOT_FOUND", "نوع بیمه یافت نشد.");
+        }
+
+        try
+        {
+            existing.Update(name);
+            existing.SetActive(active);
+        }
+        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
+        {
+            return Invalid(ex.Message);
+        }
+
+        if (!await _insuranceTypes.UpdateAsync(existing, cancellationToken).ConfigureAwait(false))
+        {
+            return CatalogResult.Fail("INSURANCE_TYPE_NOT_FOUND", "نوع بیمه یافت نشد.");
+        }
+
+        await AuditAsync(
+            "catalog.insurance_type_updated",
+            $"نوع بیمه «{existing.Name}» ({existing.Code}) به‌روزرسانی شد.",
+            actor,
+            "insurance_type",
+            existing.Code,
+            cancellationToken).ConfigureAwait(false);
+
+        return CatalogResult.Ok();
+    }
+
+    public async Task<CatalogResult> DeleteInsuranceTypeAsync(
+        CatalogActor actor,
+        string code,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        var existing = await _insuranceTypes.FindAsync(code, cancellationToken).ConfigureAwait(false);
+        if (existing is null)
+        {
+            return CatalogResult.Fail("INSURANCE_TYPE_NOT_FOUND", "نوع بیمه یافت نشد.");
+        }
+
+        if (!await _insuranceTypes.DeleteAsync(code, cancellationToken).ConfigureAwait(false))
+        {
+            return CatalogResult.Fail("INSURANCE_TYPE_NOT_FOUND", "نوع بیمه یافت نشد.");
+        }
+
+        await AuditAsync(
+            "catalog.insurance_type_deleted",
+            $"نوع بیمه «{existing.Name}» ({existing.Code}) حذف شد.",
+            actor,
+            "insurance_type",
+            existing.Code,
             cancellationToken).ConfigureAwait(false);
 
         return CatalogResult.Ok();

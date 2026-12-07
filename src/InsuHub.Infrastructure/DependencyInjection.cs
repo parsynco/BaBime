@@ -33,6 +33,7 @@ using InsuHub.Infrastructure.Reporting;
 using InsuHub.Infrastructure.Security;
 using InsuHub.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -93,6 +94,7 @@ public static class DependencyInjection
             services.AddScoped<IAuditLog, InMemoryAuditLog>();
             services.AddSingleton<IStaffInvitationStore, InMemoryStaffInvitationStore>();
             services.AddSingleton<IInsuranceCompanyStore, InMemoryInsuranceCompanyStore>();
+            services.AddSingleton<IInsuranceTypeStore, InMemoryInsuranceTypeStore>();
             services.AddSingleton<ITariffStore, InMemoryTariffStore>();
             services.AddSingleton<IRuleSetStore, InMemoryRuleSetStore>();
             services.AddSingleton<ITenantOnboardingStore, InMemoryTenantOnboardingStore>();
@@ -109,6 +111,8 @@ public static class DependencyInjection
                 (provider, options) =>
                 {
                     options.UseSqlite(connectionString);
+                    options.ConfigureWarnings(warnings =>
+                        warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
                 },
                 ServiceLifetime.Scoped);
 
@@ -122,7 +126,9 @@ public static class DependencyInjection
                 {
                     options
                         .UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure())
-                        .AddInterceptors(provider.GetRequiredService<TenantRlsInterceptor>());
+                        .AddInterceptors(provider.GetRequiredService<TenantRlsInterceptor>())
+                        .ConfigureWarnings(warnings =>
+                            warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
                 },
                 ServiceLifetime.Scoped);
 
@@ -136,7 +142,9 @@ public static class DependencyInjection
                     {
                         sql.EnableRetryOnFailure();
                         sql.MigrationsAssembly("InsuHub.Infrastructure.SqlServerMigrations");
-                    }),
+                    })
+                    .ConfigureWarnings(warnings =>
+                        warnings.Ignore(RelationalEventId.PendingModelChangesWarning)),
                 ServiceLifetime.Scoped);
 
             RegisterEfStores(services);
@@ -573,6 +581,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditLog, EfAuditLog>();
         services.AddScoped<IStaffInvitationStore, EfStaffInvitationStore>();
         services.AddScoped<IInsuranceCompanyStore, EfInsuranceCompanyStore>();
+        services.AddScoped<IInsuranceTypeStore, EfInsuranceTypeStore>();
         services.AddScoped<ITariffStore, EfTariffStore>();
         services.AddScoped<IRuleSetStore, EfRuleSetStore>();
         services.AddScoped<ITenantOnboardingStore, EfTenantOnboardingStore>();

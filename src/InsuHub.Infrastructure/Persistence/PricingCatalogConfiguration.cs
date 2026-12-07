@@ -17,14 +17,18 @@ internal sealed class InsuranceCompanyConfiguration : IEntityTypeConfiguration<I
         builder.Property(company => company.Products).HasColumnName("products").HasMaxLength(200).IsRequired();
         builder.Property(company => company.LogoUrl).HasColumnName("logo_url").HasMaxLength(500);
         builder.Property(company => company.ImageLogoUrl).HasColumnName("image_logo_url").HasMaxLength(500);
+        builder.Property(company => company.InsuranceTypes).HasColumnName("insurance_types").HasMaxLength(500);
         builder.Property(company => company.FoundedYear).HasColumnName("founded_year");
         builder.Property(company => company.BranchCount).HasColumnName("branch_count");
         builder.Property(company => company.UserStars).HasColumnName("user_stars");
         builder.Property(company => company.IsActive).HasColumnName("is_active");
+        builder.Property(company => company.IsDeleted).HasColumnName("is_deleted");
+        builder.Property(company => company.DeletedAt).HasColumnName("deleted_at");
         builder.Property(company => company.CreatedAt).HasColumnName("created_at");
         builder.Property(company => company.UpdatedAt).HasColumnName("updated_at");
 
         builder.Ignore(company => company.ProductList);
+        builder.Ignore(company => company.InsuranceTypeList);
     }
 }
 
@@ -85,5 +89,21 @@ internal sealed class RuleSetVersionConfiguration : IEntityTypeConfiguration<Rul
 
         builder.HasIndex(version => new { version.Code, version.IsActive })
             .HasDatabaseName("ix_ruleset_versions_active");
+    }
+}
+
+internal sealed class InsuranceTypeConfiguration : IEntityTypeConfiguration<InsuranceType>
+{
+    public void Configure(EntityTypeBuilder<InsuranceType> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("insurance_types");
+        builder.HasKey(type => type.Code);
+        builder.Property(type => type.Code).HasColumnName("code").HasMaxLength(40);
+        builder.Property(type => type.Name).HasColumnName("name").HasMaxLength(200).IsRequired();
+        builder.Property(type => type.IsActive).HasColumnName("is_active");
+        builder.Property(type => type.CreatedAt).HasColumnName("created_at");
+        builder.Property(type => type.UpdatedAt).HasColumnName("updated_at");
     }
 }

@@ -22,6 +22,9 @@ public sealed class InsuranceCompany
     /// <summary>Logo image URL (image-logo) displayed in company showcase.</summary>
     public string? ImageLogoUrl { get; private set; }
 
+    /// <summary>Comma-separated insurance type codes this company offers.</summary>
+    public string? InsuranceTypes { get; private set; }
+
     /// <summary>Founded year in Shamsi calendar.</summary>
     public int? FoundedYear { get; private set; }
 
@@ -33,6 +36,9 @@ public sealed class InsuranceCompany
 
     public bool IsActive { get; private set; }
 
+    public bool IsDeleted { get; private set; }
+
+    public DateTimeOffset? DeletedAt { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -48,7 +54,8 @@ public sealed class InsuranceCompany
         string? imageLogoUrl = null,
         int? foundedYear = null,
         int? branchCount = null,
-        int? userStars = null)
+        int? userStars = null,
+        string? insuranceTypes = null)
     {
         var now = createdAt ?? DateTimeOffset.UtcNow;
 
@@ -62,6 +69,7 @@ public sealed class InsuranceCompany
             FoundedYear = NormalizeFoundedYear(foundedYear),
             BranchCount = NormalizeBranchCount(branchCount),
             UserStars = NormalizeUserStars(userStars),
+            InsuranceTypes = NormalizeInsuranceTypes(insuranceTypes),
             IsActive = isActive,
             CreatedAt = now,
             UpdatedAt = now,
@@ -75,7 +83,8 @@ public sealed class InsuranceCompany
         string? imageLogoUrl = null,
         int? foundedYear = null,
         int? branchCount = null,
-        int? userStars = null)
+        int? userStars = null,
+        string? insuranceTypes = null)
     {
         Name = NormalizeName(name);
         Products = NormalizeProducts(products);
@@ -84,6 +93,7 @@ public sealed class InsuranceCompany
         FoundedYear = NormalizeFoundedYear(foundedYear);
         BranchCount = NormalizeBranchCount(branchCount);
         UserStars = NormalizeUserStars(userStars);
+        InsuranceTypes = NormalizeInsuranceTypes(insuranceTypes);
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
@@ -93,11 +103,30 @@ public sealed class InsuranceCompany
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
+    public void MarkDeleted()
+    {
+        if (IsDeleted)
+        {
+            return;
+        }
+
+        IsDeleted = true;
+        IsActive = false;
+        DeletedAt = DateTimeOffset.UtcNow;
+        UpdatedAt = DeletedAt.Value;
+    }
+
     public bool Offers(string productCode) =>
         ProductList.Contains(NormalizeProductCode(productCode), StringComparer.Ordinal);
 
+    public bool OffersInsuranceType(string insuranceTypeCode) =>
+        InsuranceTypeList.Contains((insuranceTypeCode ?? string.Empty).Trim(), StringComparer.Ordinal);
+
     public IReadOnlyList<string> ProductList =>
         Products.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    public IReadOnlyList<string> InsuranceTypeList =>
+        (InsuranceTypes ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     public static string NormalizeCode(string? code)
     {
@@ -197,6 +226,29 @@ public sealed class InsuranceCompany
         }
 
         return count;
+    }
+
+    private static string? NormalizeInsuranceTypes(string? insuranceTypes)
+    {
+        if (string.IsNullOrWhiteSpace(insuranceTypes))
+        {
+            return null;
+        }
+
+        var list = insuranceTypes
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(value => value.Trim())
+            .Where(value => value.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        if (list.Length == 0)
+        {
+            return null;
+        }
+
+        var joined = string.Join(',', list);
+        return joined.Length > 500 ? joined[..500] : joined;
     }
 
     private static int? NormalizeUserStars(int? stars)
@@ -362,6 +414,77 @@ public sealed class RuleSetVersion
             || !normalized.All(character => char.IsAsciiLetterOrDigit(character) || character == '-'))
         {
             throw new ArgumentException("RuleSet code is invalid.", nameof(code));
+        }
+
+        return normalized;
+    }
+}
+
+/// <summary>Global insurance type catalog; superadmin-managed (e.g. third_party, body).</summary>
+public sealed class InsuranceType
+{
+    private InsuranceType()
+    {
+    }
+
+    public string Code { get; private set; } = string.Empty;
+
+    public string Name { get; private set; } = string.Empty;
+
+    public bool IsActive { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public static InsuranceType Create(
+        string code,
+        string name,
+        bool isActive = true,
+        DateTimeOffset? createdAt = null)
+    {
+        var now = createdAt ?? DateTimeOffset.UtcNow;
+
+        return new InsuranceType
+        {
+            Code = NormalizeCode(code),
+            Name = NormalizeName(name),
+            IsActive = isActive,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+    }
+
+    public void Update(string name)
+    {
+        Name = NormalizeName(name);
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    public void SetActive(bool active)
+    {
+        IsActive = active;
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    public static string NormalizeCode(string? code)
+    {
+        var normalized = (code ?? string.Empty).Trim().ToLowerInvariant();
+        if (normalized.Length is < 2 or > 40
+            || !normalized.All(character => char.IsAsciiLetterOrDigit(character) || character == '_' || character == '-'))
+        {
+            throw new ArgumentException("Insurance type code must be 2-40 lowercase letters, digits, dashes or underscores.", nameof(code));
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeName(string? name)
+    {
+        var normalized = (name ?? string.Empty).Trim();
+        if (normalized.Length is < 2 or > 200)
+        {
+            throw new ArgumentException("Insurance type name must be 2-200 characters.", nameof(name));
         }
 
         return normalized;

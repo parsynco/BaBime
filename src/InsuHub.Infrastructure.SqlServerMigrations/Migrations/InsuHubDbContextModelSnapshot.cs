@@ -102,8 +102,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("entity_type");
 
                     b.Property<string>("IpAddress")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("ip_address");
 
                     b.Property<string>("Summary")
@@ -578,6 +578,10 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
                     b.Property<int?>("FoundedYear")
                         .HasColumnType("int")
                         .HasColumnName("founded_year");
@@ -587,9 +591,18 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(500)")
                         .HasColumnName("image_logo_url");
 
+                    b.Property<string>("InsuranceTypes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("insurance_types");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit")
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
 
                     b.Property<string>("LogoUrl")
                         .HasMaxLength(500)
@@ -619,6 +632,36 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("insurance_companies", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceType", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("insurance_types", (string)null);
                 });
 
             modelBuilder.Entity("InsuHub.Domain.Pricing.RuleSetVersion", b =>
@@ -994,8 +1037,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .HasColumnName("legal_name");
 
                     b.Property<string>("NationalId")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("national_id");
 
                     b.Property<string>("PlanCode")
@@ -1160,8 +1203,8 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                                 .HasColumnName("branding_secondary_color");
 
                             b1.Property<string>("SupportPhone")
-                                .HasMaxLength(256)
-                                .HasColumnType("nvarchar(256)")
+                                .HasMaxLength(4096)
+                                .HasColumnType("nvarchar(max)")
                                 .HasColumnName("branding_support_phone");
 
                             b1.HasKey("TenantCode");

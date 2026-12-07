@@ -8,7 +8,10 @@ namespace InsuHub.Infrastructure.Identity;
 internal static class StaffSeeder
 {
     /// <summary>
-    /// / production.
+    /// Seeds development staff users. Already-seeded users are left untouched so that
+    /// enrollment state (TOTP secret, recovery codes, device trust, etc.) is preserved
+    /// across restarts. Rows that can no longer be read (e.g. encrypted with an old
+    /// key) are removed and re-created as a fallback.
     /// </summary>
     public static async Task SeedAsync(
         InsuHubDbContext context,
@@ -25,24 +28,51 @@ internal static class StaffSeeder
             return;
         }
 
-        var existing = await context.StaffUsers
-            .IgnoreQueryFilters()
-            .Select(user => user.Email)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        var emails = new HashSet<string>(existing, StringComparer.Ordinal);
         var changed = false;
-
         foreach (var seed in options.Staff)
         {
-            var user = seed.ToUser(hasher);
-            if (!emails.Add(user.Email))
+            var email = StaffUser.NormalizeEmail(seed.Email);
+            if (email.Length == 0)
             {
                 continue;
             }
 
-            context.StaffUsers.Add(user);
+            // If the row already exists and can be read, do not seed again.
+            StaffUser? existing = null;
+            var loadFailed = false;
+            try
+            {
+                existing = await context.StaffUsers
+                    .IgnoreQueryFilters()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(user => user.Email == email, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch
+            {
+                loadFailed = true;
+            }
+
+            if (loadFailed)
+            {
+                await context.Database
+                    .ExecuteSqlInterpolatedAsync(
+                        $"DELETE FROM users WHERE email = {email}",
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                context.StaffUsers.Add(seed.ToUser(hasher));
+                changed = true;
+                continue;
+            }
+
+            if (existing is not null)
+            {
+                // Already seeded: preserve TOTP/enrollment/device state.
+                continue;
+            }
+
+            context.StaffUsers.Add(seed.ToUser(hasher));
             changed = true;
         }
 

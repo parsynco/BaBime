@@ -56,9 +56,9 @@
                         <tr data-company-code="@company.Code">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    @if (!string.IsNullOrWhiteSpace(company.ImageLogoUrl ?? company.LogoUrl))
+                                    @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
                                     {
-                                        <img src="@(company.ImageLogoUrl ?? company.LogoUrl)" alt="@company.Name" class="h-9 w-9 rounded-xl border border-line bg-surface-muted object-contain p-1" />
+                                        <img src="@company.LogoUrl" alt="@company.Name" class="h-9 w-9 rounded-xl border border-line bg-surface-muted object-contain p-1" />
                                     }
                                     <div>
                                         <p class="">@company.Name</p>
@@ -67,11 +67,10 @@
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-xs text-ink-muted">
-                                @(company.Offers("third_party") ? "شخص ثالث" : "—")
-                                @if (company.Offers("body"))
-                                {
-                                    <span> · بدنه</span>
+                                @{
+                                    var types = company.InsuranceTypeList;
                                 }
+                                @(types.Count > 0 ? string.Join("، ", types) : (company.Products.Length > 0 ? company.Products : "—"))
                             </td>
                             <td class="px-4 py-3 text-xs text-ink-muted">
                                 @if (company.FoundedYear.HasValue) { <span>تاسیس: @company.FoundedYear</span><br /> }
@@ -79,16 +78,35 @@
                                 @if (company.UserStars.HasValue) { <span>امتیاز: @company.UserStars/5</span> }
                             </td>
                             <td class="px-4 py-3">
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] @(company.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
-                                    @(company.IsActive ? "فعال" : "غیرفعال")
-                                </span>
+                                <form method="post" asp-page-handler="Toggle" class="inline-flex items-center gap-2">
+                                    <input type="hidden" name="code" value="@company.Code" />
+                                    <input type="hidden" name="active" value="@(!company.IsActive)" />
+                                    <button type="submit" class="inline-flex items-center gap-2 rounded-full border px-2 py-1 text-[11px] transition @(company.IsActive ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100")"
+                                            title="@(company.IsActive ? "غیرفعال کردن" : "فعال کردن")">
+                                        <span class="relative inline-block h-5 w-9 rounded-full transition @(company.IsActive ? "bg-emerald-500" : "bg-slate-300")">
+                                            <span class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition @(company.IsActive ? "left-0.5" : "right-0.5")"></span>
+                                        </span>
+                                        <span>@(company.IsActive ? "فعال" : "غیرفعال")</span>
+                                    </button>
+                                </form>
                             </td>
                             <td class="px-4 py-3">
-                                <a href="/admin/companies/@company.Code/edit"
-                                   class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[11px] text-ink-muted transition hover:border-brand-100 hover:text-brand">
-                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                                    ویرایش
-                                </a>
+                                <div class="flex items-center gap-2">
+                                    <a href="/admin/companies/@company.Code/edit"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[11px] text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                        ویرایش
+                                    </a>
+                                    <form method="post" asp-page-handler="Delete" class="inline"
+                                          onsubmit="return confirm('این شرکت حذف منطقی می‌شود و از لیست خارج می‌گردد. ادامه می‌دهید؟');">
+                                        <input type="hidden" name="code" value="@company.Code" />
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] text-red-700 transition hover:bg-red-100">
+                                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                            حذف
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }

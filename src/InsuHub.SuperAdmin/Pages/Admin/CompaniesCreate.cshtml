@@ -21,7 +21,7 @@
     }
 
     <section class="rounded-2xl border border-line bg-surface p-5">
-        <form method="post" class="grid gap-4 sm:grid-cols-2">
+        <form method="post" enctype="multipart/form-data" class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label asp-for="Input.Code" class="mb-1.5 block text-xs text-ink-muted">کد شرکت</label>
                 <input asp-for="Input.Code" dir="ltr" autocomplete="off" placeholder="asia"
@@ -35,13 +35,13 @@
                 <span asp-validation-for="Input.Name" class="mt-1 block text-xs text-red-700"></span>
             </div>
             <div>
-                <label asp-for="Input.LogoUrl" class="mb-1.5 block text-xs text-ink-muted">آدرس لوگو</label>
+                <label asp-for="Input.LogoUrl" class="mb-1.5 block text-xs text-ink-muted">آدرس لوگو (اختیاری)</label>
                 <input asp-for="Input.LogoUrl" dir="ltr" autocomplete="off" placeholder="https://…"
                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
             </div>
             <div>
-                <label asp-for="Input.ImageLogoUrl" class="mb-1.5 block text-xs text-ink-muted">تصویر لوگو</label>
-                <input asp-for="Input.ImageLogoUrl" dir="ltr" autocomplete="off" placeholder="https://…"
+                <label class="mb-1.5 block text-xs text-ink-muted">آپلود لوگو (PNG/JPG/SVG)</label>
+                <input asp-for="Input.LogoFile" type="file" accept=".png,.jpg,.jpeg,.svg"
                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
             </div>
             <div>
@@ -59,15 +59,26 @@
                 <input asp-for="Input.UserStars" type="number" min="0" max="5"
                        class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
             </div>
-            <div class="flex items-end gap-3">
-                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
-                    <input asp-for="Input.IsActive" type="checkbox" class="size-4 rounded border-line" />
-                    فعال
+            <div class="flex items-end">
+                <label class="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-muted px-4 py-2.5 text-sm text-ink">
+                    <input asp-for="Input.IsActive" type="checkbox" class="peer sr-only" />
+                    <span class="relative h-6 w-11 rounded-full bg-slate-300 transition after:absolute after:right-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-emerald-500 peer-checked:after:-translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-100"></span>
+                    <span class="text-xs text-ink-muted">وضعیت فعال</span>
                 </label>
-                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
-                    <input asp-for="Input.OffersBody" type="checkbox" class="size-4 rounded border-line" />
-                    بدنه
-                </label>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="mb-1.5 block text-xs text-ink-muted">انواع بیمه (چندانتخابی)</label>
+                <div class="grid gap-2 sm:grid-cols-3">
+                    @foreach (var type in Model.InsuranceTypeOptions)
+                    {
+                        <label class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+                            <input type="checkbox" name="Input.InsuranceTypeCodes" value="@type.Code"
+                                   checked="@(Model.Input.InsuranceTypeCodes.Contains(type.Code))"
+                                   class="size-4 rounded border-line" />
+                            @type.Name
+                        </label>
+                    }
+                </div>
             </div>
             <div class="sm:col-span-2">
                 <button type="submit"

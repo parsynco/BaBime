@@ -1,0 +1,118 @@
+@page "/admin/insurance-types"
+@model InsuHub.SuperAdmin.Pages.Admin.InsuranceTypesModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl sm:text-2xl">انواع بیمه</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">
+                انواع بیمه قابل انتخاب برای شرکت‌ها را تعریف، ویرایش، فعال یا غیرفعال کنید.
+            </p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i>
+            @Model.Types.Count نوع
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            @Model.StatusMessage
+        </div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <h2 class="text-sm">افزودن نوع بیمه</h2>
+        <form method="post" asp-page-handler="Create" class="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+                <label asp-for="Input.Code" class="mb-1.5 block text-xs text-ink-muted">کد</label>
+                <input asp-for="Input.Code" dir="ltr" autocomplete="off" placeholder="third_party"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div>
+                <label asp-for="Input.Name" class="mb-1.5 block text-xs text-ink-muted">نام</label>
+                <input asp-for="Input.Name" autocomplete="off" placeholder="شخص ثالث"
+                       class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+            </div>
+            <div class="flex items-end gap-3">
+                <label class="flex h-[42px] items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.IsActive" type="checkbox" class="size-4 rounded border-line" />
+                    فعال
+                </label>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    افزودن
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right">کد</th>
+                        <th scope="col" class="px-4 py-3 text-right">نام</th>
+                        <th scope="col" class="px-4 py-3 text-right">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var type in Model.Types)
+                    {
+                        <tr>
+                            <td class="px-4 py-3 font-mono text-xs" dir="ltr">@type.Code</td>
+                            <td class="px-4 py-3">
+                                <form method="post" asp-page-handler="Update" class="flex flex-wrap items-center gap-2">
+                                    <input type="hidden" name="code" value="@type.Code" />
+                                    <input name="name" value="@type.Name"
+                                           class="w-48 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm outline-none transition focus:border-brand" />
+                                    <label class="flex items-center gap-1.5 text-xs text-ink-muted">
+                                        <input type="checkbox" name="active" value="true" @(type.IsActive ? "checked" : "") class="size-4 rounded border-line" />
+                                        فعال
+                                    </label>
+                                    <button type="submit" class="rounded-lg border border-line px-3 py-1.5 text-[11px] text-ink-muted transition hover:border-brand-100 hover:text-brand">ذخیره</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] @(type.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
+                                    @(type.IsActive ? "فعال" : "غیرفعال")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap gap-2">
+                                    <form method="post" asp-page-handler="Toggle">
+                                        <input type="hidden" name="code" value="@type.Code" />
+                                        <input type="hidden" name="active" value="@(!type.IsActive)" />
+                                        <button type="submit" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-700">
+                                            @(type.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                                        </button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Delete" onsubmit="return confirm('حذف این نوع بیمه؟');">
+                                        <input type="hidden" name="code" value="@type.Code" />
+                                        <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] text-red-700">حذف</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Types.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">نوع بیمه‌ای ثبت نشده است.</p>
+        }
+    </section>
+</div>

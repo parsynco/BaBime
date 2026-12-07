@@ -16,6 +16,7 @@ public sealed class EfInsuranceCompanyStore(IDbContextFactory<InsuHubDbContext> 
 
         return await context.InsuranceCompanies
             .AsNoTracking()
+            .Where(company => !company.IsDeleted)
             .OrderBy(company => company.Name)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -32,7 +33,7 @@ public sealed class EfInsuranceCompanyStore(IDbContextFactory<InsuHubDbContext> 
 
         return await context.InsuranceCompanies
             .AsNoTracking()
-            .SingleOrDefaultAsync(company => company.Code == normalized, cancellationToken)
+            .SingleOrDefaultAsync(company => company.Code == normalized && !company.IsDeleted, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -78,7 +79,7 @@ public sealed class EfInsuranceCompanyStore(IDbContextFactory<InsuHubDbContext> 
             .ConfigureAwait(false);
 
         var existing = await context.InsuranceCompanies
-            .SingleOrDefaultAsync(current => current.Code == normalized, cancellationToken)
+            .SingleOrDefaultAsync(current => current.Code == normalized && !current.IsDeleted, cancellationToken)
             .ConfigureAwait(false);
 
         if (existing is null)
@@ -86,11 +87,11 @@ public sealed class EfInsuranceCompanyStore(IDbContextFactory<InsuHubDbContext> 
             return false;
         }
 
-        context.InsuranceCompanies.Remove(existing);
+        existing.MarkDeleted();
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
-}
+}
 
 public sealed class EfTariffStore(IDbContextFactory<InsuHubDbContext> contextFactory) : ITariffStore
 {
@@ -377,5 +378,87 @@ public sealed class EfRuleSetStore(IDbContextFactory<InsuHubDbContext> contextFa
         return await context.RuleSetVersions
             .CountAsync(candidate => candidate.Code == normalized && candidate.IsActive, cancellationToken)
             .ConfigureAwait(false);
+    }
+}
+
+public sealed class EfInsuranceTypeStore(IDbContextFactory<InsuHubDbContext> contextFactory) : IInsuranceTypeStore
+{
+    public async Task<IReadOnlyList<InsuranceType>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return await context.InsuranceTypes
+            .AsNoTracking()
+            .OrderBy(type => type.Name)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<InsuranceType?> FindAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceType.NormalizeCode(code);
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return await context.InsuranceTypes
+            .AsNoTracking()
+            .SingleOrDefaultAsync(type => type.Code == normalized, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task AddAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(insuranceType);
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        context.InsuranceTypes.Add(insuranceType);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> UpdateAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(insuranceType);
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var existing = await context.InsuranceTypes
+            .SingleOrDefaultAsync(current => current.Code == insuranceType.Code, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (existing is null)
+        {
+            return false;
+        }
+
+        context.Entry(existing).CurrentValues.SetValues(insuranceType);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceType.NormalizeCode(code);
+        await using var context = await contextFactory
+            .CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var existing = await context.InsuranceTypes
+            .SingleOrDefaultAsync(current => current.Code == normalized, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (existing is null)
+        {
+            return false;
+        }
+
+        context.InsuranceTypes.Remove(existing);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
     }
 }

@@ -25,7 +25,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
             .HasColumnName("summary")
             .HasMaxLength(8192)
             .IsRequired();
-        builder.Property(log => log.IpAddress).HasColumnName("ip_address").HasMaxLength(256);
+        builder.Property(log => log.IpAddress).HasColumnName("ip_address").HasMaxLength(4096);
         builder.Property(log => log.CreatedAt).HasColumnName("created_at");
 
         builder.HasIndex(log => new { log.TenantCode, log.CreatedAt })

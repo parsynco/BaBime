@@ -27,7 +27,7 @@ public sealed class InMemoryInsuranceCompanyStore : IInsuranceCompanyStore
         lock (_gate)
         {
             return Task.FromResult<IReadOnlyList<InsuranceCompany>>(
-                _companies.OrderBy(company => company.Name, StringComparer.Ordinal).ToArray());
+                _companies.Where(company => !company.IsDeleted).OrderBy(company => company.Name, StringComparer.Ordinal).ToArray());
         }
     }
 
@@ -37,7 +37,7 @@ public sealed class InMemoryInsuranceCompanyStore : IInsuranceCompanyStore
         lock (_gate)
         {
             return Task.FromResult(_companies.FirstOrDefault(company =>
-                string.Equals(company.Code, normalized, StringComparison.Ordinal)));
+                string.Equals(company.Code, normalized, StringComparison.Ordinal) && !company.IsDeleted));
         }
     }
 
@@ -78,13 +78,13 @@ public sealed class InMemoryInsuranceCompanyStore : IInsuranceCompanyStore
         var normalized = InsuranceCompany.NormalizeCode(code);
         lock (_gate)
         {
-            var index = _companies.FindIndex(existing => existing.Code == normalized);
+            var index = _companies.FindIndex(existing => existing.Code == normalized && !existing.IsDeleted);
             if (index < 0)
             {
                 return Task.FromResult(false);
             }
 
-            _companies.RemoveAt(index);
+            _companies[index].MarkDeleted();
             return Task.FromResult(true);
         }
     }
@@ -335,6 +335,90 @@ public sealed class InMemoryRuleSetStore : IRuleSetStore
         {
             return Task.FromResult(_versions.Count(candidate =>
                 candidate.Code == normalized && candidate.IsActive));
+        }
+    }
+}
+
+/// <summary>Global insurance type catalog store (in-memory).</summary>
+public sealed class InMemoryInsuranceTypeStore : IInsuranceTypeStore
+{
+    private readonly object _gate = new();
+    private readonly List<InsuranceType> _types;
+
+    public InMemoryInsuranceTypeStore(TimeProvider timeProvider)
+    {
+        var now = timeProvider.GetUtcNow();
+        _types =
+        [
+            InsuranceType.Create("third_party", "شخص ثالث", isActive: true, createdAt: now),
+            InsuranceType.Create("body", "بدنه", isActive: true, createdAt: now),
+        ];
+    }
+
+    public Task<IReadOnlyList<InsuranceType>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        lock (_gate)
+        {
+            return Task.FromResult<IReadOnlyList<InsuranceType>>(
+                _types.OrderBy(type => type.Name, StringComparer.Ordinal).ToArray());
+        }
+    }
+
+    public Task<InsuranceType?> FindAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceType.NormalizeCode(code);
+        lock (_gate)
+        {
+            return Task.FromResult(_types.FirstOrDefault(type =>
+                string.Equals(type.Code, normalized, StringComparison.Ordinal)));
+        }
+    }
+
+    public Task AddAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(insuranceType);
+        lock (_gate)
+        {
+            if (_types.Any(existing => existing.Code == insuranceType.Code))
+            {
+                throw new InvalidOperationException($"Insurance type '{insuranceType.Code}' already exists.");
+            }
+
+            _types.Add(insuranceType);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> UpdateAsync(InsuranceType insuranceType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(insuranceType);
+        lock (_gate)
+        {
+            var index = _types.FindIndex(existing => existing.Code == insuranceType.Code);
+            if (index < 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            _types[index] = insuranceType;
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<bool> DeleteAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var normalized = InsuranceType.NormalizeCode(code);
+        lock (_gate)
+        {
+            var index = _types.FindIndex(existing => existing.Code == normalized);
+            if (index < 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            _types.RemoveAt(index);
+            return Task.FromResult(true);
         }
     }
 }

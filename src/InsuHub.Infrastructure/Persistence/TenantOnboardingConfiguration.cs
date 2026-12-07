@@ -13,7 +13,7 @@ internal sealed class TenantOnboardingConfiguration : IEntityTypeConfiguration<T
         builder.HasKey(row => row.TenantCode);
         builder.Property(row => row.TenantCode).HasColumnName("tenant_code").HasMaxLength(50);
         builder.Property(row => row.LegalName).HasColumnName("legal_name").HasMaxLength(4096);
-        builder.Property(row => row.NationalId).HasColumnName("national_id").HasMaxLength(256);
+        builder.Property(row => row.NationalId).HasColumnName("national_id").HasMaxLength(4096);
         builder.Property(row => row.SelectedCompanyCodes)
             .HasColumnName("selected_company_codes")
             .HasMaxLength(4096);

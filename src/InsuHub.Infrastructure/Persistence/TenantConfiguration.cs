@@ -64,7 +64,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
             branding.Property(item => item.SupportPhone)
                 .HasColumnName("branding_support_phone")
-                .HasMaxLength(256);
+                .HasMaxLength(4096);
 
             branding.HasData(
                 new
