@@ -3,6 +3,7 @@ using InsuHub.Application.Common;
 using InsuHub.Domain.Auditing;
 using InsuHub.Domain.Billing;
 using InsuHub.Domain.Identity;
+using InsuHub.Domain.Landing;
 using InsuHub.Domain.Pricing;
 using InsuHub.Domain.Tenancy;
 using InsuHub.Application.Security;
@@ -54,7 +55,11 @@ public sealed class InsuHubDbContext(
 
     public DbSet<BackgroundJobRecord> BackgroundJobs => Set<BackgroundJobRecord>();
 
-    public DbSet<BusinessCounter> BusinessCounters => Set<BusinessCounter>();
+        public DbSet<BusinessCounter> BusinessCounters => Set<BusinessCounter>();
+
+    public DbSet<LandingContentBlock> LandingContentBlocks => Set<LandingContentBlock>();
+
+    public DbSet<LandingLead> LandingLeads => Set<LandingLead>();
 
     public DbSet<OutboxRecord> OutboxMessages => Set<OutboxRecord>();
 

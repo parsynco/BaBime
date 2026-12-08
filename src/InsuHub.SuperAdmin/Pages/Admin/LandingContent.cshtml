@@ -1,0 +1,112 @@
+@page "/admin/landing/content"
+@model InsuHub.SuperAdmin.Pages.Admin.LandingContentModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl sm:text-2xl">محتوای لندینگ</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">مدیریت بلوک‌های متنی قابل استفاده در صفحات لندینگ.</p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-file-lines text-brand" aria-hidden="true"></i>
+            @Model.Blocks.Count بلوک
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.StatusMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <section class="rounded-2xl border border-line bg-surface p-5">
+        <h2 class="text-sm">افزودن بلوک محتوا</h2>
+        <form method="post" asp-page-handler="Create" class="mt-4 grid gap-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Input.Key" class="mb-1.5 block text-xs text-ink-muted">کلید</label>
+                    <input asp-for="Input.Key" dir="ltr" autocomplete="off" placeholder="hero.title"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+                <div>
+                    <label asp-for="Input.Title" class="mb-1.5 block text-xs text-ink-muted">عنوان</label>
+                    <input asp-for="Input.Title" autocomplete="off"
+                           class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100" />
+                </div>
+            </div>
+            <div>
+                <label asp-for="Input.Body" class="mb-1.5 block text-xs text-ink-muted">متن</label>
+                <textarea asp-for="Input.Body" rows="4"
+                          class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-100"></textarea>
+            </div>
+            <div class="flex items-center gap-3">
+                <label class="flex items-center gap-2 text-xs text-ink-muted">
+                    <input asp-for="Input.IsPublished" type="checkbox" class="size-4 rounded border-line" />
+                    منتشر شده
+                </label>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    افزودن
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right">کلید</th>
+                        <th scope="col" class="px-4 py-3 text-right">عنوان</th>
+                        <th scope="col" class="px-4 py-3 text-right">وضعیت</th>
+                        <th scope="col" class="px-4 py-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var block in Model.Blocks)
+                    {
+                        <tr>
+                            <td class="px-4 py-3 font-mono text-xs" dir="ltr">@block.Key</td>
+                            <td class="px-4 py-3">
+                                <form method="post" asp-page-handler="Update" class="flex flex-col gap-2">
+                                    <input type="hidden" name="key" value="@block.Key" />
+                                    <input name="title" value="@block.Title"
+                                           class="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm outline-none transition focus:border-brand" />
+                                    <textarea name="body" rows="2"
+                                              class="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm outline-none transition focus:border-brand">@block.Body</textarea>
+                                    <label class="flex items-center gap-1.5 text-xs text-ink-muted">
+                                        <input type="checkbox" name="isPublished" value="true" @(block.IsPublished ? "checked" : "") class="size-4 rounded border-line" />
+                                        منتشر شده
+                                    </label>
+                                    <button type="submit" class="w-fit rounded-lg border border-line px-3 py-1.5 text-[11px] text-ink-muted transition hover:border-brand-100 hover:text-brand">ذخیره</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] @(block.IsPublished ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
+                                    @(block.IsPublished ? "منتشر" : "پیش‌نویس")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <form method="post" asp-page-handler="Delete" onsubmit="return confirm('حذف این بلوک؟');">
+                                    <input type="hidden" name="key" value="@block.Key" />
+                                    <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] text-red-700">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Blocks.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">بلوکی ثبت نشده است.</p>
+        }
+    </section>
+</div>

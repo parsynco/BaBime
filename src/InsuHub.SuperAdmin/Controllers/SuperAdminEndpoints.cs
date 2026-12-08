@@ -9,6 +9,7 @@ public static class SuperAdminEndpoints
         app.MapApiKeyEndpoints();
         app.MapFarazSmsEndpoints();
         app.MapInsurerStatusEndpoints();
+        app.MapLandingEndpoints();
         app.MapMaintenanceEndpoints();
         app.MapPreservationCertificateEndpoints();
         app.MapRejectionReasonEndpoints();

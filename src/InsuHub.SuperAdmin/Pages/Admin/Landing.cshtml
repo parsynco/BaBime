@@ -1,0 +1,33 @@
+@page "/admin/landing"
+@model InsuHub.SuperAdmin.Pages.Admin.LandingModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div>
+        <h1 class="text-xl sm:text-2xl">مدیریت لندینگ</h1>
+        <p class="mt-1.5 text-sm text-ink-muted">مدیریت محتوا و درخواست‌های صفحه لندینگ.</p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <a href="/admin/landing/content" class="rounded-2xl border border-line bg-surface p-5 transition hover:border-brand">
+            <div class="flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-file-lines"></i></span>
+                <div>
+                    <p class="text-sm font-medium text-ink">محتوای لندینگ</p>
+                    <p class="text-xs text-ink-muted">@Model.ContentCount بلوک</p>
+                </div>
+            </div>
+        </a>
+        <a href="/admin/landing/leads" class="rounded-2xl border border-line bg-surface p-5 transition hover:border-brand">
+            <div class="flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-solid fa-inbox"></i></span>
+                <div>
+                    <p class="text-sm font-medium text-ink">درخواست‌های لندینگ</p>
+                    <p class="text-xs text-ink-muted">@Model.LeadCount درخواست</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@page "/admin/landing/leads"
+@model InsuHub.SuperAdmin.Pages.Admin.LandingLeadsModel
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="mx-auto max-w-6xl space-y-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+            <h1 class="text-xl sm:text-2xl">درخواست‌های لندینگ</h1>
+            <p class="mt-1.5 text-sm text-ink-muted">دموها و پیام‌های دریافت‌شده از صفحه لندینگ.</p>
+        </div>
+        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
+            <i class="fa-solid fa-inbox text-brand" aria-hidden="true"></i>
+            @Model.Leads.Count درخواست
+        </span>
+    </div>
+
+    @if (Model.StatusMessage is not null)
+    {
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@Model.StatusMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <section class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-surface-muted text-xs text-ink-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-right">نوع</th>
+                        <th scope="col" class="px-4 py-3 text-right">نام</th>
+                        <th scope="col" class="px-4 py-3 text-right">شرکت</th>
+                        <th scope="col" class="px-4 py-3 text-right">ایمیل</th>
+                        <th scope="col" class="px-4 py-3 text-right">تلفن</th>
+                        <th scope="col" class="px-4 py-3 text-right">پیام</th>
+                        <th scope="col" class="px-4 py-3 text-right">تاریخ</th>
+                        <th scope="col" class="px-4 py-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach (var lead in Model.Leads)
+                    {
+                        <tr>
+                            <td class="px-4 py-3 text-xs">@lead.Type</td>
+                            <td class="px-4 py-3">@lead.Name</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted">@(lead.Company ?? "—")</td>
+                            <td class="px-4 py-3 text-xs" dir="ltr">@lead.Email</td>
+                            <td class="px-4 py-3 text-xs" dir="ltr">@(lead.Phone ?? "—")</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" style="max-width:16rem;">@(lead.Message ?? "—")</td>
+                            <td class="px-4 py-3 text-xs text-ink-muted" dir="ltr">@lead.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="px-4 py-3">
+                                <form method="post" asp-page-handler="Delete" onsubmit="return confirm('حذف این درخواست؟');">
+                                    <input type="hidden" name="id" value="@lead.Id" />
+                                    <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] text-red-700">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Leads.Count == 0)
+        {
+            <p class="px-4 py-8 text-center text-sm text-ink-muted">درخواستی ثبت نشده است.</p>
+        }
+    </section>
+</div>
