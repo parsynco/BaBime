@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ebf0ed" />
+    <title>@(ViewData["Title"] ?? "InsuHub | پلتفرم بیمه خودرو")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "InsuHub پلتفرم SaaS بیمه خودرو برای کارگزاری‌ها؛ استعلام، مقایسه و صدور آنلاین بیمه‌نامه با تجربه‌ای لوکس.")" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <header class="site-header">
+        <div class="container bar">
+            <a href="/" class="brand serif">
+                <span class="crest"><i class="fa-solid fa-crown"></i></span>
+                <span>InsuHub</span>
+            </a>
+            <nav class="nav" aria-label="ناوبری اصلی">
+                <a href="#features">ویژگی‌ها</a>
+                <a href="#platform">پلتفرم</a>
+                <a href="#stats">آمار</a>
+                <a href="#contact">تماس</a>
+            </nav>
+            <div style="display:flex;gap:.75rem;align-items:center;">
+                <a href="#demo" class="btn btn-primary">درخواست دمو</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="brand serif" style="margin-bottom:1rem;">
+                        <span class="crest"><i class="fa-solid fa-crown"></i></span>
+                        <span>InsuHub</span>
+                    </div>
+                    <p style="color:var(--muted);font-size:.9rem;max-width:22rem;">
+                        پلتفرم SaaS بیمه خودرو برای کارگزاری‌ها؛ تجربه‌ای لوکس، امن و یکپارچه از استعلام تا صدور.
+                    </p>
+                </div>
+                <div>
+                    <h5>پلتفرم</h5>
+                    <ul>
+                        <li><a href="#features">ویژگی‌ها</a></li>
+                        <li><a href="#platform">پلتفرم</a></li>
+                        <li><a href="#demo">درخواست دمو</a></li>
+                        <li><a href="mailto:support@insuhub.ir">تماس با ما</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5>شرکت</h5>
+                    <ul>
+                        <li><a href="/about">درباره ما</a></li>
+                        <li><a href="/contact">تماس</a></li>
+                        <li><a href="/privacy">حریم خصوصی</a></li>
+                        <li><a href="/terms">شرایط استفاده</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5>پشتیبانی</h5>
+                    <ul>
+                        <li><a href="mailto:support@insuhub.ir">support@insuhub.ir</a></li>
+                        <li><a href="tel:+982100000000">۰۲۱-۰۰۰۰۰۰۰۰</a></li>
+                        <li><a href="/blog">بلاگ</a></li>
+                        <li><a href="/status">وضعیت سرویس</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© ۱۴۰۵ InsuHub — همه حقوق محفوظ است.</p>
+                <p>موتور بیمه سریع، هوشمند و ساده</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function(){
+            const els = document.querySelectorAll('.reveal');
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+            }, { threshold: 0.12 });
+            els.forEach(el => io.observe(el));
+        })();
+    </script>
+    <div style="text-align:center;padding:0.35rem 0 0.5rem;font-size:0.62rem;letter-spacing:0.22em;text-transform:uppercase;color:rgba(77,86,117,0.45);font-weight:300;line-height:1;border-top:1px solid rgba(77,86,117,0.08);margin-top:0.5rem;">
+        Powered By <a href="https://parsyn.ir" target="_blank" rel="noopener" style="color:#f97316;text-decoration:none;font-weight:300;letter-spacing:0.22em;opacity:0.9;">Parsyn</a>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

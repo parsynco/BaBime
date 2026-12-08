@@ -1,0 +1,58 @@
+@page "/contact"
+@{
+    ViewData["Title"] = "تماس با ما | InsuHub";
+    ViewData["Description"] = "راه‌های ارتباط با تیم InsuHub.";
+}
+
+<section class="block">
+    <div class="container" style="max-width:52rem;">
+        <div class="section-head reveal">
+            <span class="tag">تماس</span>
+            <h2>تماس با ما</h2>
+            <p>برای دریافت دمو یا طرح پرسش، با ما در ارتباط باشید.</p>
+        </div>
+        <div class="cards reveal" style="margin-bottom:2rem;">
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-envelope"></i></div>
+                <h3>ایمیل</h3>
+                <p><a href="mailto:support@insuhub.ir" style="color:var(--accent-bright);">support@insuhub.ir</a></p>
+            </div>
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-phone"></i></div>
+                <h3>تلفن</h3>
+                <p><a href="tel:+982100000000" style="color:var(--accent-bright);direction:ltr;display:inline-block;">۰۲۱-۰۰۰۰۰۰۰۰</a></p>
+            </div>
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-clock"></i></div>
+                <h3>ساعات پاسخ‌گویی</h3>
+                <p>شنبه تا چهارشنبه، ۹ تا ۱۷</p>
+            </div>
+        </div>
+
+        <div class="reveal" style="padding:2rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--surface);">
+            <h3 style="margin:0 0 1rem;font-size:1.05rem;color:var(--ivory);">ارسال پیام</h3>
+            <form id="contactForm" style="display:flex;flex-direction:column;gap:1rem;">
+                <input type="text" name="name" placeholder="نام و نام خانوادگی" required style="padding:.8rem 1rem;border-radius:.75rem;border:1px solid var(--line);background:var(--bg);color:var(--ivory);font-family:inherit;" />
+                <input type="email" name="email" placeholder="ایمیل" required style="padding:.8rem 1rem;border-radius:.75rem;border:1px solid var(--line);background:var(--bg);color:var(--ivory);font-family:inherit;" />
+                <textarea name="message" rows="4" placeholder="پیام شما" required style="padding:.8rem 1rem;border-radius:.75rem;border:1px solid var(--line);background:var(--bg);color:var(--ivory);font-family:inherit;resize:vertical;"></textarea>
+                <button type="submit" class="btn btn-primary" style="justify-content:center;width:fit-content;"><i class="fa-solid fa-paper-plane"></i> ارسال پیام</button>
+                <p id="contactMsg" style="color:var(--accent-bright);display:none;margin:0;font-size:.9rem;">پیام شما دریافت شد. به زودی پاسخ می‌دهیم.</p>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function(){
+            var f = document.getElementById('contactForm');
+            if (!f) return;
+            f.addEventListener('submit', function(e){
+                e.preventDefault();
+                var m = document.getElementById('contactMsg');
+                if (m) m.style.display = 'block';
+                f.reset();
+            });
+        })();
+    </script>
+}

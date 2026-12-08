@@ -1,0 +1,41 @@
+@page "/status"
+@{
+    ViewData["Title"] = "وضعیت سرویس | InsuHub";
+    ViewData["Description"] = "وضعیت جاری سرویس‌های پلتفرم InsuHub.";
+}
+
+<section class="block">
+    <div class="container" style="max-width:52rem;">
+        <div class="section-head reveal">
+            <span class="tag">وضعیت</span>
+            <h2>وضعیت سرویس</h2>
+            <p>وضعیت عملیاتی سرویس‌های InsuHub.</p>
+        </div>
+
+        <div class="reveal" style="padding:1.25rem 1.5rem;border:1px solid rgba(34,197,94,.25);border-radius:1rem;background:rgba(34,197,94,.06);margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;flex-shrink:0;"></span>
+            <span style="color:var(--ivory);font-size:.95rem;">همه سرویس‌ها فعال و پایدار هستند.</span>
+        </div>
+
+        <div class="reveal" style="display:flex;flex-direction:column;gap:.75rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);">
+                <span style="color:var(--ivory);font-size:.95rem;">وب‌سایت و لندینگ</span>
+                <span style="color:#16a34a;font-size:.85rem;">عملیاتی</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);">
+                <span style="color:var(--ivory);font-size:.95rem;">پنل کارگزاری</span>
+                <span style="color:#16a34a;font-size:.85rem;">عملیاتی</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);">
+                <span style="color:var(--ivory);font-size:.95rem;">موتور استعلام</span>
+                <span style="color:#16a34a;font-size:.85rem;">عملیاتی</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);">
+                <span style="color:var(--ivory);font-size:.95rem;">API</span>
+                <span style="color:#16a34a;font-size:.85rem;">عملیاتی</span>
+            </div>
+        </div>
+
+        <p class="reveal" style="margin-top:1.5rem;color:var(--muted);font-size:.85rem;">در صورت مشاهده اختلال، از طریق <a href="mailto:support@insuhub.ir" style="color:var(--accent-bright);">support@insuhub.ir</a> اطلاع دهید.</p>
+    </div>
+</section>

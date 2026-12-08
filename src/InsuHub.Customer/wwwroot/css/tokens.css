@@ -30,7 +30,7 @@
 
 :root {
   /* Brand - overridable at runtime by tenant */
-  --brand-primary: #0f6f5c;
+  --brand-primary: #697ca2;
   --brand-secondary: #f2b544;
   --brand-primary-hover: color-mix(in srgb, var(--brand-primary) 86%, #000);
   --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 8%, #fff);
@@ -38,9 +38,9 @@
   /* Platform constants (light theme) */
   --brand-50: #ecf8f4;
   --brand-100: #d1eee6;
-  --brand-500: #0f6f5c;
-  --brand-600: #0c5f50;
-  --brand-700: #0a4e42;
+  --brand-500: #697ca2;
+  --brand-600: #4d5675;
+  --brand-700: #3a4260;
 
   /* Surface / text */
   --surface: #ffffff;
