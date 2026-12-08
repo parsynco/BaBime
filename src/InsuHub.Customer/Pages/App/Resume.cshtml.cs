@@ -78,7 +78,7 @@ public sealed class ResumeModel(
             return Page();
         }
         var idempotency = Guid.NewGuid().ToString();
-        var result = await payments.InitiateAsync(TenantCode, customerId, orderId, idempotency, ct);
+        var result = await payments.InitiateAsync(TenantCode, customerId, orderId, idempotency, cancellationToken: ct);
         if (!result.Succeeded || result.Payment is null)
         {
             Error = result.ErrorMessage ?? "اتصال به درگاه پرداخت ممکن نشد.";

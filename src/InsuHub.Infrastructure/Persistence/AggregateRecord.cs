@@ -73,6 +73,8 @@ public static class AggregateRecordTypes
     public const string CorrectiveInvoice = "corrective_invoice";
     public const string MaintenanceJob = "maintenance_job";
     public const string DataSubjectRequest = "data_subject_request";
+    public const string InstallmentPlan = "installment_plan";
+    public const string Installment = "installment";
 }
 
 /// <summary>Durable background job used by the inquiry executor and scheduled maintenance.</summary>

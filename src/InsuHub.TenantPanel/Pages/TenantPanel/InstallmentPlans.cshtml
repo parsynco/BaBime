@@ -1,0 +1,68 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.InstallmentPlansModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "پلن‌های اقساطی";
+    ViewData["Heading"] = "پلن‌های اقساطی کارگزاری";
+}
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">@Model.ErrorMessage</div>
+}
+
+<div class="mb-6 rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-3 text-sm font-semibold">افزودن پلن اقساطی</h2>
+    <form method="post" asp-page-handler="Create" class="grid gap-3 sm:grid-cols-4">
+        <input asp-for="Name" placeholder="نام پلن" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="NumberOfInstallments" type="number" placeholder="تعداد اقساط" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="IntervalDays" type="number" placeholder="فاصله (روز)" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="DownPaymentPercent" type="number" placeholder="پیش‌پرداخت %" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="InterestRatePercent" type="number" placeholder="سود %" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="MinAmount" type="number" placeholder="حداقل مبلغ" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="MaxAmount" type="number" placeholder="حداکثر مبلغ (0=بدون)" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm text-white">ثبت</button>
+    </form>
+</div>
+
+<div class="overflow-x-auto rounded-xl border border-line bg-surface">
+    <table class="min-w-full text-sm">
+        <thead class="bg-surface-muted text-xs text-ink-muted">
+            <tr>
+                <th class="px-4 py-3 text-right">نام</th>
+                <th class="px-4 py-3 text-right">تعداد اقساط</th>
+                <th class="px-4 py-3 text-right">فاصله (روز)</th>
+                <th class="px-4 py-3 text-right">پیش‌پرداخت %</th>
+                <th class="px-4 py-3 text-right">سود %</th>
+                <th class="px-4 py-3 text-right">وضعیت</th>
+                <th class="px-4 py-3 text-right">عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr class="border-t border-line">
+                    <td class="px-4 py-3">@p.Name</td>
+                    <td class="px-4 py-3">@p.NumberOfInstallments</td>
+                    <td class="px-4 py-3">@p.IntervalDays</td>
+                    <td class="px-4 py-3">@p.DownPaymentPercent</td>
+                    <td class="px-4 py-3">@p.InterestRatePercent</td>
+                    <td class="px-4 py-3">@(p.IsActive ? "فعال" : "غیرفعال")</td>
+                    <td class="px-4 py-3">
+                        @if (p.IsActive)
+                        {
+                            <form method="post" asp-page-handler="Deactivate" class="inline">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="text-xs text-red-700">غیرفعال</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+"

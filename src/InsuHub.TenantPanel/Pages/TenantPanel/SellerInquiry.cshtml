@@ -1,0 +1,29 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.SellerInquiryModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "استعلام جدید";
+    ViewData["Heading"] = "ثبت استعلام برای مشتری";
+}
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">@Model.ErrorMessage</div>
+}
+
+<div class="mb-6 rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-3 text-sm font-semibold">ثبت استعلام</h2>
+    <form method="post" asp-page-handler="Create" class="grid gap-3 sm:grid-cols-3">
+        <input asp-for="CustomerId" placeholder="شناسه مشتری (GUID)" class="rounded-lg border border-line px-3 py-2 text-sm" dir="ltr" />
+        <input asp-for="Plate" placeholder="پلاک" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="OwnerNationalId" placeholder="کد ملی مالک" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="BirthDate" placeholder="تاریخ تولد (yyyy-MM-dd)" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="Mobile" placeholder="موبایل" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="PostalCode" placeholder="کد پستی" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm text-white sm:col-span-3">ثبت استعلام</button>
+    </form>
+</div>
+"

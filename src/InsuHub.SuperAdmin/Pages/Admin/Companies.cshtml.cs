@@ -12,6 +12,15 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 [Authorize(Policy = StaffPolicies.PlatformAdmin)]
 public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<InsuranceCompany> PagedCompanies { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<InsuranceCompany>.Empty();
+
     public IReadOnlyList<InsuranceCompany> Companies { get; private set; } = [];
 
     [BindProperty]
@@ -25,9 +34,13 @@ public sealed class CompaniesModel(IPlatformCatalogService catalog) : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         ViewData["Title"] = "شرکت‌های بیمه | مدیریت InsuHub";
         ViewData["Heading"] = "کاتالوگ شرکت‌های بیمه";
-        Companies = await catalog.ListCompaniesAsync(cancellationToken).ConfigureAwait(false);
+        var all = await catalog.ListCompaniesAsync(cancellationToken).ConfigureAwait(false);
+        Companies = all;
+        PagedCompanies = InsuHub.SuperAdmin.Infrastructure.PagedResult<InsuranceCompany>.From(all, CurrentPage, PageSize);
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     }
 

@@ -14,7 +14,7 @@
         </div>
         <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
             <i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i>
-            @Model.Types.Count نوع
+            @Model.PagedTypes.TotalCount نوع
         </span>
     </div>
 
@@ -69,7 +69,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var type in Model.Types)
+                    @foreach (var type in Model.PagedTypes.Items)
                     {
                         <tr>
                             <td class="px-4 py-3 font-mono text-xs" dir="ltr">@type.Code</td>
@@ -110,7 +110,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Types.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedTypes)
+        @if (Model.PagedTypes.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">نوع بیمه‌ای ثبت نشده است.</p>
         }

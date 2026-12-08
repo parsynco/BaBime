@@ -17,17 +17,34 @@
         <div class="flex items-center gap-2">
             <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
                 <i class="fa-solid fa-user-shield text-brand" aria-hidden="true"></i>
-                @Model.Users.Count کاربر
+                @Model.PagedUsers.TotalCount کاربر
             </span>
             @if (Model.CanManage)
             {
-                <a href="/admin/users/invite" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
+                <a href="/admin/users/invite?tenant=@Model.SelectedTenant" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
                     <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                     دعوت کاربر
                 </a>
             }
         </div>
     </div>
+
+    @if (User.IsInRole(InsuHub.Domain.Identity.StaffRoles.PlatformAdmin))
+    {
+        <form method="get" class="flex flex-wrap items-end gap-2 rounded-xl border border-line bg-surface p-3">
+            <div class="flex-1 min-w-[220px]">
+                <label class="mb-1 block text-xs text-ink-muted">انتخاب کارگزاری برای مدیریت کاربران</label>
+                <select name="tenant" class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+                    <option value="">-- انتخاب کنید --</option>
+                    @foreach (var tenant in Model.TenantOptions)
+                    {
+                        <option value="@tenant.Code" selected="@(tenant.Code == Model.SelectedTenant)">@tenant.Branding.DisplayName (@tenant.Code)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm text-white">نمایش</button>
+        </form>
+    }
 
     @if (Model.StatusMessage is not null)
     {
@@ -73,7 +90,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var user in Model.Users)
+                    @foreach (var user in Model.PagedUsers.Items)
                     {
                         var isSelf = user.Id == Model.CurrentUserId;
                         var isPlatformUser = StaffRoles.IsPlatformRole(user.Role);
@@ -112,7 +129,7 @@
                                 else
                                 {
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <form method="post" asp-page-handler="ChangeRole" class="flex items-center gap-1.5">
+                                        <form method="post" asp-page-handler="ChangeRole" asp-route-tenant="@Model.SelectedTenant" class="flex items-center gap-1.5">
                                             <input type="hidden" name="id" value="@user.Id" />
                                             <select name="role" aria-label="نقش @user.DisplayName"
                                                     class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px]">
@@ -129,7 +146,7 @@
 
                                         @if (user.Status == StaffUserStatus.Suspended)
                                         {
-                                            <form method="post" asp-page-handler="Activate">
+                                            <form method="post" asp-page-handler="Activate" asp-route-tenant="@Model.SelectedTenant">
                                                 <input type="hidden" name="id" value="@user.Id" />
                                                 <button type="submit"
                                                         class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px]  text-emerald-700">
@@ -139,7 +156,7 @@
                                         }
                                         else
                                         {
-                                            <form method="post" asp-page-handler="Suspend">
+                                            <form method="post" asp-page-handler="Suspend" asp-route-tenant="@Model.SelectedTenant">
                                                 <input type="hidden" name="id" value="@user.Id" />
                                                 <button type="submit"
                                                         class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px]  text-amber-700">
@@ -148,7 +165,7 @@
                                             </form>
                                         }
 
-                                        <form method="post" asp-page-handler="Delete"
+                                        <form method="post" asp-page-handler="Delete" asp-route-tenant="@Model.SelectedTenant"
                                               onsubmit="return confirm('حذف این کاربر قطعی است. ادامه می‌دهید؟');">
                                             <input type="hidden" name="id" value="@user.Id" />
                                             <button type="submit"
@@ -165,7 +182,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Users.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedUsers)
+        @if (Model.PagedUsers.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">کاربری در این کارگزاری ثبت نشده است.</p>
         }

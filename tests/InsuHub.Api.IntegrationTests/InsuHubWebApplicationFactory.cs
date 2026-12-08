@@ -42,6 +42,10 @@ public class InsuHubWebApplicationFactory : WebApplicationFactory<Program>
                 ["Platform:Staff:1:DisplayName"] = "مدیر کارگزاری نمونه",
                 ["Platform:Staff:1:Role"] = "tenant_admin",
                 ["Platform:Staff:1:TenantCode"] = "demo-broker",
+                ["Platform:Staff:2:Email"] = "admin@insuhub.ir",
+                ["Platform:Staff:2:Password"] = "Parsyn@2030",
+                ["Platform:Staff:2:DisplayName"] = "Super Admin",
+                ["Platform:Staff:2:Role"] = "platform_admin",
             });
         });
 

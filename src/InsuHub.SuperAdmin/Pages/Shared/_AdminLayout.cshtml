@@ -49,8 +49,20 @@
     var panelTitle = isSuperAdminPanel ? "Super Admin" : isTenantPanel ? "پنل کارگزاری" : "مدیریت";
 }
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="light">
 <head>
+    <script nonce="@Context.Items["csp-nonce"]">
+        (function () {
+            try {
+                var stored = localStorage.getItem('insuhub-admin-theme');
+                var theme = stored === 'dark' || stored === 'light'
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.classList.remove('light', 'dark');
+                document.documentElement.classList.add(theme);
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
@@ -286,6 +298,11 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <button type="button" id="admin-theme-toggle"
+                            class="inline-flex size-9 items-center justify-center rounded-lg border border-line text-ink-muted transition hover:text-brand"
+                            title="تغییر تم">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                    </button>
                     <a href="/"
                        class="hidden rounded-lg border border-line px-3 py-2 text-xs  text-ink-muted transition hover:text-brand sm:inline-flex">
                         مشاهده سایت
@@ -337,6 +354,30 @@
         </div>
     </div>
 
+    <script nonce="@Context.Items["csp-nonce"]">
+        (function () {
+            var btn = document.getElementById('admin-theme-toggle');
+            function current() { return document.documentElement.classList.contains('dark') ? 'dark' : 'light'; }
+            function syncIcon() {
+                if (!btn) return;
+                var icon = btn.querySelector('i');
+                if (!icon) return;
+                icon.className = current() === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+            function setTheme(theme) {
+                document.documentElement.classList.remove('light', 'dark');
+                document.documentElement.classList.add(theme);
+                try { localStorage.setItem('insuhub-admin-theme', theme); } catch (e) { /* ignore */ }
+                syncIcon();
+            }
+            syncIcon();
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    setTheme(current() === 'dark' ? 'light' : 'dark');
+                });
+            }
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

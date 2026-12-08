@@ -22,7 +22,7 @@
     }
 
     <section class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-        @foreach (var item in Model.Items)
+        @foreach (var item in Model.PagedItems.Items)
         {
             <form method="post" class="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
                 <input type="hidden" name="key" value="@item.Key" />
@@ -52,5 +52,6 @@
                 </div>
             </form>
         }
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedItems)
     </section>
 </div>

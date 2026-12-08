@@ -39,7 +39,7 @@
         </label>
         <button type="submit" class="rounded-lg border border-line px-4 py-2 text-sm  text-ink hover:bg-surface-muted">اعمال فیلتر</button>
         <a href="/admin/policies" class="text-xs text-brand hover:underline">حذف فیلتر</a>
-        <span class="ms-auto text-xs text-ink-muted">@Model.Items.Count بیمه‌نامه</span>
+        <span class="ms-auto text-xs text-ink-muted">@Model.PagedItems.TotalCount بیمه‌نامه</span>
     </form>
 
     @if (TempData["PolicyMessage"] is string message)
@@ -49,7 +49,8 @@
         </div>
     }
 
-    @if (Model.Items.Count == 0)
+    @await Html.PartialAsync("_Pagination", (object)Model.PagedItems)
+    @if (Model.PagedItems.Items.Count == 0)
     {
         <section class="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-sm text-ink-muted">
             در بازه انتخاب‌شده بیمه‌نامه‌ای ثبت نشده است.
@@ -73,7 +74,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var policy in Model.Items)
+                        @foreach (var policy in Model.PagedItems.Items)
                         {
                             <tr class="border-t border-line">
                                 <td class="px-4 py-3 " dir="ltr">@policy.PolicyNumber</td>

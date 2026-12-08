@@ -1,0 +1,50 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.MyCustomersModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "مشتریان من";
+    ViewData["Heading"] = "مشتریان فروشنده";
+}
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">@Model.ErrorMessage</div>
+}
+
+<div class="mb-6 rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-3 text-sm font-semibold">ثبت مشتری جدید</h2>
+    <form method="post" asp-page-handler="Register" class="grid gap-3 sm:grid-cols-4">
+        <input asp-for="PhoneNumber" placeholder="شماره موبایل" class="rounded-lg border border-line px-3 py-2 text-sm" dir="ltr" />
+        <input asp-for="DisplayName" placeholder="نام" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="Email" type="email" placeholder="ایمیل (اختیاری)" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm text-white">ثبت</button>
+    </form>
+</div>
+
+<div class="overflow-x-auto rounded-xl border border-line bg-surface">
+    <table class="min-w-full text-sm">
+        <thead class="bg-surface-muted text-xs text-ink-muted">
+            <tr>
+                <th class="px-4 py-3 text-right">شماره</th>
+                <th class="px-4 py-3 text-right">نام</th>
+                <th class="px-4 py-3 text-right">ایمیل</th>
+                <th class="px-4 py-3 text-right">تاریخ ثبت</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Items)
+            {
+                <tr class="border-t border-line">
+                    <td class="px-4 py-3" dir="ltr">@c.PhoneNumber</td>
+                    <td class="px-4 py-3">@c.DisplayName</td>
+                    <td class="px-4 py-3">@c.Email</td>
+                    <td class="px-4 py-3">@c.CreatedAt.ToString("yyyy/MM/dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+"

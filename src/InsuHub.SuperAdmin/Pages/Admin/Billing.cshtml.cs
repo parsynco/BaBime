@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Security.Claims;
 using InsuHub.Application.Billing;
 using InsuHub.Application.Tenancy;
@@ -32,6 +32,14 @@ public sealed class BillingModel(
 
     public PlanUsage? Usage { get; private set; }
 
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionInvoice> PagedInvoices { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionInvoice>.Empty();
+
     public IReadOnlyList<SubscriptionInvoice> Invoices { get; private set; } = [];
 
     public TenantReferral? Referral { get; private set; }
@@ -51,6 +59,8 @@ public sealed class BillingModel(
 
     public async Task<IActionResult> OnGetAsync(string code, CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         var tenant = await LoadAsync(code, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
         {
@@ -247,6 +257,7 @@ public sealed class BillingModel(
             };
         Usage = await plans.GetUsageAsync(Tenant.Code, cancellationToken).ConfigureAwait(false);
         Invoices = await invoices.ListAsync(Tenant.Code, cancellationToken).ConfigureAwait(false);
+        PagedInvoices = InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionInvoice>.From(Invoices, CurrentPage, PageSize);
         Referral = await referralCredits.GetForTenantAsync(Tenant.Code, cancellationToken).ConfigureAwait(false);
 
         if (Invoices.Count == 0)

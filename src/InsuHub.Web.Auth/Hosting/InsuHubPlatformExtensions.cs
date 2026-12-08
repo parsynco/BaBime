@@ -151,7 +151,7 @@ public static class InsuHubPlatformExtensions
             options.Conventions.AuthorizeFolder("/Admin");
             options.Conventions.AuthorizeFolder("/Issuer", StaffPolicies.Expert);
             options.Conventions.AuthorizeFolder("/SuperAdmin", StaffPolicies.PlatformAdmin);
-            options.Conventions.AuthorizeFolder("/TenantPanel", StaffPolicies.TenantAdmin);
+            options.Conventions.AuthorizeFolder("/TenantPanel", StaffPolicies.Seller);
             options.Conventions.AllowAnonymousToPage("/Admin/Login");
             options.Conventions.AllowAnonymousToPage("/Admin/LoginOtp");
             options.Conventions.AllowAnonymousToPage("/Admin/LoginTotp");
@@ -253,9 +253,9 @@ public static class InsuHubPlatformExtensions
             context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
             context.Response.Headers["Content-Security-Policy"] =
                 "default-src 'self'; "
-                + $"script-src 'self' 'nonce-{nonce}' https://cdn.tailwindcss.com; "
+                + $"script-src 'self' 'nonce-{nonce}'; "
                 + "style-src 'self' 'unsafe-inline'; "
-                + "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                + "img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; "
                 + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
             await next(context);
         });

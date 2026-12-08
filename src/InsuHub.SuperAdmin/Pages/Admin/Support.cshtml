@@ -110,7 +110,8 @@
             <div class="border-b border-line px-4 py-3 text-sm ">
                 پرونده‌های @Model.SelectedTenant.Branding.DisplayName
             </div>
-            @if (Model.Orders.Count == 0)
+            @await Html.PartialAsync("_Pagination", (object)Model.PagedOrders)
+            @if (Model.PagedOrders.Items.Count == 0)
             {
                 <p class="px-4 py-6 text-sm text-ink-muted">پرونده‌ای با این فیلتر پیدا نشد.</p>
             }
@@ -129,7 +130,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @foreach (var order in Model.Orders)
+                            @foreach (var order in Model.PagedOrders.Items)
                             {
                                 <tr>
                                     <td class="px-4 py-2.5" dir="ltr">@order.OrderNo</td>

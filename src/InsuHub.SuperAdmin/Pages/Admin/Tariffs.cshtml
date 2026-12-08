@@ -51,7 +51,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var tariff in Model.Tariffs)
+                    @foreach (var tariff in Model.PagedTariffs.Items)
                     {
                         <tr data-tariff-id="@tariff.Id">
                             <td class="px-4 py-3">
@@ -84,7 +84,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Tariffs.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedTariffs)
+        @if (Model.PagedTariffs.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">
                 تعرفه‌ای ثبت نشده است؛ نرخ‌گیری با تعرفه adapter (mock) ادامه می‌یابد.

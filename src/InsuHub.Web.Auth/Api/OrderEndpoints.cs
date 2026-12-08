@@ -165,6 +165,7 @@ public static class OrderEndpoints
 
         customer.MapPost("/orders/{orderId}/payments", async (
             string orderId,
+            Guid? installmentPlanId,
             HttpRequest request,
             ClaimsPrincipal user,
             IPaymentService payments,
@@ -176,7 +177,7 @@ public static class OrderEndpoints
             }
 
             var idempotencyKey = request.Headers[IdempotencyHeader].ToString();
-            var result = await payments.InitiateAsync(tenantCode, customerId, orderId, idempotencyKey, ct);
+            var result = await payments.InitiateAsync(tenantCode, customerId, orderId, idempotencyKey, installmentPlanId, ct);
             return result.Succeeded
                 ? Results.Ok(new
                 {

@@ -34,6 +34,8 @@ public sealed class InsuHubDbContext(
 
     public DbSet<Tariff> Tariffs => Set<Tariff>();
 
+    public DbSet<InsuranceCompanyRule> InsuranceCompanyRules => Set<InsuranceCompanyRule>();
+
     public DbSet<RuleSetVersion> RuleSetVersions => Set<RuleSetVersion>();
 
     public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();

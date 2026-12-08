@@ -25,6 +25,14 @@ public sealed partial class SupportModel(
 {
     public IReadOnlyList<Tenant> Tenants { get; private set; } = [];
 
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<Order> PagedOrders { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<Order>.Empty();
+
     public IReadOnlyList<Order> Orders { get; private set; } = [];
 
     public Order? SelectedOrder { get; private set; }
@@ -42,6 +50,8 @@ public sealed partial class SupportModel(
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         ViewData["Title"] = "پشتیبانی خواندنی | مدیریت InsuHub";
         ViewData["Heading"] = "پشتیبانی (فقط مشاهده)";
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
@@ -87,6 +97,7 @@ public sealed partial class SupportModel(
             .OrderByDescending(order => order.UpdatedAt)
             .Take(200)
             .ToArray();
+        PagedOrders = InsuHub.SuperAdmin.Infrastructure.PagedResult<Order>.From(Orders, CurrentPage, PageSize);
 
         await audit.RecordAsync(
             new AuditEntry(

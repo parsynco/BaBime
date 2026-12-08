@@ -12,13 +12,8 @@ public sealed class InMemoryInsuranceCompanyStore : IInsuranceCompanyStore
     public InMemoryInsuranceCompanyStore(TimeProvider timeProvider)
     {
         var now = timeProvider.GetUtcNow();
-        _companies = MockInsurerQuoteSource.CreateDefaults()
-            .Select(source => InsuranceCompany.Create(
-                source.CompanyCode,
-                source.CompanyName,
-                "third_party,body",
-                isActive: true,
-                createdAt: now))
+        _companies = InsuranceCompanySeedData.All
+            .Select(seed => InsuranceCompanySeedData.ToCompany(seed, now))
             .ToList();
     }
 

@@ -95,7 +95,7 @@ public sealed class StaffAuthTests
         var admin = await client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
         Assert.Contains(
-            "ورود کارکنان",
+            "ورود به پنل مدیریت",
             await admin.Content.ReadAsStringAsync(),
             StringComparison.Ordinal);
     }
@@ -119,14 +119,14 @@ public sealed class StaffAuthTests
 
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
         Assert.Contains(
-            "ورود کارکنان",
+            "ورود به پنل مدیریت",
             await logout.Content.ReadAsStringAsync(),
             StringComparison.Ordinal);
 
         var admin = await client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
         Assert.Contains(
-            "ورود کارکنان",
+            "ورود به پنل مدیریت",
             await admin.Content.ReadAsStringAsync(),
             StringComparison.Ordinal);
     }

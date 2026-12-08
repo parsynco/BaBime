@@ -1,0 +1,65 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.SellersModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "مدیریت فروشندگان";
+    ViewData["Heading"] = "فروشندگان کارگزاری";
+}
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">@Model.ErrorMessage</div>
+}
+
+<div class="mb-6 rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-3 text-sm font-semibold">افزودن فروشنده جدید</h2>
+    <form method="post" asp-page-handler="Create" class="grid gap-3 sm:grid-cols-4">
+        <input asp-for="Email" type="email" placeholder="ایمیل" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="DisplayName" placeholder="نام نمایشی" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <input asp-for="Password" type="password" placeholder="رمز عبور" class="rounded-lg border border-line px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm text-white">ثبت</button>
+    </form>
+</div>
+
+<div class="overflow-x-auto rounded-xl border border-line bg-surface">
+    <table class="min-w-full text-sm">
+        <thead class="bg-surface-muted text-xs text-ink-muted">
+            <tr>
+                <th class="px-4 py-3 text-right">ایمیل</th>
+                <th class="px-4 py-3 text-right">نام</th>
+                <th class="px-4 py-3 text-right">وضعیت</th>
+                <th class="px-4 py-3 text-right">عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Items)
+            {
+                <tr class="border-t border-line">
+                    <td class="px-4 py-3" dir="ltr">@s.Email</td>
+                    <td class="px-4 py-3">@s.DisplayName</td>
+                    <td class="px-4 py-3">@s.Status</td>
+                    <td class="px-4 py-3">
+                        @if (s.Status == "suspended")
+                        {
+                            <form method="post" asp-page-handler="Activate" class="inline">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="text-xs text-green-700">فعال‌سازی</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Suspend" class="inline">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="text-xs text-red-700">تعلیق</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+"

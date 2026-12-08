@@ -1,0 +1,1998 @@
+{
+  "version": "1.0",
+  "count": 249,
+  "entries": [
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه حوادث.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه سرقت.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "arman",
+      "company_name": "بیمه آرمان",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آرمان - بیمه عمر.md",
+      "logo_path": "/images/companies/arman.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه حوادث.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه سرقت.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asmari",
+      "company_name": "بیمه آسماری",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسماری - بیمه عمر.md",
+      "logo_path": "/images/companies/asmari.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه حوادث.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه سرقت.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "asia",
+      "company_name": "بیمه آسیا",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه آسیا - بیمه عمر.md",
+      "logo_path": "/images/companies/asia.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه حوادث.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه سرقت.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "alborz",
+      "company_name": "بیمه البرز",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه البرز - بیمه عمر.md",
+      "logo_path": "/images/companies/alborz.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه حوادث.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه سرقت.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran",
+      "company_name": "بیمه ایران",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران - بیمه عمر.md",
+      "logo_path": "/images/companies/iran.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه حوادث.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه سرقت.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "iran-moein",
+      "company_name": "بیمه ایران معین",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ایران معین - بیمه عمر.md",
+      "logo_path": "/images/companies/iran-moein.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه حوادث.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه سرقت.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "taavon",
+      "company_name": "بیمه تعاون",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه تعاون - بیمه عمر.md",
+      "logo_path": "/images/companies/taavon.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه حوادث.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه سرقت.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "tosee",
+      "company_name": "بیمه توسعة",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه توسعة - بیمه عمر.md",
+      "logo_path": "/images/companies/tosee.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه حوادث.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه سرقت.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hafez",
+      "company_name": "بیمه حافظ",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حافظ - بیمه عمر.md",
+      "logo_path": "/images/companies/hafez.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه حوادث.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه سرقت.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "hekmat-saba",
+      "company_name": "بیمه حکمت صبا",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه حکمت صبا - بیمه عمر.md",
+      "logo_path": "/images/companies/hekmat-saba.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه حوادث.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه سرقت.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "dana",
+      "company_name": "بیمه دانا",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دانا - بیمه عمر.md",
+      "logo_path": "/images/companies/dana.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه حوادث.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه سرقت.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "day",
+      "company_name": "بیمه دی",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه دی - بیمه عمر.md",
+      "logo_path": "/images/companies/day.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه حوادث.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه سرقت.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "razi",
+      "company_name": "بیمه رازی",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه رازی - بیمه عمر.md",
+      "logo_path": "/images/companies/razi.png"
+    },
+    {
+      "company_code": "life-agah",
+      "company_name": "بیمه زندگی آگاه",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی آگاه - بیمه عمر.md",
+      "logo_path": "/images/companies/life-agah.png"
+    },
+    {
+      "company_code": "life-baran",
+      "company_name": "بیمه زندگی باران",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی باران - بیمه عمر.md",
+      "logo_path": "/images/companies/life-baran.png"
+    },
+    {
+      "company_code": "life-khavarmianeh",
+      "company_name": "بیمه زندگی خاورمیانه",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی خاورمیانه - بیمه عمر.md",
+      "logo_path": "/images/companies/life-khavarmianeh.png"
+    },
+    {
+      "company_code": "life-mofid",
+      "company_name": "بیمه زندگی مفید",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی مفید - بیمه عمر.md",
+      "logo_path": "/images/companies/life-mofid.png"
+    },
+    {
+      "company_code": "life-hamrez",
+      "company_name": "بیمه زندگی هامرز",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی هامرز - بیمه عمر.md",
+      "logo_path": "/images/companies/life-hamrez.png"
+    },
+    {
+      "company_code": "life-karizma",
+      "company_name": "بیمه زندگی کاریزما",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه زندگی کاریزما - بیمه عمر.md",
+      "logo_path": "/images/companies/life-karizma.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه حوادث.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه سرقت.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "saman",
+      "company_name": "بیمه سامان",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سامان - بیمه عمر.md",
+      "logo_path": "/images/companies/saman.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه حوادث.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه سرقت.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sarmad",
+      "company_name": "بیمه سرمد",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سرمد - بیمه عمر.md",
+      "logo_path": "/images/companies/sarmad.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه حوادث.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه سرقت.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "sina",
+      "company_name": "بیمه سینا",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه سینا - بیمه عمر.md",
+      "logo_path": "/images/companies/sina.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه حوادث.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه سرقت.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "ma",
+      "company_name": "بیمه ما",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ما - بیمه عمر.md",
+      "logo_path": "/images/companies/ma.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه حوادث.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه سرقت.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "moallem",
+      "company_name": "بیمه معلم",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه معلم - بیمه عمر.md",
+      "logo_path": "/images/companies/moallem.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه حوادث.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه سرقت.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mellat",
+      "company_name": "بیمه ملت",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه ملت - بیمه عمر.md",
+      "logo_path": "/images/companies/mellat.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه حوادث.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه سرقت.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "mihan",
+      "company_name": "بیمه میهن",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه میهن - بیمه عمر.md",
+      "logo_path": "/images/companies/mihan.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه حوادث.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه سرقت.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "novin",
+      "company_name": "بیمه نوین",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه نوین - بیمه عمر.md",
+      "logo_path": "/images/companies/novin.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه حوادث.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه سرقت.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "hooshmand-farda",
+      "company_name": "بیمه هوشمند فردا",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه هوشمند فردا - بیمه عمر.md",
+      "logo_path": "/images/companies/hooshmand-farda.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه حوادث.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه سرقت.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "parsian",
+      "company_name": "بیمه پارسیان",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پارسیان - بیمه عمر.md",
+      "logo_path": "/images/companies/parsian.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه حوادث.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه سرقت.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pasargad",
+      "company_name": "بیمه پاسارگاد",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پاسارگاد - بیمه عمر.md",
+      "logo_path": "/images/companies/pasargad.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه حوادث.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه سرقت.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "pardis",
+      "company_name": "بیمه پردیس",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه پردیس - بیمه عمر.md",
+      "logo_path": "/images/companies/pardis.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه حوادث.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه سرقت.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "karafarin",
+      "company_name": "بیمه کارآفرین",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کارآفرین - بیمه عمر.md",
+      "logo_path": "/images/companies/karafarin.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "fire",
+      "insurance_type_fa": "بیمه آتش‌سوزی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه آتش‌سوزی.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "body",
+      "insurance_type_fa": "بیمه بدنه خودرو",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه بدنه خودرو.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "supp_individual",
+      "insurance_type_fa": "بیمه تکمیلی انفرادی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه تکمیلی انفرادی.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "supp_health",
+      "insurance_type_fa": "بیمه تکمیلی درمان",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه تکمیلی درمان.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "supp_group",
+      "insurance_type_fa": "بیمه تکمیلی گروهی",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه تکمیلی گروهی.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "accident",
+      "insurance_type_fa": "بیمه حوادث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه حوادث.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "theft",
+      "insurance_type_fa": "بیمه سرقت",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه سرقت.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "third_party",
+      "insurance_type_fa": "بیمه شخص ثالث",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه شخص ثالث.md",
+      "logo_path": "/images/companies/kowsar.png"
+    },
+    {
+      "company_code": "kowsar",
+      "company_name": "بیمه کوثر",
+      "insurance_type": "life",
+      "insurance_type_fa": "بیمه عمر",
+      "rule_file": "docs/R&D/InsuranceRules/بیمه کوثر - بیمه عمر.md",
+      "logo_path": "/images/companies/kowsar.png"
+    }
+  ]
+}

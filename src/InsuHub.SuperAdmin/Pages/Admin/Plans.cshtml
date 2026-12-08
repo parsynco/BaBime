@@ -17,7 +17,7 @@
         <div class="flex items-center gap-2">
             <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
                 <i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i>
-                @Model.Plans.Count پلن · @Model.Subscriptions.Count اشتراک
+                @Model.PagedPlans.TotalCount پلن · @Model.PagedSubscriptions.TotalCount اشتراک
             </span>
             <a href="/admin/plans/create" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -52,7 +52,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var plan in Model.Plans)
+                    @foreach (var plan in Model.PagedPlans.Items)
                     {
                         <tr data-plan-code="@plan.Code">
                             <td class="px-4 py-3 align-top">
@@ -160,7 +160,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Plans.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedPlans)
+        @if (Model.PagedPlans.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">پلنی ثبت نشده است.</p>
         }
@@ -224,7 +225,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var subscription in Model.Subscriptions)
+                    @foreach (var subscription in Model.PagedSubscriptions.Items)
                     {
                         <tr>
                             <td class="px-4 py-3">
@@ -238,7 +239,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Subscriptions.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedSubscriptions)
+        @if (Model.PagedSubscriptions.Items.Count == 0)
         {
             <p class="px-4 py-6 text-center text-sm text-ink-muted">هنوز اشتراکی ثبت نشده است.</p>
         }

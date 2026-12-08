@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\InsuHub.Domain\InsuHub.Domain.csproj" />
+    <ProjectReference Include="..\..\src\InsuHub.Infrastructure\InsuHub.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

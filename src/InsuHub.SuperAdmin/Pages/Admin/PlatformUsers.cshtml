@@ -15,7 +15,7 @@
         </div>
         <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
             <i class="fa-solid fa-user-shield text-brand" aria-hidden="true"></i>
-            @Model.Users.Count حساب
+            @Model.PagedUsers.TotalCount حساب
         </span>
     </div>
 
@@ -91,7 +91,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var user in Model.Users)
+                    @foreach (var user in Model.PagedUsers.Items)
                     {
                         var isSelf = user.Id == Model.CurrentUserId;
                         var statusLabel = user.Status switch
@@ -165,7 +165,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Users.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedUsers)
+        @if (Model.PagedUsers.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">حساب پلتفرمی ثبت نشده است.</p>
         }

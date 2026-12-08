@@ -17,6 +17,14 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 [Authorize(Policy = StaffPolicies.PlatformAdmin)]
 public sealed class PlatformUsersModel(IPlatformUserService platformUsers) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser> PagedUsers { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser>.Empty();
+
     public IReadOnlyList<StaffUser> Users { get; private set; } = [];
 
     public IReadOnlyList<SelectListItem> RoleOptions { get; } =
@@ -38,6 +46,8 @@ public sealed class PlatformUsersModel(IPlatformUserService platformUsers) : Pag
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         SetPageState();
         await LoadAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -114,8 +124,11 @@ public sealed class PlatformUsersModel(IPlatformUserService platformUsers) : Pag
         return Page();
     }
 
-    private async Task LoadAsync(CancellationToken cancellationToken) =>
+    private async Task LoadAsync(CancellationToken cancellationToken)
+    {
         Users = await platformUsers.ListAsync(cancellationToken).ConfigureAwait(false);
+        PagedUsers = InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser>.From(Users, CurrentPage, PageSize);
+    }
 
     private void SetPageState()
     {

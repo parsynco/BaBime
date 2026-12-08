@@ -13,6 +13,8 @@ public static class StaffPolicies
 
     public const string Expert = "expert";
 
+    public const string Seller = "seller";
+
     public const string Finance = "finance";
 
     public const string Support = "support";
@@ -37,6 +39,13 @@ public static class StaffPolicies
             policy => policy.RequireRole(
                 StaffRoles.IssuanceExpert,
                 StaffRoles.IssuanceSupervisor,
+                StaffRoles.TenantAdmin,
+                StaffRoles.PlatformAdmin));
+
+        options.AddPolicy(
+            Seller,
+            policy => policy.RequireRole(
+                StaffRoles.Seller,
                 StaffRoles.TenantAdmin,
                 StaffRoles.PlatformAdmin));
         options.AddPolicy(

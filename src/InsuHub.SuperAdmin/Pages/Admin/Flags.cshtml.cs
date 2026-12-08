@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using InsuHub.Application.Common;
 using InsuHub.Application.Platform;
 using InsuHub.Web.Auth;
@@ -12,12 +12,22 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 [Authorize(Policy = StaffPolicies.TenantAdmin)]
 public sealed class FlagsModel(IFeatureFlagService flags, ITenantContext tenantContext) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<FeatureFlag> PagedItems { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<FeatureFlag>.Empty();
+
     public IReadOnlyList<FeatureFlag> Items { get; private set; } = [];
 
     public string? StatusMessage { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         if (tenantContext.TenantCode is not { } tenantCode)
         {
             return NotFound();
@@ -49,6 +59,9 @@ public sealed class FlagsModel(IFeatureFlagService flags, ITenantContext tenantC
         return Page();
     }
 
-    private async Task LoadAsync(string tenantCode, CancellationToken cancellationToken) =>
+    private async Task LoadAsync(string tenantCode, CancellationToken cancellationToken)
+    {
         Items = await flags.ListAsync(tenantCode, cancellationToken).ConfigureAwait(false);
+        PagedItems = InsuHub.SuperAdmin.Infrastructure.PagedResult<FeatureFlag>.From(Items, CurrentPage, PageSize);
+    }
 }

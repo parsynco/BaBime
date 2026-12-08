@@ -253,6 +253,7 @@ public interface IPaymentService
         Guid customerId,
         string orderId,
         string idempotencyKey,
+        Guid? installmentPlanId = null,
         CancellationToken cancellationToken = default);
 
     Task<PaymentCallbackResult> HandleCallbackAsync(PaymentCallbackCommand command, CancellationToken cancellationToken = default);

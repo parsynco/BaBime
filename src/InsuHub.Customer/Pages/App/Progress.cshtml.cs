@@ -62,7 +62,7 @@ public sealed class ProgressModel(
             return RedirectToPage(new { inquiryId = InquiryId, tenantCode = TenantCode, error = "سفارش نامعتبر است." });
         }
         var idempotency = Guid.NewGuid().ToString();
-        var result = await payments.InitiateAsync(TenantCode, Guid.Empty, orderId, idempotency, ct);
+        var result = await payments.InitiateAsync(TenantCode, Guid.Empty, orderId, idempotency, cancellationToken: ct);
         if (!result.Succeeded || result.Payment is null)
         {
             return RedirectToPage(new { inquiryId = InquiryId, tenantCode = TenantCode, orderId = orderId, error = result.ErrorMessage ?? "اتصال به درگاه پرداخت ممکن نشد." });

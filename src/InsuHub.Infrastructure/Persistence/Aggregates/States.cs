@@ -359,6 +359,8 @@ internal sealed class CustomerUserState
 
     public bool IsActive { get; set; } = true;
 
+    public Guid? SellerId { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? LastLoginAt { get; set; }
@@ -668,4 +670,35 @@ internal sealed class DataSubjectRequestState
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; }
     public string? ProcessedBy { get; set; }
+}
+
+internal sealed class InstallmentPlanState
+{
+    public Guid Id { get; set; }
+    public string TenantCode { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public int NumberOfInstallments { get; set; }
+    public int IntervalDays { get; set; }
+    public int DownPaymentPercent { get; set; }
+    public int InterestRatePercent { get; set; }
+    public long MinAmount { get; set; }
+    public long MaxAmount { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+internal sealed class InstallmentState
+{
+    public Guid Id { get; set; }
+    public string TenantCode { get; set; } = string.Empty;
+    public Guid PlanId { get; set; }
+    public string OrderId { get; set; } = string.Empty;
+    public int Number { get; set; }
+    public DateTimeOffset DueDate { get; set; }
+    public long Amount { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTimeOffset? PaidAt { get; set; }
+    public string? ReferenceId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }

@@ -1,4 +1,4 @@
-using InsuHub.Application.Common;
+﻿using InsuHub.Application.Common;
 using InsuHub.Application.Notifications;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authorization;
@@ -11,6 +11,14 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 [Authorize(Policy = StaffPolicies.TenantAdmin)]
 public sealed class SmsBlocklistModel(ISmsBlocklist blocklist, ITenantContext tenantContext) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<SmsBlocklistEntry> PagedItems { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<SmsBlocklistEntry>.Empty();
+
     public IReadOnlyList<SmsBlocklistEntry> Items { get; private set; } = [];
 
     public string? StatusMessage { get; private set; }
@@ -25,6 +33,8 @@ public sealed class SmsBlocklistModel(ISmsBlocklist blocklist, ITenantContext te
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         if (tenantContext.TenantCode is not { } tenantCode)
         {
             return NotFound();
@@ -75,6 +85,7 @@ public sealed class SmsBlocklistModel(ISmsBlocklist blocklist, ITenantContext te
     private async Task LoadAsync(string tenantCode, CancellationToken cancellationToken)
     {
         Items = await blocklist.ListAsync(tenantCode, cancellationToken).ConfigureAwait(false);
+        PagedItems = InsuHub.SuperAdmin.Infrastructure.PagedResult<SmsBlocklistEntry>.From(Items, CurrentPage, PageSize);
         ViewData["Title"] = "عدم دریافت پیامک | InsuHub";
         ViewData["Heading"] = "فهرست عدم دریافت پیامک";
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";

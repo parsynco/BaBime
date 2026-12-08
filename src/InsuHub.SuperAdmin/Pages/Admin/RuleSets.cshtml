@@ -17,7 +17,7 @@
         <div class="flex items-center gap-2">
             <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
                 <i class="fa-solid fa-scale-balanced text-brand" aria-hidden="true"></i>
-                @Model.Versions.Count نسخه
+                @Model.PagedVersions.TotalCount نسخه
             </span>
             <a href="/admin/rulesets/create" class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm text-white transition hover:bg-brand-700">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -53,7 +53,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var version in Model.Versions)
+                    @foreach (var version in Model.PagedVersions.Items)
                     {
                         <tr data-ruleset="@version.Code" data-ruleset-version="@version.Version">
                             <td class="px-4 py-3">
@@ -84,6 +84,7 @@
                 </tbody>
             </table>
         </div>
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedVersions)
     </section>
 
     <section class="rounded-2xl border border-line bg-surface">

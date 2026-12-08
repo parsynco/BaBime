@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using InsuHub.Application.Common;
 using InsuHub.Application.Identity;
+using InsuHub.Application.Tenancy;
 using InsuHub.Domain.Identity;
+using InsuHub.Domain.Tenancy;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,8 +22,24 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 public sealed class UsersModel(
     ITenantUserService tenantUsers,
     IStaffDirectory staff,
+    ITenantDirectory tenants,
     ITenantContext tenantContext) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    [BindProperty(SupportsGet = true, Name = "tenant")]
+    public string? SelectedTenant { get; set; }
+
+    public IReadOnlyList<Tenant> TenantOptions { get; private set; } = [];
+
+    private readonly ITenantDirectory _tenants = tenants;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser> PagedUsers { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser>.Empty();
+
     public IReadOnlyList<StaffUser> Users { get; private set; } = [];
 
     public IReadOnlyList<SelectListItem> RoleOptions { get; } = TenantStaffRoles.Assignable
@@ -45,6 +63,13 @@ public sealed class UsersModel(
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
+        await ResolveTenantAsync(cancellationToken).ConfigureAwait(false);
+        if (User.IsInRole(StaffRoles.PlatformAdmin))
+        {
+            TenantOptions = await _tenants.ListAsync(cancellationToken).ConfigureAwait(false);
+        }
         SetPageState();
         await LoadAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -144,9 +169,35 @@ public sealed class UsersModel(
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        Users = CanManage
-            ? await tenantUsers.ListAsync(TenantCode!, cancellationToken).ConfigureAwait(false)
-            : await staff.ListAsync(cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(TenantCode))
+        {
+            Users = await staff.ListAsync(cancellationToken).ConfigureAwait(false);
+            PagedUsers = InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser>.From(Users, CurrentPage, PageSize);
+            return;
+        }
+
+        Users = await tenantUsers.ListAsync(TenantCode, cancellationToken).ConfigureAwait(false);
+        PagedUsers = InsuHub.SuperAdmin.Infrastructure.PagedResult<StaffUser>.From(Users, CurrentPage, PageSize);
+    }
+
+    private async Task ResolveTenantAsync(CancellationToken cancellationToken)
+    {
+        if (!User.IsInRole(StaffRoles.PlatformAdmin))
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(SelectedTenant))
+        {
+            return;
+        }
+
+        var code = Tenant.NormalizeCode(SelectedTenant);
+        if (await _tenants.FindByCodeAsync(code, cancellationToken).ConfigureAwait(false) is null)
+        {
+            ErrorMessage = "کارگزاری انتخاب‌شده یافت نشد.";
+            SelectedTenant = null;
+        }
     }
 
     private void SetPageState()
@@ -154,10 +205,19 @@ public sealed class UsersModel(
         ViewData["Title"] = "کاربران کارگزاری | مدیریت InsuHub";
         ViewData["Heading"] = "کاربران";
 
-        TenantCode = tenantContext.TenantCode;
-        CanManage = !tenantContext.IsPlatformAdmin
-            && !string.IsNullOrWhiteSpace(TenantCode)
-            && User.IsInRole(StaffRoles.TenantAdmin);
+        if (User.IsInRole(StaffRoles.PlatformAdmin))
+        {
+            TenantCode = string.IsNullOrWhiteSpace(SelectedTenant)
+                ? null
+                : Tenant.NormalizeCode(SelectedTenant);
+            CanManage = !string.IsNullOrWhiteSpace(TenantCode);
+        }
+        else
+        {
+            TenantCode = tenantContext.TenantCode;
+            CanManage = !string.IsNullOrWhiteSpace(TenantCode)
+                && User.IsInRole(StaffRoles.TenantAdmin);
+        }
         CurrentUserId = tenantContext.UserId ?? Guid.Empty;
 
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";

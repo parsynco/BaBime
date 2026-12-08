@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using InsuHub.Application.Policies;
+using InsuHub.Domain.Billing;
 using InsuHub.Domain.DiscountTransfers;
 using InsuHub.Domain.Identity;
 using InsuHub.Domain.Inquiries;
@@ -627,6 +628,7 @@ internal static class AggregateMappings
             Email = user.Email,
             DisplayName = user.DisplayName,
             IsActive = user.IsActive,
+            SellerId = user.SellerId,
             CreatedAt = user.CreatedAt,
             LastLoginAt = user.LastLoginAt,
         };
@@ -657,6 +659,7 @@ internal static class AggregateMappings
             Email = state.Email,
             DisplayName = state.DisplayName,
             IsActive = state.IsActive,
+            SellerId = state.SellerId,
             CreatedAt = state.CreatedAt,
             LastLoginAt = state.LastLoginAt,
         };
@@ -1119,5 +1122,105 @@ internal static class AggregateMappings
     {
         ArgumentNullException.ThrowIfNull(record);
         return Deserialize<ApiKeyState>(record.Payload);
+    }
+
+    public static AggregateRecord ToRecord(InstallmentPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var state = new InstallmentPlanState
+        {
+            Id = plan.Id,
+            TenantCode = plan.TenantCode,
+            Name = plan.Name,
+            NumberOfInstallments = plan.NumberOfInstallments,
+            IntervalDays = plan.IntervalDays,
+            DownPaymentPercent = plan.DownPaymentPercent,
+            InterestRatePercent = plan.InterestRatePercent,
+            MinAmount = plan.MinAmount,
+            MaxAmount = plan.MaxAmount,
+            IsActive = plan.IsActive,
+            CreatedAt = plan.CreatedAt,
+            UpdatedAt = plan.UpdatedAt,
+        };
+        return new AggregateRecord
+        {
+            TenantCode = plan.TenantCode,
+            RecordType = AggregateRecordTypes.InstallmentPlan,
+            RecordId = plan.Id,
+            Status = plan.IsActive ? "active" : "inactive",
+            NaturalKey = plan.Name,
+            CreatedAt = plan.CreatedAt,
+            UpdatedAt = plan.UpdatedAt,
+            Payload = Serialize(state),
+        };
+    }
+
+    public static InstallmentPlan ToInstallmentPlan(AggregateRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var state = Deserialize<InstallmentPlanState>(record.Payload);
+        return InstallmentPlan.Restore(
+            state.Id,
+            state.TenantCode,
+            state.Name,
+            state.NumberOfInstallments,
+            state.IntervalDays,
+            state.DownPaymentPercent,
+            state.InterestRatePercent,
+            state.MinAmount,
+            state.MaxAmount,
+            state.IsActive,
+            state.CreatedAt,
+            state.UpdatedAt);
+    }
+
+    public static AggregateRecord ToRecord(Installment installment)
+    {
+        ArgumentNullException.ThrowIfNull(installment);
+        var state = new InstallmentState
+        {
+            Id = installment.Id,
+            TenantCode = installment.TenantCode,
+            PlanId = installment.PlanId,
+            OrderId = installment.OrderId,
+            Number = installment.Number,
+            DueDate = installment.DueDate,
+            Amount = installment.Amount,
+            Status = installment.Status.ToString(),
+            PaidAt = installment.PaidAt,
+            ReferenceId = installment.ReferenceId,
+            CreatedAt = installment.CreatedAt,
+        };
+        return new AggregateRecord
+        {
+            TenantCode = installment.TenantCode,
+            RecordType = AggregateRecordTypes.Installment,
+            RecordId = installment.Id,
+            ParentId = AggregateMappings.StableId(installment.OrderId),
+            Status = installment.Status.ToString(),
+            Scope = installment.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            CreatedAt = installment.CreatedAt,
+            UpdatedAt = installment.PaidAt ?? installment.CreatedAt,
+            Payload = Serialize(state),
+        };
+    }
+
+    public static Installment ToInstallment(AggregateRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var state = Deserialize<InstallmentState>(record.Payload);
+        var status = Enum.TryParse<InstallmentStatus>(state.Status, true, out var parsed) ? parsed : InstallmentStatus.Pending;
+        return Installment.Restore(
+            state.Id,
+            state.TenantCode,
+            state.PlanId,
+            state.OrderId,
+            state.Number,
+            state.DueDate,
+            state.Amount,
+            status,
+            state.PaidAt,
+            state.ReferenceId,
+            state.CreatedAt);
     }
 }

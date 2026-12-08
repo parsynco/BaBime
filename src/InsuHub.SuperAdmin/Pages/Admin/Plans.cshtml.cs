@@ -17,6 +17,18 @@ public sealed class PlansModel(
     IPlanService plans,
     ITenantDirectory tenants) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+    [BindProperty(SupportsGet = true, Name = "subsPage")]
+    public int SubsPage { get; set; } = 1;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionPlan> PagedPlans { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionPlan>.Empty();
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<TenantSubscriptionRow> PagedSubscriptions { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<TenantSubscriptionRow>.Empty();
+
     public IReadOnlyList<SubscriptionPlan> Plans { get; private set; } = [];
 
     public IReadOnlyList<Tenant> Tenants { get; private set; } = [];
@@ -34,6 +46,8 @@ public sealed class PlansModel(
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         ViewData["Title"] = "پلن‌ها و اشتراک | مدیریت InsuHub";
         ViewData["Heading"] = "پلن‌ها و اشتراک";
         await LoadAsync(cancellationToken).ConfigureAwait(false);
@@ -131,6 +145,7 @@ public sealed class PlansModel(
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
         Plans = await plans.ListPlansAsync(cancellationToken).ConfigureAwait(false);
+        PagedPlans = InsuHub.SuperAdmin.Infrastructure.PagedResult<SubscriptionPlan>.From(Plans, CurrentPage, PageSize);
         Tenants = await tenants.ListAsync(cancellationToken).ConfigureAwait(false);
         var subscriptions = await plans.ListSubscriptionsAsync(cancellationToken).ConfigureAwait(false);
         var tenantNames = Tenants.ToDictionary(
@@ -139,7 +154,7 @@ public sealed class PlansModel(
             StringComparer.Ordinal);
         var planNames = Plans.ToDictionary(plan => plan.Code, plan => plan.Name, StringComparer.Ordinal);
 
-        Subscriptions = subscriptions
+        var subsList = subscriptions
             .Select(subscription => new TenantSubscriptionRow(
                 subscription.TenantCode,
                 tenantNames.GetValueOrDefault(subscription.TenantCode, subscription.TenantCode),
@@ -147,7 +162,9 @@ public sealed class PlansModel(
                 planNames.GetValueOrDefault(subscription.PlanCode, subscription.PlanCode),
                 BillingPeriods.DisplayName(subscription.BillingPeriod),
                 subscription.StartedAt))
-            .ToArray();
+            .ToList();
+        Subscriptions = subsList;
+        PagedSubscriptions = InsuHub.SuperAdmin.Infrastructure.PagedResult<TenantSubscriptionRow>.From(subsList, SubsPage, PageSize);
     }
 
     private void SetResult(PlanResult result, string success)

@@ -26,7 +26,7 @@
         </div>
         <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink-muted">
             <i class="fa-solid fa-file-invoice-dollar text-brand" aria-hidden="true"></i>
-            @Model.Invoices.Count صورتحساب
+            @Model.PagedInvoices.TotalCount صورتحساب
         </span>
     </div>
 
@@ -226,14 +226,15 @@
             <div class="border-b border-line px-4 py-4 sm:px-5">
                 <h2 class="text-sm ">صورتحساب‌های صادرشده</h2>
             </div>
-            @if (Model.Invoices.Count == 0)
+            @await Html.PartialAsync("_Pagination", (object)Model.PagedInvoices)
+            @if (Model.PagedInvoices.Items.Count == 0)
             {
                 <p class="px-4 py-8 text-center text-sm text-ink-muted">هنوز صورتحسابی صادر نشده است.</p>
             }
             else
             {
                 <ul class="divide-y divide-line">
-                    @foreach (var invoice in Model.Invoices)
+                    @foreach (var invoice in Model.PagedInvoices.Items)
                     {
                         <li data-invoice-no="@invoice.InvoiceNo" data-invoice-total="@invoice.TotalAmount">
                             <details class="group">

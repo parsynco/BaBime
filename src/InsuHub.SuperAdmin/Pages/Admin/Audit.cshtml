@@ -86,7 +86,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var record in Model.Records)
+                    @foreach (var record in Model.PagedRecords.Items)
                     {
                         <tr>
                             <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-muted" dir="ltr">
@@ -110,7 +110,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Records.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedRecords)
+        @if (Model.PagedRecords.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">
                 رویدادی با این فیلتر ثبت نشده است.

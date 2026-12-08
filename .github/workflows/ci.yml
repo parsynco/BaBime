@@ -46,7 +46,7 @@ jobs:
       - name: Smoke build panel projects
         run: |
           set -euo pipefail
-          for p in InsuHub.SuperAdmin InsuHub.TenantPanel InsuHub.Issuer InsuHub.Customer InsuHub.Core.Client InsuHub.Web.Auth InsuHub.SuperAdmin.Host InsuHub.Tenant.Host InsuHub.Issuer.Host InsuHub.Customer.Host; do
+          for p in InsuHub.SuperAdmin InsuHub.TenantPanel InsuHub.Issuer InsuHub.Customer InsuHub.Core.Client InsuHub.Web.Auth; do
             dotnet build src/$p/$p.csproj --no-restore -c Release
           done
 

@@ -634,6 +634,123 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.ToTable("insurance_companies", (string)null);
                 });
 
+            modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceCompanyRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CoefficientVectorJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasColumnName("coefficient_vector_json");
+
+                    b.Property<decimal?>("CommissionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("commission_percent");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("DefaultLeviesAmount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("default_levies_amount");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<string>("FormulaCode")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("formula_code");
+
+                    b.Property<string>("InsuranceTypeCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("insurance_type_code");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<decimal?>("MaxDiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("max_discount_percent");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParametersJson")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("parameters_json");
+
+                    b.Property<long?>("PremiumBase")
+                        .HasColumnType("bigint")
+                        .HasColumnName("premium_base");
+
+                    b.Property<string>("RuleCode")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("rule_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InsuranceTypeCode");
+
+                    b.HasIndex("CompanyCode", "InsuranceTypeCode", "IsActive")
+                        .HasDatabaseName("ix_insurance_company_rules_active");
+
+                    b.HasIndex("CompanyCode", "InsuranceTypeCode", "RuleCode", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_insurance_company_rules_key");
+
+                    b.ToTable("insurance_company_rules", (string)null);
+                });
+
             modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceType", b =>
                 {
                     b.Property<string>("Code")
@@ -1161,6 +1278,21 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .WithMany()
                         .HasForeignKey("TenantCode")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceCompanyRule", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Pricing.InsuranceCompany", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InsuHub.Domain.Pricing.InsuranceType", null)
+                        .WithMany()
+                        .HasForeignKey("InsuranceTypeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("InsuHub.Domain.Pricing.Tariff", b =>

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using InsuHub.Application.Common;
 using InsuHub.Application.Policies;
@@ -25,6 +25,14 @@ public sealed class PoliciesModel(
 {
     public Tenant? Tenant { get; private set; }
 
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<Policy> PagedItems { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<Policy>.Empty();
+
     public IReadOnlyList<Policy> Items { get; private set; } = [];
 
     [BindProperty(SupportsGet = true)]
@@ -50,6 +58,8 @@ public sealed class PoliciesModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         var code = tenantContext.TenantCode;
         if (string.IsNullOrWhiteSpace(code))
         {
@@ -64,6 +74,7 @@ public sealed class PoliciesModel(
         }
 
         Items = await policies.ListForTenantAsync(code, From, To, cancellationToken).ConfigureAwait(false);
+        PagedItems = InsuHub.SuperAdmin.Infrastructure.PagedResult<Policy>.From(Items, CurrentPage, PageSize);
 
         ViewData["Title"] = $"آرشیو بیمه‌نامه‌های {Tenant.Branding.DisplayName} | InsuHub";
         ViewData["Heading"] = "آرشیو بیمه‌نامه‌ها";

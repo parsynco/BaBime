@@ -51,14 +51,14 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var company in Model.Companies)
+                    @foreach (var company in Model.PagedCompanies.Items)
                     {
                         <tr data-company-code="@company.Code">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
                                     {
-                                        <img src="@company.LogoUrl" alt="@company.Name" class="h-9 w-9 rounded-xl border border-line bg-surface-muted object-contain p-1" />
+                                        <img src="@company.LogoUrl" alt="@company.Name" width="36" height="36" style="width:36px;height:36px;max-width:36px;max-height:36px;" class="rounded-xl border border-line bg-surface-muted object-contain p-1" />
                                     }
                                     <div>
                                         <p class="">@company.Name</p>
@@ -113,7 +113,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Companies.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedCompanies)
+        @if (Model.PagedCompanies.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">شرکتی در کاتالوگ ثبت نشده است.</p>
         }

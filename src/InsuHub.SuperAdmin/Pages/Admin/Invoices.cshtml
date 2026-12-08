@@ -14,7 +14,8 @@
         </p>
     </div>
 
-    @if (Model.Items.Count == 0)
+    @await Html.PartialAsync("_Pagination", (object)Model.PagedItems)
+    @if (Model.PagedItems.Items.Count == 0)
     {
         <section class="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-sm text-ink-muted">
             هنوز صورتحسابی برای این کارگزاری صادر نشده است.
@@ -35,7 +36,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var invoice in Model.Items)
+                        @foreach (var invoice in Model.PagedItems.Items)
                         {
                             <tr class="border-t border-line">
                                 <td class="px-4 py-3 " dir="ltr">@invoice.InvoiceNo</td>

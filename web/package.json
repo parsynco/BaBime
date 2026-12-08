@@ -4,8 +4,9 @@
   "private": true,
   "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "build": "pnpm run css:razor && pnpm run sync:razor",
+    "build": "pnpm run css:razor && pnpm run css:superadmin && pnpm run sync:razor",
     "css:razor": "tailwindcss -c tailwind.razor.cjs -i razor.css -o ../src/InsuHub.Core/wwwroot/css/site.css --minify",
+    "css:superadmin": "tailwindcss -c tailwind.superadmin.cjs -i superadmin.css -o ../src/InsuHub.SuperAdmin/wwwroot/css/tailwind.css --minify",
     "sync:razor": "node scripts/sync-razor.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint"

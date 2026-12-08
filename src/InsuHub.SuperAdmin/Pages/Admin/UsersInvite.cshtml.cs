@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using InsuHub.Application.Common;
 using InsuHub.Application.Identity;
+using InsuHub.Application.Tenancy;
 using InsuHub.Domain.Identity;
+using InsuHub.Domain.Tenancy;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +15,15 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 [Authorize(Policy = StaffPolicies.TenantAdmin)]
 public sealed class UsersInviteModel(
     ITenantUserService tenantUsers,
+    ITenantDirectory tenants,
     ITenantContext tenantContext) : PageModel
 {
     public IReadOnlyList<SelectListItem> RoleOptions { get; } = TenantStaffRoles.Assignable
         .Select(role => new SelectListItem(StaffRoles.DisplayName(role), role))
         .ToArray();
+
+    [BindProperty(SupportsGet = true, Name = "tenant")]
+    public string? SelectedTenant { get; set; }
 
     public string? TenantCode { get; private set; }
 
@@ -25,6 +31,8 @@ public sealed class UsersInviteModel(
 
     [BindProperty]
     public InviteInput Input { get; set; } = new();
+
+    private readonly ITenantDirectory _tenants = tenants;
 
     [TempData]
     public string? StatusMessage { get; set; }
@@ -34,8 +42,9 @@ public sealed class UsersInviteModel(
 
     public string? InviteLink { get; set; }
 
-    public IActionResult OnGet()
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        await ResolveTenantAsync(cancellationToken).ConfigureAwait(false);
         SetPageState();
         if (!CanManage) return Forbid();
         return Page();
@@ -43,6 +52,7 @@ public sealed class UsersInviteModel(
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
+        await ResolveTenantAsync(cancellationToken).ConfigureAwait(false);
         SetPageState();
         if (!CanManage) return Forbid();
 
@@ -73,16 +83,44 @@ public sealed class UsersInviteModel(
         return Page();
     }
 
+    private async Task ResolveTenantAsync(CancellationToken cancellationToken)
+    {
+        if (!User.IsInRole(StaffRoles.PlatformAdmin))
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(SelectedTenant))
+        {
+            return;
+        }
+
+        var code = Tenant.NormalizeCode(SelectedTenant);
+        if (await _tenants.FindByCodeAsync(code, cancellationToken).ConfigureAwait(false) is null)
+        {
+            SelectedTenant = null;
+        }
+    }
+
     private void SetPageState()
     {
         ViewData["Title"] = "دعوت کاربر | مدیریت InsuHub";
         ViewData["Heading"] = "دعوت کاربر جدید";
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
 
-        TenantCode = tenantContext.TenantCode;
-        CanManage = !tenantContext.IsPlatformAdmin
-            && !string.IsNullOrWhiteSpace(TenantCode)
-            && User.IsInRole(StaffRoles.TenantAdmin);
+        if (User.IsInRole(StaffRoles.PlatformAdmin))
+        {
+            TenantCode = string.IsNullOrWhiteSpace(SelectedTenant)
+                ? null
+                : Tenant.NormalizeCode(SelectedTenant);
+            CanManage = !string.IsNullOrWhiteSpace(TenantCode);
+        }
+        else
+        {
+            TenantCode = tenantContext.TenantCode;
+            CanManage = !string.IsNullOrWhiteSpace(TenantCode)
+                && User.IsInRole(StaffRoles.TenantAdmin);
+        }
     }
 
     private StaffActor Actor()

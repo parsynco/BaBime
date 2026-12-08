@@ -13,6 +13,9 @@ public sealed class CustomerUser
     /// <summary>Optional email used for policy documents and receipts (FR-POL-004).</summary>
     public string? Email { get; set; }
 
+    /// <summary>Seller (subset of tenant) that registered this customer, when applicable.</summary>
+    public Guid? SellerId { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;

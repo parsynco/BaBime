@@ -1,0 +1,57 @@
+@model dynamic
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    var currentPage = (int)Model.Page;
+    var pageCount = (int)Model.PageCount;
+    var hasPrev = (bool)Model.HasPrevious;
+    var hasNext = (bool)Model.HasNext;
+    var pageSize = (int)Model.PageSize;
+    var total = (int)Model.TotalCount;
+
+    string PageUrl(int p)
+    {
+        var query = QueryHelpers.ParseQuery(ViewContext.HttpContext.Request.QueryString.Value ?? string.Empty)
+            .ToDictionary(k => k.Key, v => v.Value.ToString());
+        query["p"] = p.ToString();
+        query["pageSize"] = pageSize.ToString();
+        return QueryHelpers.AddQueryString(ViewContext.HttpContext.Request.Path, query!);
+    }
+}
+@if (pageCount > 1)
+{
+    <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-xs text-ink-muted" aria-label="صفحه‌بندی">
+        <span>صفحه @currentPage از @pageCount — @total رکورد</span>
+        <div class="flex items-center gap-2">
+            @if (hasPrev)
+            {
+                <a href="@PageUrl(currentPage - 1)"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 transition hover:border-brand-100 hover:text-brand">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    قبلی
+                </a>
+            }
+            else
+            {
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 opacity-40">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    قبلی
+                </span>
+            }
+            @if (hasNext)
+            {
+                <a href="@PageUrl(currentPage + 1)"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 transition hover:border-brand-100 hover:text-brand">
+                    بعدی
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </a>
+            }
+            else
+            {
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 opacity-40">
+                    بعدی
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </span>
+            }
+        </div>
+    </nav>
+}

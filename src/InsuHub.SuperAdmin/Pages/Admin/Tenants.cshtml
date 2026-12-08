@@ -36,7 +36,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
-                    @foreach (var tenant in Model.Tenants)
+                    @foreach (var tenant in Model.PagedTenants.Items)
                     {
                         var statusLabel = tenant.Status switch
                         {
@@ -106,6 +106,11 @@
                                         <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
                                         صورتحساب
                                     </a>
+                                    <a href="/admin/users?tenant=@tenant.Code"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs  text-ink-muted transition hover:border-brand-100 hover:text-brand">
+                                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                        کاربران
+                                    </a>
                                     <a href="/start?broker=@tenant.Code" target="_blank" rel="noopener"
                                        class="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs  text-ink-muted transition hover:border-brand-100 hover:text-brand">
                                         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
@@ -118,7 +123,8 @@
                 </tbody>
             </table>
         </div>
-        @if (Model.Tenants.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedTenants)
+        @if (Model.PagedTenants.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">کارگزاری‌ای ثبت نشده است.</p>
         }

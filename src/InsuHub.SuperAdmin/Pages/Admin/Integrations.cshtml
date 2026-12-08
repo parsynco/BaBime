@@ -69,14 +69,15 @@
         <div class="border-b border-line px-4 py-4 sm:px-5">
             <h2 class="text-sm ">تاریخچه تغییر وضعیت (۲۴ ساعت اخیر)</h2>
         </div>
-        @if (Model.History.Count == 0)
+        @await Html.PartialAsync("_Pagination", (object)Model.PagedHistory)
+        @if (Model.PagedHistory.Items.Count == 0)
         {
             <p class="px-4 py-8 text-center text-sm text-ink-muted">در ۲۴ ساعت گذشته تغییر وضعیتی ثبت نشده است.</p>
         }
         else
         {
             <ul class="divide-y divide-line">
-                @foreach (var change in Model.History)
+                @foreach (var change in Model.PagedHistory.Items)
                 {
                     <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-5">
                         <span class="">@IntegrationsModel.ServiceLabel(change.Kind)</span>

@@ -25,6 +25,14 @@ public sealed class AuditModel(IAuditLog audit) : PageModel
     [BindProperty(SupportsGet = true)]
     public DateTime? To { get; set; }
 
+    [BindProperty(SupportsGet = true, Name = "p")]
+    public int CurrentPage { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "pageSize")]
+    public int PageSize { get; set; } = 20;
+
+    public InsuHub.SuperAdmin.Infrastructure.PagedResult<AuditRecord> PagedRecords { get; private set; } =
+        InsuHub.SuperAdmin.Infrastructure.PagedResult<AuditRecord>.Empty();
+
     public IReadOnlyList<AuditRecord> Records { get; private set; } = [];
 
     /// <summary>.</summary>
@@ -41,6 +49,8 @@ public sealed class AuditModel(IAuditLog audit) : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (Request.Query.TryGetValue("p", out var __p) && int.TryParse(__p, out var __pi)) CurrentPage = __pi;
+        if (Request.Query.TryGetValue("pageSize", out var __s) && int.TryParse(__s, out var __si)) PageSize = __si;
         ViewData["Title"] = "گزارش حسابرسی | مدیریت InsuHub";
         ViewData["Heading"] = "گزارش حسابرسی";
 
@@ -62,6 +72,7 @@ public sealed class AuditModel(IAuditLog audit) : PageModel
                     Take: 100),
                 cancellationToken)
             .ConfigureAwait(false);
+        PagedRecords = InsuHub.SuperAdmin.Infrastructure.PagedResult<AuditRecord>.From(Records, CurrentPage, PageSize);
 
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     }

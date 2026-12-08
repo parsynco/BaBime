@@ -1,4 +1,5 @@
 using InsuHub.Application.Auditing;
+using InsuHub.Application.Billing;
 using InsuHub.Application.Notifications;
 using InsuHub.Application.Orders;
 using InsuHub.Application.Policies;
@@ -19,6 +20,7 @@ public sealed partial class PaymentService(
     IIssuanceService issuance,
     ICustomerNotificationService customerNotifications,
     IAuditLog audit,
+    IInstallmentService installments,
     OrderOptions options,
     TimeProvider timeProvider,
     ILogger<PaymentService> logger) : IPaymentService
@@ -28,6 +30,7 @@ public sealed partial class PaymentService(
         Guid customerId,
         string orderId,
         string idempotencyKey,
+        Guid? installmentPlanId = null,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey))
@@ -114,6 +117,24 @@ public sealed partial class PaymentService(
 
         payment.MarkRedirected(gatewayResult.Authority);
         await payments.AddAsync(payment, cancellationToken);
+
+        if (installmentPlanId is { } planId)
+        {
+            try
+            {
+                await installments.CreateScheduleAsync(
+                    tenantCode,
+                    planId,
+                    order.Id,
+                    order.TotalAmount,
+                    now,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                LogInstallmentScheduleFailure(logger, order.Id, ex);
+            }
+        }
 
         await audit.RecordAsync(
             new AuditEntry(
@@ -328,4 +349,8 @@ public sealed partial class PaymentService(
     [LoggerMessage(EventId = 5007, Level = LogLevel.Error,
         Message = "Could not enqueue the payment notification for order {OrderId}.")]
     private static partial void LogNotificationFailure(ILogger logger, string orderId, Exception exception);
+
+    [LoggerMessage(EventId = 5008, Level = LogLevel.Warning,
+        Message = "Could not create installment schedule for order {OrderId}.")]
+    private static partial void LogInstallmentScheduleFailure(ILogger logger, string orderId, Exception exception);
 }

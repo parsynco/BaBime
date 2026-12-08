@@ -70,6 +70,26 @@
   --shadow-card: 0 1px 2px rgb(14 27 23 / 0.04), 0 8px 24px rgb(14 27 23 / 0.06);
 }
 
+/* Dark theme overrides (Tailwind class strategy: <html class="dark">) */
+html.dark {
+  --brand-50: #132622;
+  --brand-100: #1b3a33;
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 14%, #000);
+
+  --surface: #0f1a17;
+  --surface-muted: #152320;
+  --surface-raised: #1a2b27;
+  --border: #2a3d38;
+  --ink: #e8efec;
+  --ink-muted: #9db0a9;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
 html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

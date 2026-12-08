@@ -107,3 +107,50 @@ internal sealed class InsuranceTypeConfiguration : IEntityTypeConfiguration<Insu
         builder.Property(type => type.UpdatedAt).HasColumnName("updated_at");
     }
 }
+
+internal sealed class InsuranceCompanyRuleConfiguration : IEntityTypeConfiguration<InsuranceCompanyRule>
+{
+    public void Configure(EntityTypeBuilder<InsuranceCompanyRule> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("insurance_company_rules");
+        builder.HasKey(rule => rule.Id);
+        builder.Property(rule => rule.Id).HasColumnName("id");
+        builder.Property(rule => rule.CompanyCode).HasColumnName("company_code").HasMaxLength(40).IsRequired();
+        builder.Property(rule => rule.InsuranceTypeCode).HasColumnName("insurance_type_code").HasMaxLength(40).IsRequired();
+        builder.Property(rule => rule.RuleCode).HasColumnName("rule_code").HasMaxLength(60).IsRequired();
+        builder.Property(rule => rule.Name).HasColumnName("name").HasMaxLength(200).IsRequired();
+        builder.Property(rule => rule.Description).HasColumnName("description").HasMaxLength(2000);
+        builder.Property(rule => rule.Version).HasColumnName("version");
+        builder.Property(rule => rule.FormulaCode).HasColumnName("formula_code").HasMaxLength(60).IsRequired();
+        builder.Property(rule => rule.ParametersJson).HasColumnName("parameters_json").HasMaxLength(8000).IsRequired();
+        builder.Property(rule => rule.CoefficientVectorJson).HasColumnName("coefficient_vector_json").HasMaxLength(4000);
+        builder.Property(rule => rule.PremiumBase).HasColumnName("premium_base");
+        builder.Property(rule => rule.MaxDiscountPercent).HasColumnName("max_discount_percent").HasPrecision(5, 2);
+        builder.Property(rule => rule.CommissionPercent).HasColumnName("commission_percent").HasPrecision(5, 2);
+        builder.Property(rule => rule.DefaultLeviesAmount).HasColumnName("default_levies_amount");
+        builder.Property(rule => rule.EffectiveFrom).HasColumnName("effective_from");
+        builder.Property(rule => rule.EffectiveTo).HasColumnName("effective_to");
+        builder.Property(rule => rule.IsActive).HasColumnName("is_active");
+        builder.Property(rule => rule.IsDeleted).HasColumnName("is_deleted");
+        builder.Property(rule => rule.DeletedAt).HasColumnName("deleted_at");
+        builder.Property(rule => rule.CreatedAt).HasColumnName("created_at");
+        builder.Property(rule => rule.UpdatedAt).HasColumnName("updated_at");
+
+        builder.HasIndex(rule => new { rule.CompanyCode, rule.InsuranceTypeCode, rule.RuleCode, rule.Version })
+            .IsUnique()
+            .HasDatabaseName("ux_insurance_company_rules_key");
+        builder.HasIndex(rule => new { rule.CompanyCode, rule.InsuranceTypeCode, rule.IsActive })
+            .HasDatabaseName("ix_insurance_company_rules_active");
+
+        builder.HasOne<InsuranceCompany>()
+            .WithMany()
+            .HasForeignKey(rule => rule.CompanyCode)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<InsuranceType>()
+            .WithMany()
+            .HasForeignKey(rule => rule.InsuranceTypeCode)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
