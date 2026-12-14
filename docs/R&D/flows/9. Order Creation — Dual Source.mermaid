@@ -1,0 +1,19 @@
+flowchart TD
+    START([Order needed]) --> SRC{Who initiates?}
+
+    SRC -->|Customer self-service| CP[Customer Panel]
+    SRC -->|Seller| TP[Tenant Panel - seller scope]
+
+    CP --> CP1[Select insurance type + details]
+    CP1 --> CP2[Submit]
+    CP2 --> CP3[seller_id = TENANT DEFAULT SELLER<br/>created_by_role = customer]
+
+    TP --> TP1[Select own customer]
+    TP1 --> TP2[Select type + details]
+    TP2 --> TP3[Submit]
+    TP3 --> TP4[seller_id = current seller<br/>created_by_role = seller]
+
+    CP3 --> M[Order saved]
+    TP4 --> M
+    M --> S[status = pending]
+    S --> PAY{Payment required?}

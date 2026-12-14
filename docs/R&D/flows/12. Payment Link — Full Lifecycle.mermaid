@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor U as Seller OR Support
+    participant P as Panel
+    participant DB as Database
+    participant GW as Payment Gateway
+    actor C as Customer
+
+    U->>P: Create payment link
+    P->>P: Reason REQUIRED (tenant list, no free-text)
+    U->>P: Select reason + amount (+ proposal if extra)
+    P->>DB: Validate reason active in tenant list
+    P->>DB: Insert PAYMENT_LINK (reason_id, expires_at=+1h, resend_count=0)
+    P->>C: SMS link
+
+    alt Customer pays within 1h
+        C->>GW: Pay via link
+        GW-->>P: Callback success
+        P->>DB: PAYMENT paid (proposal_id linked)
+        P->>DB: PRICE_PROPOSAL accepted
+        P->>DB: Transition → in_review
+    else Expired
+        P->>DB: status=expired
+        U->>P: Resend request
+        P->>DB: resend_count < max_resend?
+        alt Allowed
+            P->>DB: New token + expires_at=now+1h + resend_count+1
+            P->>C: SMS new link
+        else Limit reached
+            P-->>U: Block resend
+        end
+    end

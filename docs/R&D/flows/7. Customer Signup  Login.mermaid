@@ -1,0 +1,16 @@
+flowchart TD
+    A[Customer] --> B{Has account?}
+    B -- No --> C[Signup via tenant/seller invite or public]
+    C --> D[Create account]
+    D --> E[Link tenant_id + seller_id]
+    E --> F[Login]
+    B -- Yes --> F[Login]
+    F --> G{Credentials valid?}
+    G -- No --> H[Error] --> F
+    G -- Yes --> H2[Customer Dashboard]
+    H2 --> H3[View own profile]
+    H2 --> H4[View own orders]
+    H2 --> H5[Create order]
+    H2 --> H6[Upload documents]
+    H2 --> H7[Pay / accept price]
+    H2 --> H8[Cancel pending order]

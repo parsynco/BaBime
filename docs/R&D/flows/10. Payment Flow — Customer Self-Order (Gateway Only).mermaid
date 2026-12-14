@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor C as Customer
+    participant CP as Customer Panel
+    participant GW as Payment Gateway
+    participant DB as Database
+    actor I as Issuer
+
+    C->>CP: Create order (seller_id = tenant default)
+    CP->>DB: Order created (status=pending)
+    CP->>GW: Initiate payment
+    GW-->>CP: Payment result
+    alt Success
+        CP->>DB: PAYMENT paid (gateway_ref)
+        CP->>DB: Transition → in_review
+        DB-->>I: Order in Issuer queue
+    else Fail
+        CP-->>C: Retry
+    end

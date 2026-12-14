@@ -1,0 +1,13 @@
+flowchart TD
+    A[Seller registers offline payment] --> B{Leg?}
+
+    B -->|Leg 1: customer → seller| C{Tenant config:<br/>leg1_source_required?}
+    C -- Yes --> D[Enter source inline mandatory]
+    C -- No --> E[Source inline optional]
+    D --> F[Save on PAYMENT leg=1]
+    E --> F
+
+    B -->|Leg 2: seller → tenant| G[Source owner = SELLER ONLY]
+    G --> H[Seller enters inline:<br/>card/account number, bank name]
+    H --> I[Save on PAYMENT leg=2]
+    I --> J[Non-reusable — entered fresh per payment]

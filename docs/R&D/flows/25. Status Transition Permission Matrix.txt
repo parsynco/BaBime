@@ -1,0 +1,13 @@
+﻿25. Status Transition Permission Matrix
+Current status	Issuer	Support	Seller	Customer	Accountant	Tenant Admin
+pending	—	—	—	cancel	—	cancel
+awaiting_accountant_approval	—	—	—	—	approve / reject	cancel
+in_review	issued, returned_to_support, returned_to_seller, awaiting_customer_docs, awaiting_customer_price, cancelled	—	—	—	—	reassign_issuer, cancel
+returned_to_support	—	in_review, returned_to_seller	—	—	—	cancel
+returned_to_seller	—	—	in_review, returned_to_support	—	—	cancel
+awaiting_customer_docs	—	—	—	upload docs → in_review	—	cancel
+awaiting_customer_price	—	—	—	accept+pay → in_review, cancel	—	cancel
+reassigned_issuer	→ in_review	—	—	—	—	cancel
+issued	—	—	—	—	—	—
+cancelled	—	—	—	—	—	—
+Transitions configurable per tenant.

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant SYS as System
+    participant DB as Database
+    actor SP as Support
+
+    Note over SYS: Order returned to Support
+    SYS->>DB: Resolve pool by rules<br/>(priority: order_type first)
+    SYS->>DB: List active Support in matched pool
+    SYS->>DB: Count open orders per Support
+    SYS->>SYS: Sort: least queue → oldest idle → round-robin
+    SYS->>DB: Assign assigned_support_id
+    DB-->>SP: Notify assigned Support

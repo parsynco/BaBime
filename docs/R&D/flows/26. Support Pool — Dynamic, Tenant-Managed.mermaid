@@ -1,0 +1,10 @@
+flowchart TD
+    A[Tenant Admin] --> B[Manage Support Pools]
+    B --> C[Default: 1 pool per tenant]
+    C --> D[Configure pool rules]
+    D --> E[Priority 1: order type]
+    D --> F[Fallback: region, segment, custom]
+    E --> G[Assign Support users to pools]
+    F --> G
+    G --> H[On return to Support:<br/>match order to pool]
+    H --> I[Auto-assign least-loaded Support]

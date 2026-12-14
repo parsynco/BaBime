@@ -1,0 +1,14 @@
+flowchart TD
+    A[Customer] --> B[Open order]
+    B --> C{Status?}
+
+    C -->|pending| D[Cancel order]
+    D --> E[status = cancelled]
+
+    C -->|awaiting_customer_docs| F[Upload documents]
+    F --> G[Save ORDER_DOCUMENT + status → in_review]
+
+    C -->|awaiting_customer_price| H[View new price]
+    H --> I{Accept?}
+    I -- Yes --> J[Accept + pay → status=in_review]
+    I -- No --> K[Cancel → status=cancelled]

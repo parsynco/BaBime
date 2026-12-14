@@ -1,0 +1,13 @@
+flowchart TD
+    A[Issuer opens order<br/>status=in_review] --> B{Problem?}
+
+    B -- No --> C[Process & issue]
+    C --> D[status = issued]
+
+    B -- Yes --> E[Return order]
+    E --> F[Select reason type<br/>tenant list OR Other + free-text]
+    F --> G[Comment mandatory, deep detail]
+    G --> H{Target?}
+
+    H -->|Support| I[status = returned_to_support<br/>→ free-support pool]
+    H -->|Seller| J[status = returned_to_seller<br/>→ order's seller owner only]

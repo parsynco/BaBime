@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor U as Issuer OR Seller OR Support
+    participant P as Panel
+    participant DB as Database
+    actor C as Customer
+    participant CP as Customer Panel
+
+    U->>P: Propose extra price (amount + reason)
+    P->>DB: Insert PRICE_PROPOSAL (status=pending)
+    P->>DB: Transition → awaiting_customer_price
+    DB-->>CP: Notify customer
+    C->>CP: View new price
+    alt Accept
+        C->>CP: Accept + pay (gateway/link/offline)
+        CP->>DB: PRICE_PROPOSAL accepted
+        CP->>DB: Transition → in_review
+    else Reject
+        C->>CP: Cancel
+        CP->>DB: Transition → cancelled
+    end

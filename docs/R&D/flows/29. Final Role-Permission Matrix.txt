@@ -1,0 +1,27 @@
+﻿29. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + config values	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Enter inline source account info	❌	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (reason required, 1h, capped)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (inline source)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller snapshot + source	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	✅ (payment)	✅ (per status)	✅ (per status)	✅ (per status)

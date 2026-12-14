@@ -1,0 +1,15 @@
+flowchart TD
+    A[Order = returned_to_support] --> B[Assigned Support opens]
+    B --> C{Resolve?}
+
+    C -- Yes --> D[Fix + upload docs / log call]
+    D --> E[Return to Issuer<br/>reason + comment mandatory<br/>status=in_review]
+
+    C -- No --> F[Forward to Seller<br/>reason + comment mandatory]
+    F --> G[status=returned_to_seller<br/>target = order's seller owner]
+    G --> H[Seller opens]
+    H --> I{Resolve?}
+    I -- Yes --> J[Return to Issuer<br/>reason + comment → in_review]
+    I -- No --> K[Forward to Support pool<br/>reason + comment]
+    K --> L[Auto-assign least-loaded Support<br/>status=returned_to_support]
+    L --> B

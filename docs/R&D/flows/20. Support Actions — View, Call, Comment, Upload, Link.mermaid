@@ -1,0 +1,10 @@
+flowchart TD
+    A[Support opens assigned order] --> B[View customer info]
+    B --> C[View order comments]
+    C --> D[Call customer]
+    D --> E[Log call note type=call_log]
+    E --> F[Upload new documents]
+    F --> G{Assigned + has reason?}
+    G -- Yes --> H[Create payment link<br/>reason from tenant list]
+    G -- No --> I[No link action]
+    A -.->|CANNOT| X[Issue order ❌]

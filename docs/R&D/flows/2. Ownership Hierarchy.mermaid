@@ -1,0 +1,16 @@
+graph TD
+    SA[SuperAdmin]
+    T[Tenant]
+    TU[Tenant Users<br/>tenant_admin / seller / accountant]
+    IPU[Issuer Panel Users<br/>issuer / support]
+    C[Customer]
+    O[Order]
+
+    SA -->|owns| T
+    T -->|owns| TU
+    T -->|owns| IPU
+    T -->|manages| C
+    TU -->|seller defines| C
+    C -->|creates| O
+    TU -->|seller creates| O
+    IPU -->|issuer processes| O

@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor SA as SuperAdmin
+    participant SAP as SuperAdmin Panel
+    participant DB as Database
+
+    SA->>SAP: Login
+    SAP->>DB: Verify SuperAdmin
+    SA->>SAP: Create Tenant + Tenant Admin
+    SAP->>DB: Insert Tenant
+    SAP->>DB: Insert Tenant Admin (tenant_id, role=tenant_admin)
+    DB-->>SAP: Created
+    SAP-->>SA: Success + credentials
+
+    SA->>SAP: Manage / suspend / delete Tenant

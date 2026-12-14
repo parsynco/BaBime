@@ -1,0 +1,21 @@
+flowchart TD
+    A([User opens login]) --> B{Which panel?}
+
+    B -->|SuperAdmin| SA1[SuperAdmin Login]
+    SA1 --> SA2{role=superadmin?}
+    SA2 -- Yes --> SA3[SuperAdmin Dashboard]
+    SA2 -- No --> SA4[Denied]
+
+    B -->|Tenant| T1[Tenant Panel Login]
+    T1 --> T2{role?}
+    T2 -->|tenant_admin| T3[Tenant Admin Dashboard]
+    T2 -->|seller| T4[Seller-scoped Dashboard]
+    T2 -->|accountant| T5[Accountant-scoped Dashboard]
+
+    B -->|Issuer| I1[Issuer Panel Login]
+    I1 --> I2{role_type?}
+    I2 -->|issuer| I3[Issuer Dashboard]
+    I2 -->|support| I4[Support Dashboard]
+
+    B -->|Customer| C1[Customer Panel Login / Signup]
+    C1 --> C2[Customer Dashboard]

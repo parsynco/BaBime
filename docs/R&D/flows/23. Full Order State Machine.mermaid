@@ -1,0 +1,29 @@
+stateDiagram-v2
+    [*] --> pending: Order created
+    pending --> in_review: Payment OK → Issuer
+    pending --> awaiting_accountant_approval: Seller external payment
+    pending --> cancelled: Customer cancel
+
+    awaiting_accountant_approval --> in_review: Accountant approves
+    awaiting_accountant_approval --> returned_to_seller: Accountant rejects
+
+    in_review --> issued: Issuer completes
+    in_review --> returned_to_support: Issuer problem → Support pool
+    in_review --> returned_to_seller: Issuer problem → order's Seller
+    in_review --> awaiting_customer_docs: Docs needed
+    in_review --> awaiting_customer_price: Price proposal
+    in_review --> reassigned_issuer: Tenant changes Issuer (config, logged)
+
+    reassigned_issuer --> in_review: New Issuer continues
+
+    returned_to_support --> in_review: Support resolves
+    returned_to_support --> returned_to_seller: Support forwards
+    returned_to_seller --> in_review: Seller resolves
+    returned_to_seller --> returned_to_support: Seller forwards → pool
+
+    awaiting_customer_docs --> in_review: Customer uploads docs
+    awaiting_customer_price --> in_review: Customer accepts + pays
+    awaiting_customer_price --> cancelled: Customer rejects/cancels
+
+    issued --> [*]
+    cancelled --> [*]

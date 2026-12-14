@@ -1,0 +1,29 @@
+30. Complete Ruleset Summary
+#	Rule
+R1	SuperAdmin full control over Tenants
+R2	Tenant Admin manages only — no order creation
+R3	Seller: own customers only; national-code dedup; price proposal; payment link
+R4	Accountant: payment + seller snapshot + inline source account; no customer/order comments
+R5	Customer self-order uses tenant default seller; gateway pay
+R6	Issuer Panel separate; role_type = issuer / support; multi-tenant
+R7	Support: read, call, comment, docs; payment link only if assigned + tenant-defined reason; no issue
+R8	Status: dynamic per tenant workflow
+R9	Issuer first-processes; return requires reason + comment
+R10	Every return/transfer by every role requires reason + comment
+R11	Return to Seller = order's seller owner only
+R12	Return to Support = pool; auto least-loaded; priority = order type
+R13	Customer: cancel pending & awaiting_customer_price, upload docs, pay/accept extra price
+R14	No ping-pong limit; complete only at issued
+R15	Reassign Issuer: per-tenant global allowed statuses; logged; own tenant only
+R16	Payment: customer=gateway; seller=gateway link / offline 2-leg + Accountant / seller gateway
+R17	Support pools dynamic; default 1/tenant; rule priority = order type
+R18	External payment: tracking unique/tenant + inline source account + receipt
+R19	Payment links: 1h expiry, capped resend (default 3), reason required from tenant list, Seller/Support
+R20	Payment link tied to PRICE_PROPOSAL + tenant-defined reason
+R21	Source account inline on payment; non-reusable; no bank_account table
+R22	Leg-2 source owner = seller only
+R23	Tenant config in dedicated table; system schema validates tenant values
+R24	Customer cannot manage bank accounts; seller enters customer source inline
+R25	No bank format validation — free input
+R26	Leg-1 source account requirement tenant-configurable
+R27	Payment link reason strictly tenant list, no free-text

@@ -1,0 +1,9 @@
+flowchart TD
+    A[Tenant Admin] --> B{Order completed?}
+    B -- issued/cancelled --> C[Block ❌]
+    B -- active --> D{Status in tenant's<br/>allowed reassign list?}
+    D -- No --> E[Block ❌]
+    D -- Yes --> F[Select new Issuer in own tenant]
+    F --> G[Reason + comment mandatory]
+    G --> H[Update issuer_id + log transition type=reassign_issuer]
+    H --> I[Notify old & new Issuer]

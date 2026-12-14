@@ -1,0 +1,17 @@
+flowchart TD
+    A[Seller creates order] --> B{Payment mode?}
+
+    B -->|Gateway payment link| C[Seller creates payment link<br/>reason required, 1h expiry, capped resend]
+    C --> D[SMS link to customer]
+    D --> E[Customer pays via link]
+    E --> F[PAYMENT paid → in_review]
+
+    B -->|Offline 2-leg| G[Leg 1: customer → seller<br/>source per tenant config]
+    G --> H[Leg 2: seller → tenant<br/>source owner = SELLER ONLY, inline]
+    H --> I[Accountant checks bank]
+    I --> J{Approved?}
+    J -- Yes --> K[PAYMENT approved → in_review]
+    J -- No --> L[PAYMENT rejected + reason/comment<br/>→ returned_to_seller]
+
+    B -->|Seller pays tenant via gateway| M[Seller pays gateway]
+    M --> N[PAYMENT paid → in_review]

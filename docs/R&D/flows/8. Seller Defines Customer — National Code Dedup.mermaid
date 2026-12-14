@@ -1,0 +1,15 @@
+flowchart TD
+    A[Seller] --> B[Tenant Panel - seller scope]
+    B --> C[Create Customer]
+    C --> D[Enter national_code + info]
+    D --> E{National code exists<br/>in this tenant?}
+
+    E -- Yes --> F[Load existing customer data]
+    F --> G[Link seller to existing customer]
+    G --> H[Customer visible to seller]
+
+    E -- No --> I[Create new Customer<br/>tenant_id + seller_id=current seller]
+    I --> J[Customer saved]
+
+    J --> K[Customer logs into Customer Panel]
+    H --> K

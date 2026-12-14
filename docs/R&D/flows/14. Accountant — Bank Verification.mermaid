@@ -1,0 +1,15 @@
+flowchart TD
+    A[Accountant] --> B[Tenant Panel - Accountant scope]
+    B --> C[Payment queue]
+    C --> D[View payment record:<br/>amount, tracking_code, date, receipt,<br/>seller snapshot, inline source account]
+    D --> E[Check banking account]
+    E --> F{Money received?}
+
+    F -- Yes --> G[Approve payment]
+    G --> H[PAYMENT approved → in_review → Issuer]
+
+    F -- No --> I[Reject + reason/comment mandatory]
+    I --> J[PAYMENT rejected → returned_to_seller]
+
+    B -.->|CANNOT see| X[Customer info ❌]
+    B -.->|CANNOT see| Y[Order comments ❌]

@@ -1,0 +1,9 @@
+flowchart TD
+    A[Tenant Admin] --> B[Manage Order Workflow]
+    B --> C[Define statuses list]
+    B --> D[Define allowed transitions]
+    B --> E[Define which role can transition]
+    C --> F[Stored per tenant]
+    D --> F
+    E --> F
+    F --> G[Orders follow tenant workflow]

@@ -1,0 +1,13 @@
+graph TD
+    SA[SuperAdmin Panel<br/>owner of all Tenants]
+    TP[Tenant Panel<br/>Admin + Seller + Accountant]
+    IP[Issuer Panel<br/>Issuer + Support]
+    CP[Customer Panel]
+
+    SA -->|creates & owns| TP
+    TP -->|creates| IP
+    TP -->|manages| CP
+    TP -.->|default seller = Tenant| ORD[Order]
+
+    classDef panel fill:#e3f2fd,stroke:#1565c0;
+    class SA,TP,IP,CP panel;

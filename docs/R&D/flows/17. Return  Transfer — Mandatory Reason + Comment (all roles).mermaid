@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor U as Acting role (Issuer/Support/Seller)
+    participant P as Panel
+    participant DB as Database
+
+    U->>P: Return / Transfer order
+    P->>P: Show tenant reason list
+    U->>P: Select reason OR Other + type
+    U->>P: Write detailed comment (mandatory)
+    P->>P: Validate reason + comment not empty
+    alt Missing
+        P-->>U: Block — reason & comment required
+    else Valid
+        P->>DB: Insert ORDER_TRANSITION (from, to, reason, comment, by_role)
+        DB-->>P: Saved
+    end

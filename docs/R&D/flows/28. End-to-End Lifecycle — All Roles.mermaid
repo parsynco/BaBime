@@ -1,0 +1,60 @@
+sequenceDiagram
+    actor SA as SuperAdmin
+    actor TA as Tenant Admin
+    actor SU as Seller
+    actor AC as Accountant
+    actor I as Issuer
+    actor SP as Support
+    actor C as Customer
+    participant DB as Database
+
+    SA->>DB: Create Tenant + Admin
+    TA->>DB: Create Seller, Accountant, Issuer, Support
+    TA->>DB: Set validated tenant_config values
+    TA->>DB: Define workflow, reasons, pools
+
+    alt Customer self-order
+        C->>DB: Create Order (default seller=tenant)
+        C->>DB: Pay via gateway → in_review
+    else Seller order
+        SU->>DB: Create Order
+        alt Gateway payment link
+            SU->>DB: Link (reason required, 1h, capped resend) → SMS
+            C->>DB: Pay → in_review
+        else Offline 2-leg
+            SU->>DB: Leg1 (source per config) + Leg2 (seller inline source)
+            AC->>DB: Bank check (snapshot seller info) → approve/reject
+        else Seller pays tenant gateway
+            SU->>DB: Pay → in_review
+        end
+    end
+
+    DB-->>I: Order in_review
+    opt Tenant reassigns Issuer (config allowed status, logged)
+        TA->>DB: Change issuer_id + log
+    end
+
+    alt Approved
+        I->>DB: issued
+    else Problem
+        I->>DB: Return (reason+comment) → Support pool / Seller
+        opt Support (assigned + tenant-defined reason)
+            DB->>DB: Auto-assign least-loaded Support from pool
+            SP->>DB: Resolve / create payment link (reason required)
+            SP->>DB: Forward to Seller or return to Issuer
+        end
+        opt Seller
+            SU->>DB: Resolve / link / return to Issuer
+        end
+        I->>DB: Re-process → issued
+    end
+
+    opt Customer actions
+        C->>DB: Upload docs → in_review
+        C->>DB: Accept/pay extra price → in_review
+        C->>DB: Cancel (pending / awaiting_customer_price)
+    end
+
+    DB-->>C: Status visible
+    DB-->>SU: Status visible
+    DB-->>TA: Status visible

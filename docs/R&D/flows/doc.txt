@@ -1,0 +1,4183 @@
+﻿Panel ownership flows
+پنل مدیر کل یا SuperAdmin
+پنل Tenant یا کارگزار
+پنل مشتری Customer
+پنل کارشناس صدور Issuer
+
+Panel Ownership flow : Superadmin -> Tenant -> Customer,Issuer
+superadmin create Tenant user , tenant user login to tenant panel with created user , Tenant create   issuer account, manage her customers, customers can signup/login 
+
+SuperAdmin is owner of Tenant
+Tenant is Owner of Issuer panel,Customer panel
+
+for first step create the flow diagrams
+Flow Diagrams — Panel Ownership & Onboarding
+Below are the flow diagrams for the ownership hierarchy and account creation flows.
+
+1. High-Level Ownership Hierarchy
+2. SuperAdmin → Tenant Creation Flow
+3. Tenant Admin Login & Panel Access
+4. Tenant → Issuer Account Creation Flow
+5. Customer Signup / Login Flow
+6. End-to-End Ownership & Access Flow
+7. Role-Permission Matrix (summary)
+Action	SuperAdmin	Tenant	Issuer	Customer
+Create Tenant	✅	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌
+Create Issuer	❌	✅	❌	❌
+Manage Customers	❌	✅	❌	❌
+Login to own panel	✅	✅	✅	✅
+Signup	❌	❌	❌	✅
+Notes / assumptions to confirm
+Customer signup: does a customer self-signup globally and then get linked to a tenant, or must they signup via a tenant-specific invite/link? (Diagram 5 shows both options.)
+
+Issuer accounts: created only by Tenant, or can SuperAdmin also create them?
+
+Multi-tenant users: can one user belong to multiple tenants, or is it strictly one tenant per user?
+
+SuperAdmin impersonation: needed for support?
+
+Want me to turn these into API endpoint flows (auth, tenant CRUD, issuer CRUD, customer signup) or DB schema next?
+
+now each Tenant can create Seller accounts [for her sellers] this Seller role can define Customers and can create Order[Insurance[third-party,Medical ,...] Order] for her customers.
+the owner of each seller is the tenant
+
+put this entity to flows and give me final flows
+Final Flow Diagrams — SuperAdmin → Tenant → (Seller, Issuer) → Customer → Order
+Updated ownership model:
+
+text
+SuperAdmin → Tenant → Seller → Customer → Order (Insurance)
+                    → Issuer
+SuperAdmin owns Tenant
+
+Tenant owns Seller, Issuer, and manages Customers
+
+Seller (created by Tenant) defines Customers and creates Orders (Third-Party, Medical, etc.) for its customers
+
+Customer can signup/login and view own orders
+
+1. Final Ownership Hierarchy
+2. SuperAdmin → Tenant Creation Flow
+3. Tenant Login & Panel Access
+4. Tenant → Seller Account Creation Flow
+5. Tenant → Issuer Account Creation Flow
+6. Seller Defines Customer Flow
+7. Seller Creates Insurance Order Flow
+8. Customer Signup / Login Flow
+9. End-to-End Order Lifecycle (all roles)
+10. Access & Ownership Rules (final)
+11. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant	Seller	Issuer	Customer
+Create Tenant	✅	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌
+Create Seller	❌	✅	❌	❌	❌
+Create Issuer	❌	✅	❌	❌	❌
+Define Customer	❌	✅ (manage)	✅	❌	❌ (self signup)
+Create Order	❌	❌ (view only)	✅	❌	❌
+Process/Issue Order	❌	❌	❌	✅	❌
+View All Tenant Orders	❌	✅	❌ (own)	❌ (assigned)	❌ (own)
+Login to own panel	✅	✅	✅	✅	✅
+12. Data Ownership (entity links)
+Entity	Owned by	Links to
+Tenant	SuperAdmin	—
+Seller	Tenant	tenant_id
+Issuer	Tenant	tenant_id
+Customer	Tenant / Seller (defined by)	tenant_id, seller_id
+Order	Seller (created)	tenant_id, seller_id, customer_id, issuer_id (assigned), type, status
+Order types: third_party, medical, ... (extensible enum)
+
+Open questions to confirm
+Can a Tenant also create orders directly, or only view Seller orders?
+
+Can Seller edit/delete its own customers, or only Tenant?
+
+Is Issuer assignment automatic (round-robin / by type) or manual by Tenant?
+
+Can a Customer belong to multiple Sellers, or only one?
+
+Should Order status flow be: draft → pending → assigned → issued → cancelled?
+
+Want me to convert this into DB schema (tables + FKs) or API endpoint list next?
+
+the order can come from both Customer panel and from Seller.
+Final Flow Diagrams (v3) — Orders from Both Customer & Seller
+Updated rule: Orders can be created from the Customer panel (self-service) OR from the Seller panel (on behalf of a customer). Both paths converge into the same Order entity and lifecycle.
+
+text
+SuperAdmin → Tenant → Seller → Customer → Order
+                    → Issuer
+Order source: Customer panel (self) OR Seller panel (on behalf)
+1. Final Ownership Hierarchy (updated)
+2. Order Creation — Dual Source Flow (core change)
+3. Customer Self-Service Order Flow
+4. Seller On-Behalf Order Flow
+5. Tenant → Seller & Issuer Creation (unchanged)
+6. Customer Signup / Login (unchanged)
+7. End-to-End Order Lifecycle (all roles, both sources)
+8. Access & Ownership Rules (final)
+9. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant	Seller	Issuer	Customer
+Create Tenant	✅	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌
+Create Seller	❌	✅	❌	❌	❌
+Create Issuer	❌	✅	❌	❌	❌
+Define Customer	❌	✅ (manage)	✅	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌
+Process/Issue Order	❌	❌	❌	✅	❌
+View all tenant orders	❌	✅	❌ (own customers)	❌ (assigned)	❌ (own)
+Login to own panel	✅	✅	✅	✅	✅
+10. Order Entity — Source Tracking Fields
+Field	Description
+order_id	PK
+tenant_id	FK → Tenant
+seller_id	FK → Seller (customer's seller)
+customer_id	FK → Customer
+issuer_id	FK → Issuer (assigned, nullable until assigned)
+type	third_party | medical | ...
+status	pending → assigned → issued | cancelled
+created_by_role	customer | seller ← new discriminator
+created_by_user_id	user who created it
+created_at, updated_at	timestamps
+Open questions to confirm
+When a Customer self-creates an order, is seller_id auto-filled from the customer's linked seller, or can the customer choose?
+
+Should the Seller be notified of customer self-created orders, or only see them in the list?
+
+Is there any approval step by Tenant/Seller before an order goes to Issuer?
+
+Can an order be created with no seller (e.g., direct tenant customer)?
+
+Want the DB schema (SQL/migrations) or API endpoint list next?
+
+Tenant and Seller are same Panel. the seller is a tenant user created by tenant but with seller roles/permissions
+Final Flow Diagrams (v4) — Tenant Panel hosts Tenant Users with Roles (incl. Seller)
+Key change: Tenant and Seller are the SAME panel. Seller is not a separate panel — it is a Tenant user created by the Tenant admin and assigned Seller role/permissions. So the "Seller Panel" is the Tenant Panel with role-scoped access.
+
+Updated model:
+
+text
+SuperAdmin → Tenant (Panel)
+                ├─ Tenant Admin (owner)
+                ├─ Seller user (role: seller, created by Tenant Admin)
+                └─ Issuer user (role: issuer, created by Tenant Admin)
+             Tenant → Customer
+             Order ← created by Customer (self) OR by Seller user (on behalf)
+1. Final Ownership & Panel Hierarchy
+Note: Seller and Issuer are not separate panels — they are users inside the Tenant Panel with different roles/permissions. The UI shows them the same Tenant Panel, scoped by role.
+
+2. Role-Based Access inside the Tenant Panel
+3. Tenant Admin → Create Seller / Issuer User Flow
+4. Seller User Defines Customer Flow (inside Tenant Panel)
+5. Order Creation — Dual Source (Customer self OR Seller user)
+6. Customer Self-Service Order Flow
+7. Seller On-Behalf Order Flow (same Tenant Panel)
+8. End-to-End Lifecycle (all roles)
+9. Access & Ownership Rules (final)
+10. Final Role-Permission Matrix (single Tenant Panel, role-scoped)
+Action	SuperAdmin	Tenant Admin	Seller user	Issuer user	Customer
+Create Tenant	✅	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌
+Create Tenant user (Seller/Issuer)	❌	✅	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own)	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌
+Process / Issue Order	❌	❌	❌	✅	❌
+View all tenant orders	❌	✅	❌ (own customers)	❌ (assigned)	❌ (own)
+Login to Tenant Panel	❌	✅	✅	✅	❌
+Login to Customer Panel	❌	❌	❌	❌	✅
+Login to SuperAdmin Panel	✅	❌	❌	❌	❌
+Only 3 panels exist: SuperAdmin Panel, Tenant Panel (multi-role), Customer Panel.
+
+11. Entity Model & Ownership
+Entity	Owned by	Notes
+Tenant	SuperAdmin	—
+Tenant User	Tenant Admin	role: tenant_admin / seller / issuer
+Customer	Tenant / Seller user (defined by)	seller_id = tenant user with seller role
+Order	created by Customer or Seller user	created_by_role tracks source; issuer_id = tenant user with issuer role
+Open questions to confirm
+Can a Tenant Admin also act as a Seller (create orders), or strictly admin-only?
+
+Can one Tenant user hold multiple roles (e.g., seller + issuer)?
+
+When a Customer self-creates an order, is seller_id auto-filled from the customer's linked seller, or can they pick?
+
+Should Seller users see only their own customers/orders, or all tenant customers/orders (read-only)?
+
+Order status flow: pending → assigned → issued | cancelled — confirm?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+issuer panel is seprate from tenant
+Final Flow Diagrams (v5) — Issuer Panel is Separate from Tenant Panel
+Key correction: Issuer has its own separate panel (not a user inside the Tenant Panel). Tenant Panel hosts Tenant Admin + Seller users (role-scoped). Issuer is a separate panel/user created by the Tenant, but logs into the Issuer Panel.
+
+Final panel model:
+
+text
+SuperAdmin Panel
+Tenant Panel  ← Tenant Admin + Seller users (same panel, role-scoped)
+Issuer Panel  ← separate panel, Issuer user created by Tenant
+Customer Panel ← separate panel, Customer signup/login
+Ownership:
+
+text
+SuperAdmin → Tenant → Seller user (inside Tenant Panel)
+                    → Issuer (separate Issuer Panel)
+                    → Customer (separate Customer Panel)
+Order ← Customer (self) OR Seller user (on behalf) → Issuer processes
+1. Final Panel & Ownership Hierarchy
+2. Four Panels — Login Routing
+3. SuperAdmin → Tenant Creation Flow
+4. Tenant Admin → Create Seller User (inside Tenant Panel)
+5. Tenant Admin → Create Issuer (separate Issuer Panel)
+6. Seller User Defines Customer (inside Tenant Panel)
+7. Order Creation — Dual Source (Customer Panel OR Seller in Tenant Panel)
+8. Customer Self-Service Order Flow
+9. Seller On-Behalf Order Flow (Seller in Tenant Panel)
+10. Issuer Panel — Process & Issue Flow
+11. End-to-End Lifecycle (all panels)
+12. Access & Ownership Rules (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+13. Final Role-Permission Matrix (4 panels)
+Action	SuperAdmin Panel	Tenant Panel (Admin)	Tenant Panel (Seller)	Issuer Panel	Customer Panel
+Create Tenant	✅	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌
+Create Issuer	❌	✅	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own)	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌
+Process / Issue Order	❌	❌	❌	✅	❌
+View all tenant orders	❌	✅	❌ (own)	❌ (assigned)	❌ (own)
+Login to panel	✅	✅	✅	✅	✅
+Panels: SuperAdmin Panel · Tenant Panel (Admin + Seller roles) · Issuer Panel · Customer Panel
+
+14. Entity Model & Ownership
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Entity	Owned by	Panel	Notes
+Tenant	SuperAdmin	SuperAdmin Panel	—
+Tenant User	Tenant Admin	Tenant Panel	role: tenant_admin / seller
+Issuer	Tenant Admin	Issuer Panel (separate)	tenant_id link
+Customer	Tenant / Seller user	Customer Panel (separate)	seller_id link
+Order	Customer or Seller user	created in Customer or Tenant Panel; processed in Issuer Panel	created_by_role, issuer_id
+Open questions to confirm
+Can Tenant Admin also create orders (act as seller), or strictly manage?
+
+Can one Tenant user hold multiple roles (tenant_admin + seller)?
+
+When Customer self-creates an order, is seller_id auto-filled from customer's linked seller?
+
+Should Seller users see only own customers/orders or all tenant data (read-only)?
+
+Order status flow: pending → assigned → issued | cancelled — confirm?
+
+Can Issuer belong to multiple tenants, or strictly one?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Can Tenant Admin also create orders (act as seller), or strictly manage? NO
+-Can one Tenant user hold multiple roles (tenant_admin + seller) ? NO
+-When Customer self-creates an order, is seller_id auto-filled from customer's linked seller? NO.WE MUST HAS DEFAULT SELLER AS TENANT NAME AND SET TO IT AS DEFAULT.
+-Should Seller users see only own customers/orders or all tenant data (read-only)? Seller only can see her customer but when seller creating customer if customer exists in tenant customer table [by national code ] use its data
+-Order status flow: pending → assigned → issued | cancelled — confirm? this must be dynamic for example when reassign to seller from issuer when customer documents not uploaded
+-Can Issuer belong to multiple tenants, or strictly one? YES , multiple tenant
+Final Flow Diagrams (v6) — Confirmed Rules Applied
+Confirmed decisions:
+
+#	Rule	Decision
+1	Tenant Admin creates orders?	❌ No — manage only
+2	Multi-role Tenant user?	❌ No — one role per user
+3	Customer self-order seller_id?	Default Seller = Tenant itself (tenant acts as default seller)
+4	Seller data visibility	Seller sees only own customers/orders; if customer exists in tenant by national code, reuse its data
+5	Order status	Dynamic workflow (e.g., Issuer → reassign to Seller when docs missing)
+6	Issuer multi-tenant?	✅ Yes — one Issuer can belong to multiple tenants
+1. Final Panel & Ownership Hierarchy
+
+
+
+
+
+
+
+
+
+
+
+
+
+Default Seller = Tenant itself. When a Customer self-creates an order, seller_id is set to the tenant's default seller identity (the Tenant).
+
+2. Entity Model & Ownership (updated)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Key changes:
+
+TENANT.default_seller_id → tenant itself is the default seller
+
+ISSUER_MEMBERSHIP → many-to-many Tenant ↔ Issuer
+
+CUSTOMER.national_code → unique per tenant, used for dedup
+
+ORDER.status_id → points to dynamic status table
+
+3. Tenant Admin — manage only (NO order creation)
+
+
+
+
+
+
+
+
+
+4. Single-role Tenant Users
+
+
+
+
+
+
+
+
+5. Seller Defines Customer — National-Code Dedup
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sellers only see their own customers, but can reuse an existing tenant customer by national code.
+
+6. Order Creation — Dual Source with Default Seller
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Customer Self-Service Order Flow (default seller = Tenant)
+8. Seller On-Behalf Order Flow
+9. Dynamic Order Status Workflow
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Statuses are dynamic/configurable per tenant. Example: Issuer can reassign back to Seller when customer documents are missing.
+
+10. Dynamic Status Configuration (Tenant Admin)
+
+
+
+
+
+
+
+11. Issuer — Multi-Tenant Membership
+
+
+
+
+
+
+
+
+
+
+12. End-to-End Lifecycle (all panels)
+13. Access & Ownership Rules (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+14. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller user	Issuer	Customer
+Create Tenant	✅	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌
+Create/attach Issuer	❌	✅	❌	❌	❌
+Manage workflow/statuses	❌	✅	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	✅ (default seller = tenant)
+Create Order (on behalf)	❌	❌	✅	❌	❌
+Process / Reassign / Issue Order	❌	❌	❌	✅ (multi-tenant)	❌
+View all tenant orders	❌	✅	❌ (own)	❌ (assigned tenant)	❌ (own)
+Login to panel	✅	✅	✅	✅	✅
+15. Confirmations / Remaining
+All 6 rules applied. Remaining minor questions if you want to lock them:
+
+Tenant default seller — is it represented as a default_seller_id on Tenant, or a hidden system Seller user (role=seller, flagged is_default=true)? (Diagram assumes tenant.default_seller_id.)
+
+Customer national code uniqueness — unique per tenant or globally?
+
+Seller visibility after dedup — when Seller reuses an existing tenant customer, does the customer become visible only to that Seller, or to all Sellers?
+
+Issuer tenant switching — can Issuer process orders across all memberships at once, or one active tenant at a time?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+we need add a Issuer Role type as Support[for support user thats must can see the comment of order and see the customer info and can call to the customer and comment whats he talk to the customer,upload new documents and ...]
+Final Flow Diagrams (v7) — Issuer Role Type: Support
+New rule: Issuer Panel has role types — issuer (expert) and support. A Support user:
+
+can view order comments
+
+can view customer info
+
+can call the customer and log call notes/comments
+
+can upload new documents
+
+cannot issue orders (that's the Issuer/expert role)
+
+So Issuer Panel users have a role_type: issuer | support.
+
+1. Updated Panel & Role Hierarchy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Issuer Panel Login — Role Type Routing
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3. Entity Model (updated — Issuer Panel user + role_type)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Note: ISSUER_PANEL_USER.role_type distinguishes issuer vs support. Multi-tenant membership unchanged.
+
+4. Tenant Admin — Create Issuer Panel User (with role_type)
+5. Support User — Call Customer & Log Note Flow
+6. Support User — Upload New Document Flow
+
+
+
+
+
+
+
+7. Support vs Issuer — Order Action Flow
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8. Dynamic Status Workflow — with Support touchpoints
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Support can move to support_followup and upload docs; only issuer can move to issued.
+
+9. Order Timeline (comments + docs + calls)
+
+
+
+
+
+
+
+
+
+
+10. End-to-End Lifecycle (all panels, incl. Support)
+11. Access & Ownership Rules (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller user	Issuer (issuer)	Support (issuer)	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌	❌
+Create Issuer Panel user	❌	✅	❌	❌	❌	❌
+Manage workflow/statuses	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	✅ (default seller=tenant)
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌
+View customer info	❌	✅	✅ (own)	✅	✅	✅ (own)
+View order comments	❌	✅	✅ (own)	✅	✅	✅ (own)
+Add comment / note	❌	✅	✅ (own)	✅	✅	❌
+Call customer + log call	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅	✅	✅ (own)
+Process / Issue Order	❌	❌	❌	✅	❌	❌
+Reassign Order	❌	❌	❌	✅	❌	❌
+Change Order status	❌	✅ (workflow mgmt)	❌	✅ (per workflow)	❌	❌
+View all tenant orders	❌	✅	❌ (own)	❌ (assigned tenant)	❌ (assigned tenant)	❌ (own)
+13. Confirmations / Remaining
+All 7 rule sets applied. Minor questions if you want to lock them:
+
+Support permissions scope — can Support change status to support_followup, or only comment/upload (status change stays with Issuer)?
+
+Support customer visibility — Support sees customer info for orders in their tenant memberships only (assumed), confirm.
+
+Document upload — is there a document type/category (e.g., ID, medical report) or free-form?
+
+Call logging — required fields (call result, duration, next action), or free text note?
+
+Issuer ↔ Support — can Issuer assign an order directly to a specific Support user, or only to the Support role queue?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+the orders can switch status and manage by issuer,customer,seller,support by its status.
+first process on request do by issuer if has problem thats must be return to Support or Seller [is important select the reason type of rejection and comment deep detail about problem] , then thats can return back to issuer from support,seller  and seller to support and support to seller
+Final Flow Diagrams (v8) — Status-Driven Multi-Role Order Handling + Rejection/Return Loop
+New rule: Order status transitions are driven by the order's current status and the acting role — issuer, customer, seller, support can switch status per its status/permissions.
+
+Key flow:
+
+First processing is done by Issuer (on request).
+
+If there is a problem, Issuer must return the order to Support or Seller — with:
+
+mandatory rejection reason type
+
+mandatory detailed comment about the problem
+
+Return paths allowed:
+
+Issuer → Support
+
+Issuer → Seller
+
+Support ↔ Seller (support → seller, seller → support)
+
+Support / Seller → back to Issuer (when resolved)
+
+1. Status-Driven Transition Model (concept)
+
+
+
+
+
+
+
+
+Every transition is validated by: current status + acting role + tenant workflow config.
+
+2. Return / Rejection Loop — High-Level
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Allowed return edges:
+
+in_review → returned_to_support (Issuer → Support)
+
+in_review → returned_to_seller (Issuer → Seller)
+
+returned_to_support → returned_to_seller (Support → Seller)
+
+returned_to_seller → returned_to_support (Seller → Support)
+
+returned_to_support → in_review (Support → Issuer)
+
+returned_to_seller → in_review (Seller → Issuer)
+
+3. Issuer Rejection Flow (mandatory reason + comment)
+Validation: reason type and detailed comment are mandatory — cannot return without both.
+
+4. Support ↔ Seller Return Flow
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5. Status-Driven Permissions Matrix (who can switch to what)
+Current status	Issuer	Support	Seller	Customer	Tenant Admin
+pending	→ in_review	—	—	cancel	cancel
+in_review	→ issued, → returned_to_support, → returned_to_seller, → cancelled	—	—	—	cancel
+returned_to_support	—	→ in_review, → returned_to_seller	—	—	cancel
+returned_to_seller	—	—	→ in_review, → returned_to_support	—	cancel
+issued	—	—	—	—	—
+cancelled	—	—	—	—	—
+Transitions are configurable per tenant workflow; above is the default.
+
+6. Entity Model (updated — transitions + reasons)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Tenant Admin — Manage Rejection Reason Types
+
+
+
+
+
+
+
+8. End-to-End Lifecycle (all roles, incl. return loop)
+9. Access & Ownership Rules (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌	❌
+Create Issuer Panel user (issuer/support)	❌	✅	❌	❌	❌	❌
+Manage workflow + rejection reasons	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌
+First process order	❌	❌	❌	✅	❌	❌
+Issue order	❌	❌	❌	✅	❌	❌
+Return order (with reason+comment)	❌	❌	✅ (to Issuer/Support)	✅ (to Support/Seller)	✅ (to Issuer/Seller)	❌
+Forward Support↔Seller	❌	❌	✅	❌	✅	❌
+View customer info	❌	✅	✅ (own)	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	✅	✅	✅ (own)
+Add comment	❌	✅	✅	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅	✅	✅ (own)
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	✅ (per status)	✅ (per status)	✅ (per status)
+11. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Customer status switching — which statuses can Customer move? (assumed: only cancel on pending)
+
+Seller/Support forward limits — is there a max ping-pong count before escalating to Tenant Admin?
+
+Rejection reason types — tenant-defined list (assumed). Should Issuer also free-text beyond the selected reason? (assumed: yes, mandatory comment)
+
+Support → Seller forward — does it require a reason/comment too, or only Issuer rejection does?
+
+Issuer reassignment — can Issuer reassign to a specific Support/Seller user, or only to the role queue?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Customer status switching — which statuses can Customer move? (assumed: only cancel on pending) , thats and Upload Documents , Pay extra prices, Accept new Price
+-Seller/Support forward limits — is there a max ping-pong count before escalating to Tenant Admin? now its not ping pong. the order status must be cleared the approve and completeation ad its pingpong is normal
+-Rejection reason types — tenant-defined list (assumed). Should Issuer also free-text beyond the selected reason? (assumed: yes, mandatory comment)tenant define list but if not exists can select. but  typing comment is mandatory
+-Support → Seller forward — does it require a reason/comment too, or only Issuer rejection does? each return,transfer order required reason and comment by everypeaple
+-Issuer reassignment — can Issuer reassign to a specific Support/Seller user, or only to the role queue? assign to seller only for thats order's seller owner, and returning to Support we need a free-supporter-pool and system must automatically forward the order to thats support has least order count in her queue.
+Final Flow Diagrams (v9) — Customer Actions, Forward Rules, Auto Support Assignment
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Customer status actions	Customer can: cancel on pending, upload documents, pay extra price, accept new price
+2	Forward limits	No ping-pong limit — order statuses must be clear/approved/completed; back-and-forth is normal
+3	Rejection reasons	Tenant-defined list, but Issuer can select "other" + type if not in list; comment is mandatory
+4	Reason + comment	Every return/transfer requires reason + comment by every role
+5	Reassignment target	To Seller → only that order's seller owner; To Support → free-support pool, system auto-assigns to Support with least queue count
+1. Updated Status & Action Model (concept)
+
+
+
+
+
+
+
+
+
+
+
+2. Full Order State Machine (clear approve/complete)
+Back-and-forth (Support ↔ Seller, returned → in_review) is normal; order is complete only at issued.
+
+3. Customer Actions Flow
+4. Customer Upload Documents Flow
+5. Customer Pay Extra Price / Accept New Price Flow
+6. Return / Transfer — Mandatory Reason + Comment (all roles)
+Every return/transfer by every role requires reason + comment.
+
+7. Issuer → Return Target Rules
+8. Auto Support Assignment (least queue count)
+Tie-breaker: oldest idle / round-robin (configurable).
+
+9. Support ↔ Seller Forward Flow
+10. Entity Model (updated)
+11. Tenant Admin — Manage Rejection Reasons (with "Other" free-text)
+12. End-to-End Lifecycle (all roles, full loop)
+13. Access & Ownership Rules (final)
+14. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌	❌
+Create Issuer Panel user	❌	✅	❌	❌	❌	❌
+Manage workflow + reasons + support pool	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌
+First process order	❌	❌	❌	✅	❌	❌
+Issue order	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	✅	❌
+View customer info	❌	✅	✅ (own)	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	✅	✅	✅ (own)
+Add comment	❌	✅	✅	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅	✅	✅ (own)
+Cancel on pending	❌	✅ (config)	❌	❌	❌	✅
+Pay / Accept extra price	❌	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	✅ (per status)	✅ (per status)	✅ (per status)
+15. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Price proposal — who can propose extra price? (assumed: Issuer; confirm if Support/Seller can too)
+
+Payment — is payment integrated (gateway) or recorded manually?
+
+Support auto-assign tie-breaker — least queue → oldest idle → round-robin (configurable)?
+
+Support pool scope — one pool per tenant, or multiple pools (e.g., by order type)?
+
+Customer cancel — only on pending, or also on awaiting_customer_price? (assumed both)
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Price proposal — who can propose extra price? (assumed: Issuer; confirm if Support/Seller can too) in normal Issuer. but seller must can
+-Support auto-assign tie-breaker — least queue → oldest idle → round-robin (configurable)? yes
+-Payment — is payment integrated (gateway) or recorded manually? for orders created directly from customer panel to default tenant must be pay by Gateway but for orders created from seller must be can pay by both gateway and the seller panel [register external payment tracking codes, this types need a role in tenant panel as Accountant and must be approve the payment. seller after pay must be return the order to accountant and accountant after approve automatically retuned to issuer and if payment not approve return it to seller] . this is important tenant can change the isuuer of an order [before its status of order is not completed and must be logged]
+-Support pool scope — one pool per tenant, or multiple pools (e.g., by order type)? this must be dynamically and manage bey tenant admin but by default we must have one pool per tenant
+-Customer cancel — only on pending, or also on awaiting_customer_price? (assumed both) this is business layer logic  descision and is very hard to descision , by default we have try to saving customer and prevent he from canceling order when pending. but add both cancelation ablility
+Final Flow Diagrams (v10) — Seller Price Proposal, Accountant Payment, Issuer Reassignment, Support Pools
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Price proposal	Issuer normally; Seller must also be able
+2	Support auto-assign tie-breaker	least queue → oldest idle → round-robin (configurable)
+3	Payment	Customer self-order → gateway only. Seller order → gateway OR seller panel external payment (tracking code) → Accountant role approves; approve → auto-return to Issuer; reject → return to Seller
+4	Issuer reassignment	Tenant can change the Issuer of an order before completion, must be logged
+5	Support pool	Dynamic, tenant-managed, default one pool per tenant
+6	Customer cancel	Both pending and awaiting_customer_price allowed (business-layer configurable)
+New role: Accountant — inside Tenant Panel (like Seller).
+
+1. Updated Panel & Role Hierarchy
+2. Payment Flow — Customer Self-Order (Gateway only)
+3. Payment Flow — Seller Order (Gateway OR External + Accountant)
+4. Price Proposal Flow (Issuer OR Seller)
+If Seller proposes price on a seller order with external payment → after customer accepts, payment goes through the Accountant approval path.
+
+5. Issuer Reassignment by Tenant (logged, before completion)
+6. Support Pool — Dynamic, Tenant-Managed
+7. Full Order State Machine (updated)
+8. Entity Model (updated)
+9. End-to-End Lifecycle (all roles, full)
+10. Access & Ownership Rules (final)
+11. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create Seller user	❌	✅	❌	❌	❌	❌	❌
+Create Accountant user	❌	✅	❌	❌	❌	❌	❌
+Create Issuer Panel user	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (logged)	❌	✅	❌	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+Register external payment	❌	❌	✅	❌	❌	❌	❌
+Approve / Reject payment	❌	❌	❌	✅	❌	❌	❌
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	✅ (payment)	✅	✅	✅ (own)
+Add comment	❌	✅	✅	✅ (payment)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	✅ (payment)	✅ (per status)	✅ (per status)	✅ (per status)
+12. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Accountant payment scope — can Accountant see only payments, or also the full order (customer info, comments)?
+
+Accountant reject — mandatory reason + comment (assumed yes, same rule as returns)?
+
+External payment tracking code — unique per tenant? required fields (code, amount, date, receipt file)?
+
+Issuer reassignment — can Tenant Admin reassign only to issuers in the same tenant (assumed)? What about issuer multi-tenant membership?
+
+Price proposal by Seller — on seller order with gateway payment, does customer pay via gateway after accepting? (assumed yes)
+
+Support pool rules — what dimensions are configurable (order type, region, customer segment)?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Accountant payment scope — can Accountant see only payments, or also the full order (customer info, comments)? accountant only check the banking account for is received  or not
+-Accountant reject — mandatory reason + comment (assumed yes, same rule as returns)? yes
+-External payment tracking code — unique per tenant? required fields (code, amount, date, receipt file)? yes
+-Issuer reassignment — can Tenant Admin reassign only to issuers in the same tenant (assumed)? What about issuer multi-tenant membership? each tenant admin access only her issuers
+-Price proposal by Seller — on seller order with gateway payment, does customer pay via gateway after accepting? (assumed yes) by gateway [seller can create a payment link with exact price pay and send it to customer by sms ] or can customer pay to the seller and seller pay to tenant [by Offline mode , or Gateway mode]
+-Support pool rules — what dimensions are configurable (order type, region, customer segment)? this must be configurable by tenant but default is order type
+Final Flow Diagrams (v11) — Accountant Scope, Payment Link, Support Pool Rules
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Accountant scope	Accountant only checks the banking account — did money arrive or not. No full order view (no customer info/comments)
+2	Accountant reject	Mandatory reason + comment
+3	External payment tracking code	Unique per tenant; required fields: code, amount, date, receipt file
+4	Issuer reassignment	Tenant Admin can reassign only to issuers in her own tenant
+5	Seller price proposal payment	Customer pays via gateway payment link sent by SMS, OR customer pays seller → seller pays tenant (offline or gateway)
+6	Support pool rules	Configurable by tenant; default dimension = order type
+1. Updated Panel & Role Hierarchy
+2. Accountant — Bank-Only Scope
+3. External Payment — Required Fields (unique per tenant)
+4. Payment Methods — Full Matrix
+5. Seller Payment Link Flow (SMS)
+6. Issuer Reassignment — Tenant-Scoped Only
+Tenant Admin cannot see or assign issuers from other tenants, even if the issuer is multi-tenant.
+
+7. Support Pool Rules — Configurable (default = order type)
+8. Full Order State Machine (updated)
+9. Entity Model (updated)
+Accountant only queries PAYMENT rows — no join to customer/order details.
+
+10. End-to-End Lifecycle (all roles, full)
+11. Access & Ownership Rules (final)
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create Seller / Accountant / Issuer user	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (own tenant, logged)	❌	✅	❌	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (SMS)	❌	❌	✅	❌	❌	❌	❌
+Register external payment	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment record only	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+13. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Accountant view — does Accountant see amount + receipt only, or also seller name (to match bank)? (assumed: payment record only, seller name optional)
+
+Payment link expiry — default expiry (e.g., 24h/48h)? resend allowed?
+
+Offline "customer pays seller → seller pays tenant" — does seller register a second payment record (to tenant), or one record with two legs?
+
+Support pool rule precedence — if multiple rules match an order (type + region), which wins? (assumed: most specific / priority order)
+
+Reassign Issuer — allowed on any active status or only in_review? (assumed any non-completed)
+
+Payment link — can Seller create link for extra price too? (assumed yes)
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Accountant view — does Accountant see amount + receipt only, or also seller name (to match bank)? (assumed: payment record only, seller name optional) yes see the info of sller for matching
+the seller in offline mode must enter the source account info such as card-number of account number,bank name,etc.
+-Payment link expiry — default expiry (e.g., 24h/48h)? resend allowed? each payment link must has 1Hour expiry and must be resendable. this links can create and sent by Support panels too
+-Offline "customer pays seller → seller pays tenant" — does seller register a second payment record (to tenant), or one record with two legs? if need create new record
+-Support pool rule precedence — if multiple rules match an order (type + region), which wins? (assumed: most specific / priority order) type
+-Reassign Issuer — allowed on any active status or only in_review? (assumed any non-completed) must be configurable by tenant admin
+-Payment link — can Seller create link for extra price too? (assumed yes) Yes
+Final Flow Diagrams (v12) — Accountant View, Source Account, 1h Payment Links (Seller/Support), Two-Leg Offline, Rule Precedence, Configurable Reassign
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Accountant view	Sees payment record + amount + receipt + seller info (for bank matching)
+2	Offline source account	Seller must enter source account info: card number / account number, bank name, etc.
+3	Payment link	1-hour expiry, resendable; can be created/sent by Seller AND Support
+4	Offline two-leg	If a second leg is needed (seller → tenant), create a new payment record
+5	Support pool rule precedence	Order type wins (most specific / priority)
+6	Reassign Issuer	Allowed on any non-completed status, but configurable by Tenant Admin
+7	Payment link for extra price	✅ Yes — Seller (and Support) can create link for extra price
+1. Updated Panel & Role Hierarchy
+2. Accountant View — Payment + Seller Info
+3. Offline Payment — Source Account Fields (required)
+4. Payment Link — 1h Expiry, Resendable, Seller or Support
+5. Offline Two-Leg Payment (new record if needed)
+6. Support Pool Rule Precedence — Order Type Wins
+Order type is highest priority; other dimensions (region, segment) are fallback.
+
+7. Reassign Issuer — Configurable Allowed Statuses
+8. Full Order State Machine (updated)
+9. Entity Model (updated)
+10. End-to-End Lifecycle (all roles, full)
+11. Access & Ownership Rules (final)
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create Seller / Accountant / Issuer user	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + reassign config	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (configurable status, logged)	❌	✅	❌	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (1h, resend)	❌	❌	✅	❌	❌	✅	❌
+Register external payment (source account)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment record + seller info	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+13. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Payment link for extra price — created by Seller/Support; does it link to the PRICE_PROPOSAL? (assumed yes)
+
+Leg 2 source account — for seller→tenant, does Seller enter tenant's receiving account or seller's sending account? (assumed seller's sending account)
+
+Resend limit — unlimited resends, or cap (e.g., max 5)?
+
+Reassign config granularity — per-tenant global list, or per-order-type?
+
+Support payment link — can Support create link only when order status allows customer payment, or any time? (assumed status-driven)
+
+Accountant seller info — include seller contact (phone/email) or only name + source account?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+-Payment link for extra price — created by Seller/Support; does it link to the PRICE_PROPOSAL? (assumed yes) YES
+-Leg 2 source account — for seller→tenant, does Seller enter tenant's receiving account or seller's sending account? (assumed seller's sending account) we need thats source account info money transfered to tenant account and normally the source acocunt is Seller but this selectable by seller
+-Resend limit — unlimited resends, or cap (e.g., max 5)? limited and configureable by tenant admin
+
+-Reassign config granularity — per-tenant global list, or per-order-type? per tenant
+-Support payment link — can Support create link only when order status allows customer payment, or any time? (assumed status-driven) when order assigned to support and has reason such as extra_price
+-Accountant seller info — include seller contact (phone/email) or only name + source account? yes see seller info
+Final Flow Diagrams (v13) — Payment Link ↔ Price Proposal, Leg-2 Source Account, Resend Cap, Per-Tenant Reassign Config, Support Link Rules, Accountant Seller Info
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Payment link ↔ Price Proposal	✅ Link is tied to PRICE_PROPOSAL
+2	Leg 2 source account	Seller enters source account money was transferred FROM; normally Seller's account, but selectable by Seller
+3	Resend limit	Limited + configurable by Tenant Admin (not unlimited)
+4	Reassign config granularity	Per-tenant global list
+5	Support payment link	Only when order assigned to Support + has reason (e.g., extra_price)
+6	Accountant seller info	Sees seller name + contact (phone/email) + source account
+1. Updated Panel & Role Hierarchy
+2. Payment Link ↔ Price Proposal (extra price)
+3. Leg-2 Source Account — Transfer-To-Tenant Info (seller-selectable)
+Source account = the account money was transferred FROM; defaults to Seller's account but Seller can select another.
+
+4. Payment Link Resend — Capped & Configurable
+5. Reassign Issuer — Per-Tenant Global Config
+6. Support Payment Link — Only When Assigned + Has Reason
+7. Accountant View — Payment + Seller Contact + Source Account
+8. Full Order State Machine (updated)
+9. Entity Model (updated)
+10. End-to-End Lifecycle (all roles, full)
+11. Access & Ownership Rules (final)
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + configs	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (1h, capped resend)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (source acct)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller info + source acct	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+13. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Resend cap default — e.g., max_resend = 3 default, tenant-configurable?
+
+Link expiry on resend — always resets to 1h from resend time (assumed yes)?
+
+Leg-2 source account "other" — if seller selects another account, does it require owner name + maybe verification?
+
+Support link reason types — is extra_price the only trigger, or also docs_fee, etc. (tenant-defined list)?
+
+Accountant seller contact snapshot — stored at payment creation time (assumed) or live lookup?
+
+Per-tenant config storage — single TENANT_CONFIG row vs key-value settings table?
+
+Want the DB schema (SQL) or API endpoint list next?
+
+response of questions : 
+1 - YES
+2 - YES
+3 - Only from bank account owned by Seller or Registed Customer. seller only can select her or select current order customer info and enter bank account info[card number, account number, bank name]
+4-tenant_defined list
+5- tenant_confgureable
+6-we must have a table that store configs per tenant
+Final Flow Diagrams (v14) — Source Account Ownership, Tenant-Defined Link Reasons, Config Table, Snapshots
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Resend cap default	max_resend = 3 default, tenant-configurable
+2	Link expiry on resend	Always resets to 1h from resend time
+3	Leg-2 source account	Only from bank account owned by Seller OR registered Customer. Seller can select her own OR current order's customer and enter bank info (card number, account number, bank name)
+4	Support link reason types	Tenant-defined list
+5	Accountant seller contact	Tenant-configurable (snapshot vs live)
+6	Config storage	Dedicated table storing configs per tenant
+1. Updated Panel & Role Hierarchy
+2. Source Account Ownership Rule (Leg-2)
+Only Seller-owned or current order Customer-owned bank accounts are allowed.
+
+3. Seller Bank Accounts Management
+4. Payment Link Reason Types — Tenant-Defined
+5. Accountant Seller Info — Tenant-Configurable (snapshot vs live)
+6. Tenant Config Table (dedicated)
+Example keys:
+
+key	value
+payment_link.max_resend	3
+payment_link.expiry_seconds	3600
+reassign_issuer.allowed_statuses	["in_review","returned_to_support",...]
+accountant.seller_info_mode	"snapshot" | "live"
+support_pool.default_rule	"order_type"
+support_payment_link.reason_types	["extra_price","docs_fee"]
+7. Payment Link — Capped Resend + 1h Reset
+8. Full Order State Machine (unchanged core)
+9. Entity Model (updated)
+10. End-to-End Lifecycle (all roles, full)
+11. Access & Ownership Rules (final)
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + tenant config	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Manage own bank accounts	❌	❌	✅	❌	❌	❌	✅
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (1h, capped resend)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (source account)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller info + source acct	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+13. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Customer bank accounts — can a Customer manage their own bank accounts in Customer Panel? (assumed yes, to support leg-2 source selection)
+
+Bank account verification — any validation on card/account number format, or free input?
+
+Leg-1 source account — does customer→seller leg also require source account info, or only leg-2 (to tenant)?
+
+tenant_config value typing — JSON values with schema validation per key, or free-form?
+
+Payment link reason — required field on every link, or only for extra-price links? (assumed required)
+
+Default accountant.seller_info_mode — snapshot or live? (assumed snapshot)
+
+Want the DB schema (SQL) or API endpoint list next?
+
+This response is AI-generated, for reference only.
+1-no. thats enter by seller
+2-no
+3-tenant configureable
+4-we need validation
+5-required
+6-snapshot
+Final Flow Diagrams (v15) — Customer Bank Entry by Seller, Leg-1 Config, Validated Config Schema, Required Link Reason
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Customer bank accounts	Customer does NOT manage bank accounts. Seller enters customer's bank info when needed
+2	Bank account validation	No format validation — free input
+3	Leg-1 source account	Tenant-configurable (required or not)
+4	tenant_config values	Schema validation per key required
+5	Payment link reason	Required field on every link
+6	Accountant seller info mode	Default = snapshot
+1. Updated Panel & Role Hierarchy
+2. Bank Account Ownership — Seller Enters Customer Info
+Customer cannot manage bank accounts. Seller enters customer bank info manually per payment.
+
+3. Seller Bank Accounts (own only)
+
+
+
+
+
+
+
+4. Leg-1 Source Account — Tenant-Configurable
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5. Tenant Config — Schema-Validated per Key
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Example keys + schemas:
+
+key	type	constraints	default
+payment_link.max_resend	int	min 0, max 10	3
+payment_link.expiry_seconds	int	fixed 3600	3600
+reassign_issuer.allowed_statuses	array	enum of statuses	non-completed
+accountant.seller_info_mode	enum	snapshot | live	snapshot
+support_pool.default_rule	enum	order_type | ...	order_type
+support_payment_link.reason_types	array	tenant reason ids	["extra_price"]
+payment.leg1_source_account_required	bool	—	false
+6. Payment Link — Required Reason + Capped Resend
+7. Accountant View — Snapshot Default
+
+
+
+
+
+
+
+
+
+
+Default accountant.seller_info_mode = snapshot.
+
+8. Full Order State Machine (unchanged core)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+9. Entity Model (updated)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10. End-to-End Lifecycle (all roles, full)
+11. Access & Ownership Rules (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + validated config	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Manage own bank accounts	❌	❌	✅	❌	❌	❌	❌
+Enter customer bank info for payment	❌	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (reason required, 1h, capped resend)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (source account)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller snapshot + source acct	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+13. Confirmations / Remaining
+All rules applied. Minor questions to lock:
+
+Customer-entered source info storage — stored on the payment only (ephemeral), or also saved to a customer bank-accounts table for reuse?
+
+Seller's own bank account selection — is it required (a seller must register at least one account before offline payment)?
+
+Leg-2 source owner choice — can seller pick customer-owned for leg-2, or only seller-owned? (assumed both allowed per rule 3)
+
+Config schema change — who defines CONFIG_KEY_SCHEMA (system/developer) vs tenant-editable values only? (assumed system-defined schema, tenant edits values)
+
+Payment link reason "other" — allowed free-text reason, or strictly tenant list? (assumed strictly list)
+
+Want the DB schema (SQL) or API endpoint list next?
+
+This response is AI-generated, for reference only.
+1-no, its per order and non-usable data
+2-no, its non-useable data 
+3-seller owned
+4-yes
+5-tenant list
+Final Flow Diagrams (v16 — Final) — Per-Order Ephemeral Source Data, Seller-Only Leg-2 Source, System Config Schema, Strict Reason List
+Confirmed rules applied:
+
+#	Rule	Decision
+1	Customer-entered source info	Stored per order/payment only — non-reusable (no customer bank-accounts table)
+2	Seller's own bank account	Non-reusable — entered per payment, not saved (no persistent seller bank-accounts table)
+3	Leg-2 source owner	Seller-owned only (entered per payment)
+4	Config schema	System-defined schema; tenant edits values only
+5	Payment link reason	Strictly tenant list (no free-text)
+Result: No BANK_ACCOUNT table at all. Source account info is inline on the payment record, entered fresh each time.
+
+1. Final Panel & Role Hierarchy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Source Account — Inline on Payment (non-reusable)
+
+
+
+
+
+
+
+
+No BANK_ACCOUNT table. Source info lives on PAYMENT and is never reused.
+
+3. Leg-1 / Leg-2 Source Rules
+
+
+
+
+
+
+
+
+
+
+
+
+
+4. Tenant Config — System Schema, Tenant Values
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+key	type	constraints	default
+payment_link.max_resend	int	min 0, max 10	3
+payment_link.expiry_seconds	int	fixed 3600	3600
+reassign_issuer.allowed_statuses	array	enum statuses	non-completed
+accountant.seller_info_mode	enum	snapshot | live	snapshot
+support_pool.default_rule	enum	order_type | ...	order_type
+support_payment_link.reason_types	array	tenant reason ids	["extra_price"]
+payment.leg1_source_account_required	bool	—	false
+5. Payment Link — Strict Tenant Reason List
+6. Full Order State Machine (final)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Final Entity Model
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Removed: BANK_ACCOUNT table — no persistent bank accounts. Source info is inline on PAYMENT.
+
+8. End-to-End Lifecycle (final)
+9. Final Access & Ownership Rules
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + config values	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Enter inline source account info	❌	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (reason required, 1h, capped)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (inline source)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller snapshot + source	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	❌	✅ (per status)	✅ (per status)	✅ (per status)
+11. Summary — Final Ruleset (v16)
+All confirmed rules are now fully reflected. The model is complete and self-consistent:
+
+4 panels (SuperAdmin, Tenant, Issuer, Customer)
+
+No persistent bank accounts — source info inline on payments
+
+Config validated by system schema, values per tenant
+
+Payment links strict tenant reasons, 1h expiry, capped resend
+
+Support separate panel with least-loaded auto-assign
+
+Dynamic status workflow with mandatory reason+comment on every return/transfer
+
+Next step options
+DB schema (SQL / migrations) — full DDL for all tables, FKs, indexes, enums
+
+API endpoint list — grouped by panel, with methods, auth, roles
+
+OpenAPI / Swagger spec — machine-readable
+
+State transition table — exact (status, role) → allowed transitions matrix for config
+
+Which would you like next?
+
+This response is AI-generated, for reference only.
+no. give me final full flow diagrams
+Final Full Flow Diagrams — Complete System (v16 Final)
+All confirmed rules consolidated. This is the complete, final flow set.
+
+1. System Overview — Panels & Actors
+
+
+
+
+
+
+
+
+
+2. Ownership Hierarchy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3. SuperAdmin → Tenant Creation
+4. Tenant Admin → Create Tenant Users
+5. Tenant Admin → Configure Tenant
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6. Login Routing — All Panels
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Customer Signup / Login
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8. Seller Defines Customer — National Code Dedup
+
+
+
+
+
+
+
+
+
+
+
+
+
+9. Order Creation — Dual Source
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10. Payment Flow — Customer Self-Order (Gateway Only)
+11. Payment Flow — Seller Order (3 Modes)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12. Payment Link — Full Lifecycle
+13. Offline Payment — Source Account Rules
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+No bank_account table. Source info is inline on PAYMENT, never reused.
+
+14. Accountant — Bank Verification
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+15. Price Proposal — Issuer / Seller / Support
+16. Issuer First Process — Approve or Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+17. Return / Transfer — Mandatory Reason + Comment (all roles)
+18. Support Auto-Assignment — Pool + Least Queue
+19. Support ↔ Seller Forward Loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+20. Support Actions — View, Call, Comment, Upload, Link
+
+
+
+
+
+
+
+
+
+
+
+
+
+21. Issuer Reassignment by Tenant Admin
+
+
+
+
+
+
+
+
+
+
+
+
+
+22. Customer Actions
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+23. Full Order State Machine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+24. Dynamic Status Workflow — Tenant Configurable
+
+
+
+
+
+
+
+25. Status Transition Permission Matrix
+Current status	Issuer	Support	Seller	Customer	Accountant	Tenant Admin
+pending	—	—	—	cancel	—	cancel
+awaiting_accountant_approval	—	—	—	—	approve / reject	cancel
+in_review	issued, returned_to_support, returned_to_seller, awaiting_customer_docs, awaiting_customer_price, cancelled	—	—	—	—	reassign_issuer, cancel
+returned_to_support	—	in_review, returned_to_seller	—	—	—	cancel
+returned_to_seller	—	—	in_review, returned_to_support	—	—	cancel
+awaiting_customer_docs	—	—	—	upload docs → in_review	—	cancel
+awaiting_customer_price	—	—	—	accept+pay → in_review, cancel	—	cancel
+reassigned_issuer	→ in_review	—	—	—	—	cancel
+issued	—	—	—	—	—	—
+cancelled	—	—	—	—	—	—
+Transitions configurable per tenant.
+
+26. Support Pool — Dynamic, Tenant-Managed
+
+
+
+
+
+
+
+
+
+27. Entity Model — Complete
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+28. End-to-End Lifecycle — All Roles
+29. Final Role-Permission Matrix
+Action	SuperAdmin	Tenant Admin	Seller	Accountant	Issuer	Support	Customer
+Create Tenant	✅	❌	❌	❌	❌	❌	❌
+Manage Tenants	✅	❌	❌	❌	❌	❌	❌
+Create users (Seller/Accountant/Issuer)	❌	✅	❌	❌	❌	❌	❌
+Manage workflow + reasons + pools + config values	❌	✅	❌	❌	❌	❌	❌
+Reassign Issuer (per-tenant config, logged)	❌	✅	❌	❌	❌	❌	❌
+Enter inline source account info	❌	❌	✅	❌	❌	❌	❌
+Define Customer	❌	✅ (all)	✅ (own + dedup)	❌	❌	❌	❌ (self signup)
+Create Order (self)	❌	❌	❌	❌	❌	❌	✅
+Create Order (on behalf)	❌	❌	✅	❌	❌	❌	❌
+Propose extra price	❌	❌	✅	❌	✅	❌	❌
+Create payment link (reason required, 1h, capped)	❌	❌	✅	❌	❌	✅ (assigned+reason)	❌
+Register external payment (inline source)	❌	❌	✅	❌	❌	❌	❌
+Verify bank / approve payment	❌	❌	❌	✅	❌	❌	❌
+Pay / Accept extra price	❌	❌	❌	❌	❌	❌	✅
+First process / Issue order	❌	❌	❌	❌	✅	❌	❌
+Return / Transfer (reason + comment)	❌	❌	✅	❌	✅	✅	❌
+Forward Support ↔ Seller	❌	❌	✅	❌	❌	✅	❌
+View customer info	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View comments	❌	✅	✅ (own)	❌	✅	✅	✅ (own)
+View payment + seller snapshot + source	❌	✅	✅ (own)	✅	❌	❌	✅ (own)
+Add comment	❌	✅	✅	✅ (reject only)	✅	✅	❌
+Call customer + log	❌	❌	❌	❌	❌	✅	❌
+Upload documents	❌	✅	✅ (own)	✅ (receipt)	✅	✅	✅ (own)
+Cancel (pending / awaiting price)	❌	✅ (config)	❌	❌	❌	❌	✅
+Switch status (per workflow)	❌	✅ (config)	✅ (per status)	✅ (payment)	✅ (per status)	✅ (per status)	✅ (per status)
+30. Complete Ruleset Summary
+#	Rule
+R1	SuperAdmin full control over Tenants
+R2	Tenant Admin manages only — no order creation
+R3	Seller: own customers only; national-code dedup; price proposal; payment link
+R4	Accountant: payment + seller snapshot + inline source account; no customer/order comments
+R5	Customer self-order uses tenant default seller; gateway pay
+R6	Issuer Panel separate; role_type = issuer / support; multi-tenant
+R7	Support: read, call, comment, docs; payment link only if assigned + tenant-defined reason; no issue
+R8	Status: dynamic per tenant workflow
+R9	Issuer first-processes; return requires reason + comment
+R10	Every return/transfer by every role requires reason + comment
+R11	Return to Seller = order's seller owner only
+R12	Return to Support = pool; auto least-loaded; priority = order type
+R13	Customer: cancel pending & awaiting_customer_price, upload docs, pay/accept extra price
+R14	No ping-pong limit; complete only at issued
+R15	Reassign Issuer: per-tenant global allowed statuses; logged; own tenant only
+R16	Payment: customer=gateway; seller=gateway link / offline 2-leg + Accountant / seller gateway
+R17	Support pools dynamic; default 1/tenant; rule priority = order type
+R18	External payment: tracking unique/tenant + inline source account + receipt
+R19	Payment links: 1h expiry, capped resend (default 3), reason required from tenant list, Seller/Support
+R20	Payment link tied to PRICE_PROPOSAL + tenant-defined reason
+R21	Source account inline on payment; non-reusable; no bank_account table
+R22	Leg-2 source owner = seller only
+R23	Tenant config in dedicated table; system schema validates tenant values
+R24	Customer cannot manage bank accounts; seller enters customer source inline
+R25	No bank format validation — free input
+R26	Leg-1 source account requirement tenant-configurable
+R27	Payment link reason strictly tenant list, no free-text
+This is the final, complete flow diagram set covering all 4 panels, all roles, all payment modes, the return/transfer loop, dynamic statuses, support auto-assignment, accountant verification, and configuration.
+
+This response is AI-generated, for reference only.
+now give a ai agent friendy skill to support fuly fullly detailed all flows [secribe fully detailed]
+AI Agent Skill: Insurance Order Management System — Full Flow Specification
+A complete, machine-readable skill document for an AI agent to understand, navigate, and operate the entire system.
+
+SKILL METADATA
+yaml
+skill_name: insurance-order-management-system
+version: 16.0.0
+domain: insurance
+description: >
+  Full operational knowledge of a multi-tenant insurance order management
+  platform with 4 panels (SuperAdmin, Tenant, Issuer, Customer),
+  role-based access, dynamic order workflows, dual-source order creation,
+  multi-mode payments with accountant verification, support pool
+  auto-assignment, and configurable per-tenant settings.
+panels:
+  - superadmin
+  - tenant
+  - issuer
+  - customer
+roles:
+  - superadmin
+  - tenant_admin
+  - seller
+  - accountant
+  - issuer
+  - support
+  - customer
+1. SYSTEM CONCEPTS
+yaml
+concepts:
+  tenant:
+    definition: >
+      A broker organization created and owned by SuperAdmin.
+      Operates its own panel with multiple users and roles.
+      Acts as the default seller for customer self-created orders.
+    owner: superadmin
+    contains: [tenant_admin, seller, accountant, issuer_memberships, customers, orders]
+
+  tenant_user:
+    definition: A user inside the Tenant Panel with exactly one role.
+    roles: [tenant_admin, seller, accountant]
+    constraint: ONE role per user — no multi-role users
+
+  issuer_panel_user:
+    definition: A user inside the separate Issuer Panel.
+    role_types: [issuer, support]
+    membership: multi-tenant (can belong to multiple tenants)
+    constraint: ONE role_type per user
+
+  customer:
+    definition: End customer who purchases insurance.
+    panel: customer_panel
+    ownership: managed by tenant, defined by seller
+    dedup_key: national_code (unique per tenant)
+
+  order:
+    definition: An insurance order (third_party, medical, etc.)
+    sources: [customer_self_service, seller_on_behalf]
+    lifecycle: dynamic per tenant workflow
+    completion: only at status=issued
+
+  default_seller:
+    definition: The Tenant itself, used as seller_id when Customer self-creates an order.
+    rule: seller_id = tenant.default_seller_id
+2. PANEL STRUCTURE
+yaml
+panels:
+  superadmin_panel:
+    login: superadmin credentials
+    actors: [superadmin]
+    capabilities:
+      - create_tenant
+      - manage_tenant (suspend, delete)
+      - view_all_tenants
+
+  tenant_panel:
+    login: tenant user credentials
+    actors: [tenant_admin, seller, accountant]
+    role_scoped: true
+    capabilities:
+      tenant_admin:
+        - create_seller
+        - create_accountant
+        - create_issuer_panel_user (issuer / support)
+        - manage_workflow_statuses
+        - manage_rejection_reasons
+        - manage_payment_link_reasons
+        - manage_support_pools
+        - configure_tenant_config
+        - reassign_issuer (logged)
+        - view_all_customers
+        - view_all_orders
+        - manage_customers
+        - CANNOT create_order
+      seller:
+        - define_customer (own + dedup)
+        - view_own_customers
+        - create_order_on_behalf
+        - propose_extra_price
+        - create_payment_link
+        - register_external_payment
+        - return_or_transfer_order (with reason+comment)
+        - forward_order_support_seller
+        - upload_documents
+        - add_comment
+        - view_own_orders
+      accountant:
+        - view_payment_queue
+        - view_payment_record + seller_snapshot + inline_source_account
+        - approve_payment
+        - reject_payment (reason + comment mandatory)
+        - CANNOT see customer info
+        - CANNOT see order comments
+
+  issuer_panel:
+    login: issuer panel user credentials
+    actors: [issuer, support]
+    separate_from_tenant: true
+    multi_tenant: true
+    role_scoped: true
+    capabilities:
+      issuer:
+        - first_process_order
+        - issue_order
+        - return_order_to_support_or_seller
+        - reassign_order (per workflow)
+        - propose_extra_price
+        - view_customer_info
+        - view_comments
+        - upload_documents
+        - add_comment
+      support:
+        - view_assigned_orders
+        - view_customer_info
+        - view_comments
+        - call_customer
+        - log_call_note
+        - upload_documents
+        - add_comment
+        - create_payment_link (only if assigned + tenant-defined reason)
+        - forward_to_seller
+        - return_to_issuer
+        - CANNOT issue_order
+
+  customer_panel:
+    login: customer credentials / signup
+    actors: [customer]
+    capabilities:
+      - view_own_profile
+      - view_own_orders
+      - create_order (self-service, default seller = tenant)
+      - upload_documents
+      - pay_extra_price
+      - accept_new_price
+      - cancel_order (pending, awaiting_customer_price)
+3. OWNERSHIP MODEL
+yaml
+ownership:
+  superadmin_owns: [tenant]
+  tenant_owns: [tenant_user, issuer_panel_user (via membership), customer, order]
+  seller_defines: [customer]
+  customer_creates: [order]
+  seller_creates: [order]
+  issuer_processes: [order]
+  support_processes: [order]
+  accountant_verifies: [payment]
+  tenant_admin_reassigns: [order.issuer_id]
+
+default_seller:
+  rule: When Customer creates order, seller_id = tenant.default_seller_id
+  meaning: Tenant itself is the default seller
+4. ORDER LIFECYCLE — STATE MACHINE
+yaml
+order_statuses:
+  initial: pending
+  terminal: [issued, cancelled]
+  states:
+    pending:
+      meaning: Order created, awaiting payment or processing
+      allowed_transitions:
+        - to: in_review
+          by: [system]  # after payment OK
+          condition: payment completed
+        - to: awaiting_accountant_approval
+          by: [seller]
+          condition: seller registered external payment
+        - to: cancelled
+          by: [customer, tenant_admin]
+          condition: tenant config allows
+
+    awaiting_accountant_approval:
+      meaning: Seller registered external payment, awaiting bank verification
+      allowed_transitions:
+        - to: in_review
+          by: [accountant]
+          condition: bank money received
+        - to: returned_to_seller
+          by: [accountant]
+          condition: bank money NOT received
+          requires: [reason_type, comment]
+
+    in_review:
+      meaning: Issuer is first-processing the order
+      allowed_transitions:
+        - to: issued
+          by: [issuer]
+          condition: approved & completed
+        - to: returned_to_support
+          by: [issuer]
+          condition: problem found
+          requires: [reason_type, comment]
+        - to: returned_to_seller
+          by: [issuer]
+          condition: problem found
+          requires: [reason_type, comment]
+        - to: awaiting_customer_docs
+          by: [issuer]
+          condition: docs needed
+          requires: [reason_type, comment]
+        - to: awaiting_customer_price
+          by: [issuer, seller]
+          condition: price proposal
+        - to: reassigned_issuer
+          by: [tenant_admin]
+          condition: status in tenant allowed reassign list
+          requires: [reason_type, comment]
+        - to: cancelled
+          by: [tenant_admin, issuer]
+          requires: [reason_type, comment]
+
+    returned_to_support:
+      meaning: Order returned to Support pool
+      allowed_transitions:
+        - to: in_review
+          by: [support]
+          condition: resolved
+          requires: [reason_type, comment]
+        - to: returned_to_seller
+          by: [support]
+          condition: cannot resolve, forward to seller
+          requires: [reason_type, comment]
+
+    returned_to_seller:
+      meaning: Order returned to order's seller owner
+      allowed_transitions:
+        - to: in_review
+          by: [seller]
+          condition: resolved
+          requires: [reason_type, comment]
+        - to: returned_to_support
+          by: [seller]
+          condition: cannot resolve, forward to support pool
+          requires: [reason_type, comment]
+
+    awaiting_customer_docs:
+      meaning: Waiting for customer to upload documents
+      allowed_transitions:
+        - to: in_review
+          by: [customer]
+          condition: docs uploaded
+
+    awaiting_customer_price:
+      meaning: Waiting for customer to accept/pay new price
+      allowed_transitions:
+        - to: in_review
+          by: [customer]
+          condition: accepted + paid
+        - to: cancelled
+          by: [customer]
+          condition: rejected
+
+    reassigned_issuer:
+      meaning: Tenant Admin changed the issuer
+      allowed_transitions:
+        - to: in_review
+          by: [new_issuer]
+          condition: new issuer continues
+
+    issued:
+      meaning: Order completed
+      terminal: true
+
+    cancelled:
+      meaning: Order cancelled
+      terminal: true
+5. ORDER CREATION — DUAL SOURCE FLOWS
+yaml
+order_creation:
+  source_customer_self_service:
+    actor: customer
+    panel: customer_panel
+    steps:
+      - select_insurance_type
+      - fill_order_details
+      - submit
+    fields_set:
+      seller_id: tenant.default_seller_id
+      created_by_role: customer
+      created_by_user_id: customer.user_id
+      status: pending
+    payment_method: gateway_only
+
+  source_seller_on_behalf:
+    actor: seller
+    panel: tenant_panel (seller scope)
+    steps:
+      - select_own_customer
+      - select_insurance_type
+      - fill_order_details
+      - submit
+    fields_set:
+      seller_id: seller.user_id
+      created_by_role: seller
+      created_by_user_id: seller.user_id
+      status: pending
+    payment_methods: [gateway_link, offline_two_leg, seller_gateway]
+6. PAYMENT FLOWS
+yaml
+payment:
+  methods:
+    gateway:
+      used_by: [customer_self_order, seller_order]
+      description: Direct gateway payment
+    payment_link:
+      used_by: [seller_order, extra_price]
+      description: 1h expiring link sent via SMS
+      created_by: [seller, support]
+      expiry_seconds: 3600
+      resend_limit: tenant_config.payment_link.max_resend (default 3)
+      reason_required: true
+      reason_source: tenant-defined list (no free-text)
+    external_offline:
+      used_by: [seller_order]
+      description: 2-leg offline payment with accountant approval
+      legs:
+        leg_1:
+          direction: customer → seller
+          source_account_required: tenant_config.payment.leg1_source_account_required
+          source_account_storage: inline_on_payment (non-reusable)
+        leg_2:
+          direction: seller → tenant
+          source_owner: seller_only
+          source_account_storage: inline_on_payment (non-reusable)
+          requires_new_record: true
+    seller_gateway:
+      used_by: [seller_order]
+      description: Seller pays tenant directly via gateway
+
+  payment_statuses: [pending_approval, approved, rejected, paid]
+
+  accountant_verification:
+    actor: accountant
+    panel: tenant_panel (accountant scope)
+    visible_fields:
+      - amount
+      - tracking_code
+      - payment_date
+      - receipt_file
+      - seller_name_snapshot
+      - seller_phone_snapshot
+      - seller_email_snapshot
+      - source_account_inline
+    hidden_fields:
+      - customer_info
+      - order_comments
+    actions:
+      approve:
+        result: payment.status=approved → order → in_review
+      reject:
+        requires: [reason_type, comment]
+        result: payment.status=rejected → order → returned_to_seller
+
+  tracking_code_rules:
+    unique_per_tenant: true
+    required_fields: [tracking_code, amount, payment_date, receipt_file]
+
+  source_account_rules:
+    storage: inline_on_payment
+    reusable: false
+    leg_2_owner: seller_only
+    customer_can_manage_accounts: false
+    seller_enters_customer_source: true (for leg 1 if required)
+    format_validation: none (free input)
+7. PRICE PROPOSAL FLOW
+yaml
+price_proposal:
+  who_can_propose: [issuer, seller, support]
+  fields: [amount, reason, proposed_by_role]
+  statuses: [pending, accepted, rejected]
+  flow:
+    - actor proposes extra price
+    - order transitions to awaiting_customer_price
+    - customer notified
+    - customer accepts or rejects:
+        accept:
+          - customer pays (gateway/link/offline per payment rules)
+          - proposal.status=accepted
+          - order → in_review
+        reject:
+          - order → cancelled
+  payment_link_linkage:
+    rule: Payment link for extra price MUST be tied to PRICE_PROPOSAL
+    field: payment_link.proposal_id
+8. RETURN / TRANSFER FLOW
+yaml
+return_transfer:
+  universal_rules:
+    - EVERY return/transfer by EVERY role requires reason_type + comment
+    - reason_type from tenant-defined list OR "Other" + free-text (if allowed)
+    - comment is mandatory with deep detail
+    - ping-pong has no limit; complete only at issued
+
+  targets:
+    to_seller:
+      target: order's seller owner ONLY
+      rule: seller_id on the order
+    to_support:
+      target: free-support pool
+      assignment: auto to Support with LEAST queue count
+      tie_breaker: [least_queue, oldest_idle, round_robin] (configurable)
+
+  allowed_flows:
+    - issuer → support (problem, reason+comment)
+    - issuer → seller (problem, reason+comment)
+    - support → seller (forward, reason+comment)
+    - seller → support (forward, reason+comment)
+    - support → issuer (resolved, reason+comment)
+    - seller → issuer (resolved, reason+comment)
+
+  reason_types:
+    source: tenant-defined list
+    allow_other: tenant_config.rejection_reason.allow_free_text per reason
+    comment: mandatory always
+9. SUPPORT POOL & AUTO-ASSIGNMENT
+yaml
+support_pool:
+  default: 1 pool per tenant
+  managed_by: tenant_admin
+  dynamic: true
+  rules_configurable: true
+  default_rule_priority: order_type
+  optional_dimensions: [region, customer_segment, custom]
+  rule_precedence: order_type first (highest priority)
+
+  auto_assignment:
+    trigger: order returned to support
+    algorithm:
+      - match_order_to_pool (by configured rules, default order_type)
+      - list_active_support_in_pool
+      - count_open_orders_per_support
+      - sort_by: [least_queue, oldest_idle, round_robin]
+      - assign: order.assigned_support_id = winner
+      - notify: assigned support
+    tie_breaker_configurable: true
+10. ISSUER REASSIGNMENT
+yaml
+issuer_reassignment:
+  actor: tenant_admin
+  scope: own_tenant_only
+  allowed_statuses: tenant_config.reassign_issuer.allowed_statuses (per-tenant global list)
+  blocked_statuses: [issued, cancelled]
+  requires: [reason_type, comment]
+  logged: true (ORDER_TRANSITION type=reassign_issuer)
+  fields_logged: [from_issuer_id, to_issuer_id, by_user_id, reason_type, comment]
+  notifications: [old_issuer, new_issuer]
+11. CUSTOMER DEDUP BY NATIONAL CODE
+yaml
+customer_dedup:
+  key: national_code
+  scope: per_tenant (unique within tenant)
+  flow:
+    - seller enters national_code
+    - check if exists in tenant
+    - if exists:
+        - load existing customer data
+        - link seller to existing customer
+        - customer visible to seller
+    - if not exists:
+        - create new customer (tenant_id + seller_id)
+        - save
+  rule: Sellers only see their own customers
+  cross_seller: If customer exists in tenant (by national code), reuse its data
+12. TENANT CONFIGURATION
+yaml
+tenant_config:
+  storage: dedicated table per tenant (key-value)
+  schema: system-defined CONFIG_KEY_SCHEMA validates tenant values
+  tenant_edits: values only (not schema)
+
+  keys:
+    payment_link.max_resend:
+      type: int
+      default: 3
+      constraints: {min: 0, max: 10}
+    payment_link.expiry_seconds:
+      type: int
+      default: 3600
+      constraints: {fixed: 3600}
+    reassign_issuer.allowed_statuses:
+      type: array
+      default: [non-completed statuses]
+      constraints: {enum: all statuses}
+    accountant.seller_info_mode:
+      type: enum
+      default: snapshot
+      values: [snapshot, live]
+    support_pool.default_rule:
+      type: enum
+      default: order_type
+      values: [order_type, region, segment, custom]
+    support_payment_link.reason_types:
+      type: array
+      default: ["extra_price"]
+      constraints: {tenant reason ids}
+    payment.leg1_source_account_required:
+      type: bool
+      default: false
+13. ROLE-PERMISSION MATRIX
+yaml
+permissions:
+  create_tenant: [superadmin]
+  manage_tenants: [superadmin]
+  create_tenant_user: [tenant_admin]
+  create_issuer_panel_user: [tenant_admin]
+  manage_workflow: [tenant_admin]
+  manage_rejection_reasons: [tenant_admin]
+  manage_payment_link_reasons: [tenant_admin]
+  manage_support_pools: [tenant_admin]
+  configure_tenant: [tenant_admin]
+  reassign_issuer: [tenant_admin]
+  define_customer: [tenant_admin, seller]
+  create_order_self: [customer]
+  create_order_on_behalf: [seller]
+  propose_extra_price: [issuer, seller, support]
+  create_payment_link: [seller, support(assigned+reason)]
+  register_external_payment: [seller]
+  approve_payment: [accountant]
+  reject_payment: [accountant]
+  pay_extra_price: [customer]
+  first_process_order: [issuer]
+  issue_order: [issuer]
+  return_transfer_order: [issuer, support, seller]
+  forward_support_seller: [support, seller]
+  view_customer_info: [tenant_admin, seller(own), issuer, support, customer(own)]
+  view_comments: [tenant_admin, seller(own), issuer, support, customer(own)]
+  view_payment_record: [tenant_admin, seller(own), accountant, customer(own)]
+  add_comment: [tenant_admin, seller, accountant(reject only), issuer, support]
+  call_customer_log: [support]
+  upload_documents: [tenant_admin, seller(own), accountant(receipt), issuer, support, customer(own)]
+  cancel_order: [customer(pending/awaiting_price), tenant_admin(config)]
+  switch_status: [tenant_admin(config), seller(per status), issuer(per status), support(per status), customer(per status)]
+14. COMPLETE ENTITY SCHEMA
+yaml
+entities:
+  TENANT:
+    fields: [tenant_id, name]
+    relationships:
+      - has_many: TENANT_CONFIG
+      - has_many: TENANT_USER
+      - has_many: ISSUER_MEMBERSHIP
+      - has_many: CUSTOMER
+      - has_many: ORDER
+      - has_many: PAYMENT_LINK_REASON
+      - has_many: REJECTION_REASON
+      - has_many: SUPPORT_POOL
+
+  TENANT_CONFIG:
+    fields: [config_id, tenant_id, key, value]
+    validated_by: CONFIG_KEY_SCHEMA
+
+  CONFIG_KEY_SCHEMA:
+    fields: [key, value_type, constraints, default_value, description]
+
+  TENANT_USER:
+    fields: [user_id, tenant_id, role, email]
+    role_enum: [tenant_admin, seller, accountant]
+    constraint: single role
+
+  ISSUER_PANEL_USER:
+    fields: [user_id, email, national_code, role_type]
+    role_type_enum: [issuer, support]
+
+  ISSUER_MEMBERSHIP:
+    fields: [user_id, tenant_id, status]
+    relationship: many-to-many (issuer ↔ tenant)
+
+  CUSTOMER:
+    fields: [customer_id, tenant_id, seller_id, national_code]
+    unique: [tenant_id, national_code]
+
+  ORDER:
+    fields: [order_id, tenant_id, seller_id, customer_id, issuer_id, assigned_support_id, type, status_id, created_by_role, is_completed]
+    created_by_role_enum: [customer, seller]
+
+  ORDER_TRANSITION:
+    fields: [transition_id, order_id, from_status_id, to_status_id, by_user_id, by_role, transition_type, reason_type_id, comment, from_issuer_id, to_issuer_id, created_at]
+    transition_type_enum: [status, reassign_issuer, forward]
+
+  ORDER_COMMENT:
+    fields: [comment_id, order_id, author_user_id, author_role, type, body]
+    type_enum: [note, call_log, system]
+
+  ORDER_DOCUMENT:
+    fields: [doc_id, order_id, uploaded_by, uploaded_by_role, file_url]
+
+  PAYMENT:
+    fields: [payment_id, order_id, proposal_id, amount, type, method, status, tracking_code, leg, source_owner_type, source_card_number, source_account_number, source_bank_name, seller_id, seller_name_snapshot, seller_phone_snapshot, seller_email_snapshot, approved_by, reject_reason]
+    type_enum: [base, extra]
+    method_enum: [gateway, external, payment_link]
+    status_enum: [pending_approval, approved, rejected, paid]
+    leg_enum: [1, 2]
+    source_owner_type_enum: [seller, customer]
+    tracking_code_unique: per_tenant
+
+  PAYMENT_LINK:
+    fields: [link_id, order_id, proposal_id, reason_id, amount, token, status, expires_at, resend_count, created_by_user_id, created_by_role]
+    status_enum: [active, paid, expired]
+    created_by_role_enum: [seller, support]
+    reason_required: true
+    expiry: 3600 (1h)
+    resend_limit: from tenant_config
+
+  PRICE_PROPOSAL:
+    fields: [proposal_id, order_id, amount, reason, proposed_by, proposed_by_role, status]
+    proposed_by_role_enum: [issuer, seller, support]
+    status_enum: [pending, accepted, rejected]
+
+  PAYMENT_LINK_REASON:
+    fields: [reason_id, tenant_id, code, label, active]
+
+  REJECTION_REASON:
+    fields: [reason_id, tenant_id, code, label, allow_free_text, active]
+
+  SUPPORT_POOL:
+    fields: [pool_id, tenant_id, name, is_default, rules, priority]
+
+  POOL_MEMBER:
+    fields: [pool_id, support_user_id]
+15. AGENT ACTION PLAYBOOKS
+yaml
+playbooks:
+  create_tenant:
+    actor: superadmin
+    steps:
+      - login_to_superadmin_panel
+      - input_tenant_info
+      - input_tenant_admin_credentials
+      - submit
+      - return_credentials
+
+  create_tenant_user:
+    actor: tenant_admin
+    steps:
+      - login_to_tenant_panel
+      - choose_role (seller | accountant)
+      - input_user_info
+      - submit
+      - send_credentials
+
+  create_issuer_panel_user:
+    actor: tenant_admin
+    steps:
+      - login_to_tenant_panel
+      - choose_role_type (issuer | support)
+      - input_user_info
+      - submit
+      - create_membership (user_id, tenant_id)
+      - send_credentials
+
+  define_customer:
+    actor: seller
+    steps:
+      - login_to_tenant_panel (seller scope)
+      - input_national_code
+      - check_existing_in_tenant
+      - if_exists: link_seller_to_existing
+      - if_not_exists: create_new_customer
+      - return_customer_record
+
+  create_order_customer:
+    actor: customer
+    steps:
+      - login_to_customer_panel
+      - select_insurance_type
+      - fill_details
+      - submit
+      - set_seller_id = tenant.default_seller_id
+      - set_created_by_role = customer
+      - initiate_gateway_payment
+      - on_payment_success: transition_to_in_review
+
+  create_order_seller:
+    actor: seller
+    steps:
+      - login_to_tenant_panel (seller scope)
+      - select_own_customer
+      - select_insurance_type
+      - fill_details
+      - submit
+      - set_seller_id = current_seller
+      - set_created_by_role = seller
+      - choose_payment_mode
+
+  register_external_payment:
+    actor: seller
+    steps:
+      - select_order
+      - choose_leg (1 | 2)
+      - if_leg_1: source_per_config
+      - if_leg_2: enter_source_inline (seller only)
+      - input_tracking_code (unique per tenant)
+      - input_amount
+      - input_payment_date
+      - upload_receipt
+      - submit
+      - order_transition_to_awaiting_accountant_approval
+
+  accountant_verify_payment:
+    actor: accountant
+    steps:
+      - login_to_tenant_panel (accountant scope)
+      - open_payment_queue
+      - select_payment
+      - view_payment_record + seller_snapshot + inline_source
+      - check_banking_account
+      - if_received: approve_payment → order_to_in_review
+      - if_not_received: reject_payment (reason+comment) → order_to_returned_to_seller
+
+  create_payment_link:
+    actor: seller | support
+    preconditions:
+      - if_support: order_assigned_to_support AND has_reason
+    steps:
+      - select_order
+      - select_reason (tenant list, required)
+      - input_amount (or link_to_proposal if extra price)
+      - generate_token
+      - set_expires_at = now + 1h
+      - send_sms_to_customer
+      - on_expiry: allow_resend_if_count < max_resend
+
+  issuer_first_process:
+    actor: issuer
+    steps:
+      - login_to_issuer_panel
+      - open_order (status=in_review)
+      - if_no_problem: issue_order → status=issued
+      - if_problem: return_order:
+          - select_target (support | seller)
+          - select_reason_type (tenant list OR Other + free-text)
+          - write_detailed_comment (mandatory)
+          - submit
+          - transition_to_returned_to_support_or_seller
+
+  support_auto_assignment:
+    actor: system
+    trigger: order returned to support
+    steps:
+      - match_pool_by_rules (default order_type)
+      - list_active_support_in_pool
+      - count_open_orders_per_support
+      - sort_by_least_queue_then_oldest_idle_then_round_robin
+      - assign_assigned_support_id
+      - notify_support
+
+  support_handle_order:
+    actor: support
+    steps:
+      - login_to_issuer_panel (support scope)
+      - open_assigned_order
+      - view_customer_info
+      - view_comments
+      - call_customer (optional)
+      - log_call_note (type=call_log)
+      - upload_documents (optional)
+      - if_needs_payment: create_payment_link (reason required)
+      - if_resolved: return_to_issuer (reason+comment)
+      - if_cannot_resolve: forward_to_seller (reason+comment)
+
+  seller_handle_returned:
+    actor: seller
+    steps:
+      - login_to_tenant_panel (seller scope)
+      - open_returned_order
+      - view_customer + comments + docs
+      - if_resolved: return_to_issuer (reason+comment)
+      - if_cannot_resolve: forward_to_support (reason+comment)
+
+  reassign_issuer:
+    actor: tenant_admin
+    preconditions:
+      - order.status in tenant_config.reassign_issuer.allowed_statuses
+      - order not issued/cancelled
+    steps:
+      - login_to_tenant_panel (admin scope)
+      - open_order
+      - select_new_issuer (own tenant only)
+      - input_reason + comment (mandatory)
+      - update_order.issuer_id
+      - log_order_transition (type=reassign_issuer, from, to, reason, comment)
+      - notify_old_and_new_issuer
+
+  customer_actions:
+    actor: customer
+    actions:
+      cancel_pending:
+        condition: status=pending
+        result: status=cancelled
+      cancel_awaiting_price:
+        condition: status=awaiting_customer_price
+        result: status=cancelled
+      upload_docs:
+        condition: status=awaiting_customer_docs
+        result: status=in_review
+      accept_price:
+        condition: status=awaiting_customer_price
+        result: pay + status=in_review
+16. SYSTEM INVARIANTS
+yaml
+invariants:
+  - id: INV-001
+    rule: Tenant Admin CANNOT create orders
+  - id: INV-002
+    rule: Tenant users have exactly ONE role (no multi-role)
+  - id: INV-003
+    rule: Customer self-order uses tenant default seller
+  - id: INV-004
+    rule: Every return/transfer requires reason_type + comment
+  - id: INV-005
+    rule: Return to seller targets order's seller owner only
+  - id: INV-006
+    rule: Return to support uses pool + auto least-loaded assignment
+  - id: INV-007
+    rule: Order completes only at status=issued
+  - id: INV-008
+    rule: Ping-pong has no limit
+  - id: INV-009
+    rule: Issuer reassignment requires tenant config allowed status
+  - id: INV-010
+    rule: Issuer reassignment is logged with from/to/reason/comment
+  - id: INV-011
+    rule: Source account info is inline on payment, non-reusable
+  - id: INV-012
+    rule: Leg-2 source owner is seller only
+  - id: INV-013
+    rule: No bank_account table exists
+  - id: INV-014
+    rule: Payment link expiry is exactly 1 hour
+  - id: INV-015
+    rule: Payment link reason is required from tenant list (no free-text)
+  - id: INV-016
+    rule: Payment link resend is capped by tenant_config
+  - id: INV-017
+    rule: Payment link for extra price MUST link to PRICE_PROPOSAL
+  - id: INV-018
+    rule: Tracking code is unique per tenant
+  - id: INV-019
+    rule: Accountant cannot see customer info or order comments
+  - id: INV-020
+    rule: Accountant reject requires reason + comment
+  - id: INV-021
+    rule: Support CANNOT issue orders
+  - id: INV-022
+    rule: Support payment link only if assigned + tenant-defined reason
+  - id: INV-023
+    rule: Tenant config validated by system schema
+  - id: INV-024
+    rule: Support pool rule priority = order type
+  - id: INV-025
+    rule: Customer cannot manage bank accounts
+  - id: INV-026
+    rule: Seller enters customer source info inline
+  - id: INV-027
+    rule: No bank format validation (free input)
+  - id: INV-028
+    rule: Leg-1 source requirement is tenant-configurable
+  - id: INV-029
+    rule: Accountant seller info mode default = snapshot
+  - id: INV-030
+    rule: Customer dedup by national_code per tenant
+17. ERROR / VALIDATION RULES
+yaml
+validations:
+  return_transfer:
+    - reason_type required
+    - comment required
+    - comment must be detailed
+  payment:
+    - tracking_code unique per tenant
+    - required: [tracking_code, amount, payment_date, receipt_file]
+    - source_account inline required for leg_2
+  payment_link:
+    - reason_id required
+    - reason_id must be active in tenant list
+    - expires_at = created_at + 3600
+    - resend_count < tenant_config.payment_link.max_resend
+  reassign_issuer:
+    - status in tenant_config.reassign_issuer.allowed_statuses
+    - new_issuer in same tenant
+    - reason + comment required
+  tenant_config:
+    - value validated against CONFIG_KEY_SCHEMA
+  customer:
+    - national_code unique per tenant
+  order:
+    - can_transition only per workflow
+    - by_role must be allowed for transition
+18. AGENT QUERY INTERFACE
+yaml
+agent_queries:
+  can_role_do:
+    input: [role, action, context]
+    output: boolean + reason
+
+  get_allowed_transitions:
+    input: [order_status, role, tenant_config]
+    output: list of allowed transitions
+
+  get_payment_methods:
+    input: [order_source, tenant_config]
+    output: list of payment methods
+
+  get_support_pool_for_order:
+    input: [order, tenant_pools]
+    output: matched pool
+
+  get_next_support_assignee:
+    input: [pool_id]
+    output: support_user (least loaded)
+
+  get_rejection_reasons:
+    input: [tenant_id]
+    output: list of reasons
+
+  get_payment_link_reasons:
+    input: [tenant_id]
+    output: list of reasons
+
+  get_tenant_config:
+    input: [tenant_id, key]
+    output: value
+
+  can_reassign_issuer:
+    input: [order, tenant_config]
+    output: boolean
+
+  validate_transition:
+    input: [order, from_status, to_status, by_role, reason, comment]
+    output: valid | invalid + errors
+19. QUICK REFERENCE CARD
+yaml
+quick_reference:
+  panels: 4 (superadmin, tenant, issuer, customer)
+  roles: 7 (superadmin, tenant_admin, seller, accountant, issuer, support, customer)
+  order_sources: 2 (customer_self, seller_on_behalf)
+  payment_methods: 4 (gateway, payment_link, external_offline, seller_gateway)
+  terminal_statuses: [issued, cancelled]
+  mandatory_on_return: [reason_type, comment]
+  payment_link_ttl: 1 hour
+  default_resend_limit: 3
+  support_pool_default_rule: order_type
+  default_seller_for_customer_order: tenant
+  accountant_default_seller_info_mode: snapshot
+  source_account_storage: inline (non-reusable)
+  leg_2_source_owner: seller_only
+  bank_account_table: NONE
+  tracking_code_scope: per_tenant
+  customer_dedup_key: national_code (per tenant)
+  config_validation: system_schema
+This skill is complete, self-contained, and machine-readable. An AI agent can:
+
+Navigate any flow by playbooks
+
+Enforce rules via invariants + validations
+
+Answer permission/transition questions via agent_queries
+
+Understand data model via entities
+
+Operate any panel/role via panels + permissions
+
+Would you like me to also produce a JSON/YAML version for direct agent ingestion, or a function-call schema (tool definitions) for LLM tool use?
+
+This response is AI-generated, for reference only.

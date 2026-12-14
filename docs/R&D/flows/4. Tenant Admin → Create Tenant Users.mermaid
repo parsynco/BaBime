@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor TA as Tenant Admin
+    participant TP as Tenant Panel
+    participant DB as Database
+
+    TA->>TP: Login (role=tenant_admin)
+    TA->>TP: Create Seller user (role=seller)
+    TP->>DB: Insert TENANT_USER (tenant_id, role=seller)
+
+    TA->>TP: Create Accountant user (role=accountant)
+    TP->>DB: Insert TENANT_USER (tenant_id, role=accountant)
+
+    TA->>TP: Create Issuer Panel user (role_type=issuer)
+    TP->>DB: Insert ISSUER_PANEL_USER (role_type=issuer)
+    TP->>DB: Insert ISSUER_MEMBERSHIP (user_id, tenant_id)
+
+    TA->>TP: Create Support user (role_type=support)
+    TP->>DB: Insert ISSUER_PANEL_USER (role_type=support)
+    TP->>DB: Insert ISSUER_MEMBERSHIP (user_id, tenant_id)
+
+    DB-->>TP: Users created
+    TP-->>TA: Credentials / invites sent

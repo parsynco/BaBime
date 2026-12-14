@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor TA as Tenant Admin
+    participant TP as Tenant Panel
+    participant DB as Database
+    actor I1 as Issuer A
+    actor I2 as Issuer B
+
+    TA->>TP: Open order
+    TA->>TP: Change Issuer
+    TP->>DB: List issuers WHERE tenant_id = current tenant
+    TA->>TP: Select new Issuer + reason + comment
+    TP->>DB: Validate status allowed + own tenant
+    TP->>DB: Update issuer_id + log ORDER_TRANSITION
+    DB-->>I2: Notify new Issuer
+    DB-->>I1: Notify removed

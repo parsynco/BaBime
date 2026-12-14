@@ -1,0 +1,175 @@
+erDiagram
+    TENANT ||--o{ TENANT_CONFIG : has
+    CONFIG_KEY_SCHEMA ||--o{ TENANT_CONFIG : validates
+    TENANT ||--o{ TENANT_USER : has
+    TENANT ||--o{ ISSUER_PANEL_USER : has
+    ISSUER_PANEL_USER ||--o{ ISSUER_MEMBERSHIP : belongs_to
+    TENANT ||--o{ ISSUER_MEMBERSHIP : grants
+    TENANT ||--o{ CUSTOMER : manages
+    TENANT_USER ||--o{ CUSTOMER : defines
+    CUSTOMER ||--o{ ORDER : places
+    TENANT_USER ||--o{ ORDER : creates_on_behalf
+    ISSUER_PANEL_USER ||--o{ ORDER : processes
+    ISSUER_PANEL_USER ||--o{ ORDER_COMMENT : writes
+    ISSUER_PANEL_USER ||--o{ ORDER_DOCUMENT : uploads
+    ORDER ||--o{ ORDER_TRANSITION : has
+    ORDER ||--o{ ORDER_COMMENT : has
+    ORDER ||--o{ ORDER_DOCUMENT : has
+    ORDER ||--o{ PAYMENT : has
+    ORDER ||--o{ PAYMENT_LINK : has
+    ORDER ||--o{ PRICE_PROPOSAL : has
+    PRICE_PROPOSAL ||--o{ PAYMENT_LINK : generates
+    TENANT ||--o{ PAYMENT_LINK_REASON : defines
+    TENANT ||--o{ REJECTION_REASON : defines
+    TENANT ||--o{ SUPPORT_POOL : has
+    SUPPORT_POOL ||--o{ POOL_MEMBER : has
+
+    TENANT {
+        uuid tenant_id PK
+        string name
+    }
+    TENANT_CONFIG {
+        uuid config_id PK
+        uuid tenant_id FK
+        string key FK
+        json value
+    }
+    CONFIG_KEY_SCHEMA {
+        string key PK
+        string value_type
+        json constraints
+        json default_value
+    }
+    TENANT_USER {
+        uuid user_id PK
+        uuid tenant_id FK
+        string role "tenant_admin | seller | accountant"
+        string email
+    }
+    ISSUER_PANEL_USER {
+        uuid user_id PK
+        string email
+        string national_code
+        string role_type "issuer | support"
+    }
+    ISSUER_MEMBERSHIP {
+        uuid user_id FK
+        uuid tenant_id FK
+        string status
+    }
+    CUSTOMER {
+        uuid customer_id PK
+        uuid tenant_id FK
+        uuid seller_id FK
+        string national_code
+    }
+    ORDER {
+        uuid order_id PK
+        uuid tenant_id FK
+        uuid seller_id FK
+        uuid customer_id FK
+        uuid issuer_id FK
+        uuid assigned_support_id FK
+        string type
+        uuid status_id FK
+        string created_by_role "customer | seller"
+        bool is_completed
+    }
+    ORDER_TRANSITION {
+        uuid transition_id PK
+        uuid order_id FK
+        uuid from_status_id FK
+        uuid to_status_id FK
+        uuid by_user_id FK
+        string by_role
+        string transition_type "status | reassign_issuer | forward"
+        uuid reason_type_id FK
+        text comment
+        uuid from_issuer_id FK
+        uuid to_issuer_id FK
+    }
+    ORDER_COMMENT {
+        uuid comment_id PK
+        uuid order_id FK
+        uuid author_user_id FK
+        string author_role
+        string type "note | call_log | system"
+        text body
+    }
+    ORDER_DOCUMENT {
+        uuid doc_id PK
+        uuid order_id FK
+        uuid uploaded_by FK
+        string uploaded_by_role
+        string file_url
+    }
+    PAYMENT {
+        uuid payment_id PK
+        uuid order_id FK
+        uuid proposal_id FK
+        decimal amount
+        string type "base | extra"
+        string method "gateway | external | payment_link"
+        string status "pending_approval | approved | rejected | paid"
+        string tracking_code "unique per tenant"
+        string leg "1 | 2"
+        string source_owner_type "seller | customer"
+        string source_card_number "inline"
+        string source_account_number "inline"
+        string source_bank_name "inline"
+        uuid seller_id FK
+        string seller_name_snapshot
+        string seller_phone_snapshot
+        string seller_email_snapshot
+        uuid approved_by FK
+        text reject_reason
+    }
+    PAYMENT_LINK {
+        uuid link_id PK
+        uuid order_id FK
+        uuid proposal_id FK
+        uuid reason_id FK "required, tenant list"
+        decimal amount
+        string token
+        string status "active | paid | expired"
+        timestamp expires_at
+        int resend_count
+        uuid created_by_user_id FK
+        string created_by_role "seller | support"
+    }
+    PRICE_PROPOSAL {
+        uuid proposal_id PK
+        uuid order_id FK
+        decimal amount
+        text reason
+        uuid proposed_by FK
+        string proposed_by_role "issuer | seller | support"
+        string status "pending | accepted | rejected"
+    }
+    PAYMENT_LINK_REASON {
+        uuid reason_id PK
+        uuid tenant_id FK
+        string code
+        string label
+        bool active
+    }
+    REJECTION_REASON {
+        uuid reason_id PK
+        uuid tenant_id FK
+        string code
+        string label
+        bool allow_free_text
+        bool active
+    }
+    SUPPORT_POOL {
+        uuid pool_id PK
+        uuid tenant_id FK
+        string name
+        bool is_default
+        json rules
+        int priority
+    }
+    POOL_MEMBER {
+        uuid pool_id FK
+        uuid support_user_id FK
+    }
