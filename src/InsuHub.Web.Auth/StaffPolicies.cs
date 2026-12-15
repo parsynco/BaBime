@@ -19,6 +19,8 @@ public static class StaffPolicies
 
     public const string Support = "support";
 
+    public const string IssuerPanel = "issuer-panel";
+
     public const string PlatformSupportRead = "platform-support-read";
 
     public static void Configure(AuthorizationOptions options)
@@ -57,8 +59,17 @@ public static class StaffPolicies
         options.AddPolicy(
             Support,
             policy => policy.RequireRole(
+                StaffRoles.Support,
                 StaffRoles.PlatformSupport,
                 StaffRoles.IssuanceExpert,
+                StaffRoles.TenantAdmin,
+                StaffRoles.PlatformAdmin));
+        options.AddPolicy(
+            IssuerPanel,
+            policy => policy.RequireRole(
+                StaffRoles.Support,
+                StaffRoles.IssuanceExpert,
+                StaffRoles.IssuanceSupervisor,
                 StaffRoles.TenantAdmin,
                 StaffRoles.PlatformAdmin));
         options.AddPolicy(

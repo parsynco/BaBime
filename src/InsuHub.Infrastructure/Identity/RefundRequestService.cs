@@ -22,6 +22,18 @@ public sealed class EfRefundRequestService(
             throw new ArgumentException("Invoice not found", nameof(invoiceId));
         }
 
+        // FR-BIZ-019: only a paid invoice can be refunded, and only once at a time.
+        if (invoice.Status != InsuHub.Domain.Billing.SubscriptionInvoiceStatus.Paid)
+        {
+            throw new ArgumentException("Only a paid invoice can be refunded.", nameof(invoiceId));
+        }
+
+        var existing = await store.FindByInvoiceAsync(tenantCode, invoiceId, cancellationToken).ConfigureAwait(false);
+        if (existing is { Status: "pending" })
+        {
+            throw new ArgumentException("A pending refund request already exists for this invoice.", nameof(invoiceId));
+        }
+
         var request = new RefundRequest(
             Guid.NewGuid(),
             tenantCode,
@@ -50,6 +62,17 @@ public sealed class EfRefundRequestService(
 
     public async Task<RefundRequest> ApproveAsync(Guid id, Guid approverId, CancellationToken cancellationToken = default)
     {
+        var current = await store.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (current is null)
+        {
+            throw new InvalidOperationException("Refund request not found.");
+        }
+
+        if (!string.Equals(current.Status, "pending", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Only a pending refund request can be approved.");
+        }
+
         await store.ApproveAsync(id, approverId, cancellationToken).ConfigureAwait(false);
 
         await audit.RecordAsync(
@@ -68,6 +91,17 @@ public sealed class EfRefundRequestService(
 
     public async Task<RefundRequest> RejectAsync(Guid id, string reason, Guid adminId, CancellationToken cancellationToken = default)
     {
+        var current = await store.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (current is null)
+        {
+            throw new InvalidOperationException("Refund request not found.");
+        }
+
+        if (!string.Equals(current.Status, "pending", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Only a pending refund request can be rejected.");
+        }
+
         await store.RejectAsync(id, reason, adminId, cancellationToken).ConfigureAwait(false);
 
         await audit.RecordAsync(
@@ -98,7 +132,23 @@ public sealed class InMemoryRefundRequestService(
         CancellationToken cancellationToken = default)
     {
         var invoice = await invoices.GetAsync(tenantCode, invoiceId, cancellationToken).ConfigureAwait(false);
-        var amount = invoice?.TotalAmount ?? 0;
+        if (invoice is null)
+        {
+            throw new ArgumentException("Invoice not found", nameof(invoiceId));
+        }
+
+        if (invoice.Status != InsuHub.Domain.Billing.SubscriptionInvoiceStatus.Paid)
+        {
+            throw new ArgumentException("Only a paid invoice can be refunded.", nameof(invoiceId));
+        }
+
+        var existing = await store.FindByInvoiceAsync(tenantCode, invoiceId, cancellationToken).ConfigureAwait(false);
+        if (existing is { Status: "pending" })
+        {
+            throw new ArgumentException("A pending refund request already exists for this invoice.", nameof(invoiceId));
+        }
+
+        var amount = invoice.TotalAmount;
 
         var request = new RefundRequest(
             Guid.NewGuid(),
@@ -118,6 +168,17 @@ public sealed class InMemoryRefundRequestService(
 
     public async Task<RefundRequest> ApproveAsync(Guid id, Guid approverId, CancellationToken cancellationToken = default)
     {
+        var current = await store.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (current is null)
+        {
+            throw new InvalidOperationException("Refund request not found.");
+        }
+
+        if (!string.Equals(current.Status, "pending", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Only a pending refund request can be approved.");
+        }
+
         await store.ApproveAsync(id, approverId, cancellationToken).ConfigureAwait(false);
         return await store.FindAsync(id, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Refund request not found.");
@@ -125,6 +186,17 @@ public sealed class InMemoryRefundRequestService(
 
     public async Task<RefundRequest> RejectAsync(Guid id, string reason, Guid adminId, CancellationToken cancellationToken = default)
     {
+        var current = await store.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (current is null)
+        {
+            throw new InvalidOperationException("Refund request not found.");
+        }
+
+        if (!string.Equals(current.Status, "pending", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Only a pending refund request can be rejected.");
+        }
+
         await store.RejectAsync(id, reason, adminId, cancellationToken).ConfigureAwait(false);
         return await store.FindAsync(id, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Refund request not found.");

@@ -236,6 +236,9 @@ public sealed class TenantSubscription
     /// <summary>FR-BIZ-014: last reminder threshold sent (30, 14 or 7 days).</summary>
     public int? ReminderStage { get; private set; }
 
+    /// <summary>FR-BIZ-009: unused prepaid time credit carried to the next invoice after a mid-period plan change.</summary>
+    public long PendingProRataCredit { get; private set; }
+
     public bool IsSuspended => SuspendedAt is not null;
 
     public bool IsTrialActive(DateTimeOffset now) => TrialEndsAt is { } end && now < end;
@@ -279,6 +282,26 @@ public sealed class TenantSubscription
     /// <summary>FR-BIZ-023: plan changes apply immediately to quota and module checks.</summary>
     public void Upgrade(string planCode, DateTimeOffset now) =>
         ChangePlan(planCode, BillingPeriod, now);
+
+    /// <summary>FR-BIZ-009: adds a pro-rata credit left over from a mid-period plan change.</summary>
+    public void AddProRataCredit(long credit, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(credit);
+        PendingProRataCredit += credit;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Takes the pending pro-rata credit so the next invoice consumes it exactly once.</summary>
+    public long TakeProRataCredit(DateTimeOffset now)
+    {
+        var credit = PendingProRataCredit;
+        PendingProRataCredit = 0;
+        UpdatedAt = now;
+        return credit;
+    }
+
+    /// <summary>FR-BIZ-012: loyalty discount applies once the subscription is at least 12 months old.</summary>
+    public bool IsLoyaltyEligible(DateTimeOffset now) => now >= StartedAt.AddMonths(12);
 
     public void SetContractDiscount(int percent, DateTimeOffset now)
     {

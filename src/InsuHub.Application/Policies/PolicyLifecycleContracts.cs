@@ -43,4 +43,11 @@ public interface IPolicyLifecycleService
     Task<PolicyChangeResult> EndorseAsync(
         PolicyEndorsementCommand command,
         CancellationToken cancellationToken = default);
+
+    /// <summary>FR-ADM-011: rebuilds the stored PDF document for an existing policy without changing its data.</summary>
+    Task<PolicyChangeResult> RebuildDocumentAsync(
+        string tenantCode,
+        Guid policyId,
+        Guid actorId,
+        CancellationToken cancellationToken = default);
 }

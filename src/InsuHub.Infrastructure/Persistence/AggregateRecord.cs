@@ -75,6 +75,8 @@ public static class AggregateRecordTypes
     public const string DataSubjectRequest = "data_subject_request";
     public const string InstallmentPlan = "installment_plan";
     public const string Installment = "installment";
+    public const string NotificationTemplate = "notification_template";
+    public const string TenantExport = "tenant_export";
 }
 
 /// <summary>Durable background job used by the inquiry executor and scheduled maintenance.</summary>

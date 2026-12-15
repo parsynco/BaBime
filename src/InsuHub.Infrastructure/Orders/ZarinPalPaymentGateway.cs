@@ -29,6 +29,8 @@ public sealed class ZarinPalOptions
     public string CallbackUrl { get; set; } = string.Empty;
 
     public int TimeoutSeconds { get; set; } = 10;
+
+    public int FeeRateBps { get; set; }
 }
 
 /// <summary>

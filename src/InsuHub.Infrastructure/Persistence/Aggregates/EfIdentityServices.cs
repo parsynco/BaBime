@@ -178,6 +178,7 @@ public sealed class EfCustomerOtpService(
             .ConfigureAwait(false);
 
         var user = await GetOrCreateUserAsync(tenant.Code, phone, now, cancellationToken).ConfigureAwait(false);
+        await LinkGuestInquiriesAsync(tenant.Code, user, phone, cancellationToken).ConfigureAwait(false);
         var auth = jwtIssuer.Issue(user);
         var refreshToken = CustomerJwtIssuer.GenerateRefreshToken();
         var refresh = new RefreshTokenState
@@ -327,6 +328,20 @@ public sealed class EfCustomerOtpService(
             .ConfigureAwait(false);
 
         return user;
+    }
+
+
+    // FR-CUST-009: guest inquiries filed with this mobile become owned once the customer logs in.
+    private async Task LinkGuestInquiriesAsync(string tenantCode, CustomerUser user, string phone, CancellationToken cancellationToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var inquiries = scope.ServiceProvider.GetRequiredService<InsuHub.Application.Inquiries.IInquiryStore>();
+        var guests = await inquiries.ListGuestForMobileAsync(tenantCode, phone, cancellationToken).ConfigureAwait(false);
+        foreach (var guest in guests)
+        {
+            guest.AssignCustomer(user.Id);
+            await inquiries.SaveAsync(guest, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task<Tenant?> ResolveTenantAsync(string tenantCode, CancellationToken cancellationToken)

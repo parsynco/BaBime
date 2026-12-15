@@ -19,6 +19,7 @@ public interface IRefundRequestStore
     Task<IReadOnlyList<RefundRequest>> ListForTenantAsync(string tenantCode, CancellationToken cancellationToken = default);
     Task IssueAsync(RefundRequest request, CancellationToken cancellationToken = default);
     Task ApproveAsync(Guid id, Guid approverId, CancellationToken cancellationToken = default);
+    Task SetCorrectiveInvoiceAsync(Guid id, Guid correctiveInvoiceId, CancellationToken cancellationToken = default);
     Task RejectAsync(Guid id, string reason, Guid adminId, CancellationToken cancellationToken = default);
 }
 

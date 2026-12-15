@@ -8,6 +8,24 @@ It is a build plan. It says what to change, in what order, in which files, and h
 
 Out of scope: `doc.txt`. That file is old discussion history. The 30 numbered documents are the final rules.
 
+## 1.1 Implementation status (2026-12-15)
+
+- [~] Phase 0 (decisions): D1-D6 recommendations exist in this plan. Owner confirmation is still required.
+- [~] Phase 2 (roles/policies foundation, partial): `support` tenant role added (`src/InsuHub.Domain/Identity/StaffRoles.cs`); `IssuerPanel` policy added and Support policy updated (`src/InsuHub.Web.Auth/StaffPolicies.cs`); Issuer panel access allows support, but issue/approve/reject/request-documents actions are blocked server-side for support-only users (`src/InsuHub.Issuer/Pages/Issuer/Index.cshtml.cs`). Build check passed for Domain, Web.Auth, Issuer (0 errors).
+- [ ] Phase 1: tenant config schema + reason tables + validation service + both migrations.
+- [ ] Phase 2 remaining: support membership model, login routing matrix, tenant-admin create-user support for all roles, SuperAdmin tenant+admin creation flow.
+- [ ] Phase 3: customer national-code dedup, order fields (`SellerId/IssuerId/AssignedSupportId/Type/CreatedByRole/IsCompleted`), seller-on-behalf order.
+- [ ] Phase 4: dynamic workflow engine, transition log, status migration/backfill (both migration sets).
+- [ ] Phase 5: order comments/call-log/documents + visibility rules.
+- [ ] Phase 6: return/forward/support pool/auto-assign.
+- [ ] Phase 7: offline 2-leg payments + accountant queue.
+- [ ] Phase 8: price proposals + payment links.
+- [ ] Phase 9: customer cancel/upload/proposal actions + notifications.
+- [ ] Phase 10: issuer reassignment.
+- [ ] Phase 11: full UI for all panels per doc 29 matrix.
+- [ ] Phase 12: API surface formalization.
+- [ ] Phase 13: cleanup, migration finish, rollout, traceability tests.
+
 ## 2. How to read this plan
 
 - **Doc** = one numbered file in this folder (1 to 30).

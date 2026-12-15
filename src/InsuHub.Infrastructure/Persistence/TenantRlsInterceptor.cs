@@ -1,13 +1,14 @@
+using System.Data;
 using System.Data.Common;
 using InsuHub.Application.Common;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Npgsql;
 
 namespace InsuHub.Infrastructure.Persistence;
 
 /// <summary>
-/// FR-MT-005: <c>app.tenant_code</c> <c>app.is_platform_admin</c>
-/// session. Npgsql (SQLite).
+/// FR-MT-005: sets the tenant session context for SQL Server row-level security.
+/// Works on any DbConnection. On SQL Server it uses sp_set_session_context.
 /// </summary>
 public sealed class TenantRlsInterceptor(ITenantContext tenantContext) : DbConnectionInterceptor
 {
@@ -23,39 +24,40 @@ public sealed class TenantRlsInterceptor(ITenantContext tenantContext) : DbConne
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(eventData);
-        if (connection is not NpgsqlConnection npgsql)
-        {
-            return;
-        }
-
-        await using var command = npgsql.CreateCommand();
-        Configure(command);
+        await using var command = CreateCommand(connection);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private void Apply(DbConnection connection)
     {
-        if (connection is not NpgsqlConnection npgsql)
-        {
-            return;
-        }
-
-        using var command = npgsql.CreateCommand();
-        Configure(command);
+        using var command = CreateCommand(connection);
         command.ExecuteNonQuery();
     }
 
-    private void Configure(NpgsqlCommand command)
+    private DbCommand CreateCommand(DbConnection connection)
     {
-        command.CommandText =
-            "SELECT set_config('app.tenant_code', @tenant_code, false), "
-            + "set_config('app.is_platform_admin', @is_platform_admin, false)";
-
-        command.Parameters.AddWithValue(
-            "tenant_code",
-            tenantContext.TenantCode ?? string.Empty);
-        command.Parameters.AddWithValue(
-            "is_platform_admin",
-            tenantContext.IsPlatformAdmin ? "true" : "false");
+        var isSqlServer = connection.GetType().Name.Contains("SqlConnection", StringComparison.Ordinal);
+        var command = connection.CreateCommand();
+        if (isSqlServer)
+        {
+            command.CommandText =
+                "EXEC sp_set_session_context @key = N'app.tenant_code', @value = @tenant_code, @read_only = 0; " +
+                "EXEC sp_set_session_context @key = N'app.is_platform_admin', @value = @is_platform_admin, @read_only = 0;";
+        }
+        else
+        {
+            command.CommandText = "SELECT 1";
+        }
+        var tenantParam = command.CreateParameter();
+        tenantParam.ParameterName = "@tenant_code";
+        tenantParam.Value = (object?)tenantContext.TenantCode ?? DBNull.Value;
+        command.Parameters.Add(tenantParam);
+        var adminParam = command.CreateParameter();
+        adminParam.ParameterName = "@is_platform_admin";
+        adminParam.Value = tenantContext.IsPlatformAdmin ? "true" : "false";
+        command.Parameters.Add(adminParam);
+        // SqlClient is referenced through EF SqlServer; keep a type reference so the compiler keeps the assembly.
+        _ = typeof(SqlConnection);
+        return command;
     }
 }

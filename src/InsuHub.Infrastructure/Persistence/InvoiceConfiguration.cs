@@ -39,6 +39,9 @@ internal sealed class SubscriptionInvoiceConfiguration : IEntityTypeConfiguratio
         builder.Property(invoice => invoice.ContractDiscount).HasColumnName("contract_discount").HasDefaultValue(0L);
         builder.Property(invoice => invoice.ConsumptionAmount).HasColumnName("consumption_amount");
         builder.Property(invoice => invoice.AddOnAmount).HasColumnName("add_on_amount");
+        builder.Property(invoice => invoice.SetupFeeAmount).HasColumnName("setup_fee_amount").HasDefaultValue(0L);
+        builder.Property(invoice => invoice.LoyaltyDiscount).HasColumnName("loyalty_discount").HasDefaultValue(0L);
+        builder.Property(invoice => invoice.ProRataCredit).HasColumnName("prorata_credit").HasDefaultValue(0L);
         builder.Property(invoice => invoice.VatAmount).HasColumnName("vat_amount");
         builder.Property(invoice => invoice.TotalAmount).HasColumnName("total_amount");
         builder.Property(invoice => invoice.IssuedAt).HasColumnName("issued_at");

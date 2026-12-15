@@ -15,7 +15,8 @@ public sealed class InvoiceService(
     IAuditLog audit,
     InvoiceOptions options,
     TimeProvider timeProvider,
-    IReferralCreditService? referralCredits = null) : IInvoiceService
+    IReferralCreditService? referralCredits = null,
+    IConsumptionCounter? consumption = null) : IInvoiceService
 {
     public async Task<InvoiceResult> IssueAsync(
         string actorEmail,
@@ -61,6 +62,19 @@ public sealed class InvoiceService(
                 "برای این دوره قبلاً صورتحساب صادر شده است.");
         }
 
+        var now = timeProvider.GetUtcNow();
+        var loyaltyPercent = subscription.IsLoyaltyEligible(now) ? options.LoyaltyDiscountPercent : 0;
+        var proRataCredit = isFirstInvoice ? 0 : subscription.PendingProRataCredit;
+        var consumptionAmount = 0L;
+        if (consumption is not null && !isFirstInvoice)
+        {
+            var ocrUsed = await consumption.GetMonthlyAsync(code, ConsumptionKinds.Ocr, cancellationToken).ConfigureAwait(false);
+            var smsUsed = await consumption.GetMonthlyAsync(code, ConsumptionKinds.Sms, cancellationToken).ConfigureAwait(false);
+            var ocrExcess = plan.OcrQuota is { } ocrQuota ? Math.Max(0, ocrUsed - ocrQuota) : 0;
+            var smsExcess = plan.SmsQuota is { } smsQuota ? Math.Max(0, smsUsed - smsQuota) : 0;
+            consumptionAmount = ocrExcess * options.OcrExcessUnitPrice + smsExcess * options.SmsExcessUnitPrice;
+        }
+
         InvoiceTotals totals;
         try
         {
@@ -68,15 +82,18 @@ public sealed class InvoiceService(
                 plan,
                 subscription.BillingPeriod,
                 options.VatPercent,
+                consumptionAmount: consumptionAmount,
                 contractDiscountPercent: subscription.ContractDiscountPercent,
-                setupFeeAmount: isFirstInvoice ? plan.SetupFee : 0);
+                setupFeeAmount: isFirstInvoice ? plan.SetupFee : 0,
+                proRataCredit: proRataCredit,
+                loyaltyDiscountPercent: loyaltyPercent);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {
             return InvoiceResult.Fail("INVOICE_INPUT_INVALID", "محاسبه صورتحساب با داده فعلی ممکنnist.");
         }
 
-        var issuedAt = timeProvider.GetUtcNow();
+        var issuedAt = now;
         var invoice = SubscriptionInvoice.Issue(
             await invoices.NextNumberAsync(cancellationToken).ConfigureAwait(false),
             code,
@@ -88,6 +105,12 @@ public sealed class InvoiceService(
             issuedAt);
 
         await invoices.AddAsync(invoice, cancellationToken).ConfigureAwait(false);
+        if (proRataCredit > 0)
+        {
+            subscription.TakeProRataCredit(issuedAt);
+            await subscriptions.UpsertAsync(subscription, cancellationToken).ConfigureAwait(false);
+        }
+
         await audit.RecordAsync(
             new AuditEntry(
                 "billing.invoice_issued",
@@ -243,7 +266,8 @@ public sealed class InvoiceService(
                 plan,
                 subscription.BillingPeriod,
                 options.VatPercent,
-                contractDiscountPercent: subscription.ContractDiscountPercent);
+                contractDiscountPercent: subscription.ContractDiscountPercent,
+                loyaltyDiscountPercent: subscription.IsLoyaltyEligible(now) ? options.LoyaltyDiscountPercent : 0);
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {

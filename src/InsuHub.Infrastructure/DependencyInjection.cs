@@ -28,6 +28,7 @@ using InsuHub.Infrastructure.Inquiries;
 using InsuHub.Infrastructure.Landing;
 using InsuHub.Infrastructure.Notifications;
 using InsuHub.Infrastructure.Persistence;
+using InsuHub.Infrastructure.Platform;
 using InsuHub.Infrastructure.Persistence.Aggregates;
 using InsuHub.Infrastructure.Orders;
 using InsuHub.Infrastructure.Policies;
@@ -105,7 +106,7 @@ public static class DependencyInjection
             services.AddSingleton<ISubscriptionPlanStore, InMemorySubscriptionPlanStore>();
             services.AddSingleton<ITenantSubscriptionStore, InMemoryTenantSubscriptionStore>();
             services.AddSingleton<IInvoiceStore, InMemoryInvoiceStore>();
-                        services.AddSingleton<IReferralStore, InMemoryReferralStore>();
+            services.AddSingleton<IReferralStore, InMemoryReferralStore>();
             services.AddSingleton<ILandingContentStore, InMemoryLandingContentStore>();
             services.AddSingleton<ILandingLeadStore, InMemoryLandingLeadStore>();
             services.AddSingleton<IConsumptionCounter, InMemoryConsumptionCounter>();
@@ -126,22 +127,12 @@ public static class DependencyInjection
         }
         else if (IsPostgresProvider(databaseProvider))
         {
-            services.AddScoped<TenantRlsInterceptor>();
-            services.AddDbContextFactory<InsuHubDbContext>(
-                (provider, options) =>
-                {
-                    options
-                        .UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure())
-                        .AddInterceptors(provider.GetRequiredService<TenantRlsInterceptor>())
-                        .ConfigureWarnings(warnings =>
-                            warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
-                },
-                ServiceLifetime.Scoped);
-
-            RegisterEfStores(services);
+            throw new InvalidOperationException(
+                "PostgreSQL is not supported by this build. Use Database:Provider=SqlServer (or Sqlite for local development).");
         }
-        else if (IsSqlServerProvider(databaseProvider))
+        else
         {
+            // SQL Server is the default provider.
             services.AddDbContextFactory<InsuHubDbContext>(
                 (provider, options) => options
                     .UseSqlServer(connectionString, sql =>
@@ -154,12 +145,6 @@ public static class DependencyInjection
                 ServiceLifetime.Scoped);
 
             RegisterEfStores(services);
-        }
-        else
-        {
-            throw new InvalidOperationException(
-                $"Database provider '{databaseProvider}' is not supported yet. " +
-                "Supported now: Postgres, Sqlite, SqlServer.");
         }
 
         // OTP S1: in-memory challenge/session store (EF persistence can replace it in S1 hardening).
@@ -290,6 +275,7 @@ public static class DependencyInjection
         }
         services.AddSingleton<IPolicyDocumentGenerator, PdfPolicyDocumentGenerator>();
         services.AddSingleton<IDocumentTokenService, HmacDocumentTokenService>();
+        services.AddSingleton<ITenantExportLinkService, TenantExportLinkService>();
 
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddScoped<ICustomerNotificationService, CustomerNotificationService>();
@@ -313,6 +299,8 @@ public static class DependencyInjection
             services.AddScoped<ICaseNoteStore, EfCaseNoteStore>();
             services.AddScoped<ISavedVehicleStore, EfSavedVehicleStore>();
             services.AddScoped<IRejectionReasonStore, EfRejectionReasonStore>();
+            services.AddScoped<INotificationTemplateStore, EfNotificationTemplateStore>();
+            services.AddScoped<INotificationTemplateService, NotificationTemplateService>();
             services.AddScoped<INotificationPreferenceStore, EfNotificationPreferenceStore>();
             services.AddScoped<IPreservationCertificateStore, EfPreservationCertificateStore>();
             services.AddScoped<IPreservationCertificateService, PreservationCertificateService>();
@@ -320,8 +308,9 @@ public static class DependencyInjection
             services.AddScoped<IRefundRequestStore, EfRefundRequestStore>();
             services.AddScoped<IRefundRequestService, EfRefundRequestService>();
             services.AddScoped<IApiKeyStore, EfApiKeyStore>();
+            services.AddScoped<ITenantExportStore, EfTenantExportStore>();
             services.AddScoped<IApiKeyService, ApiKeyService>();
-            services.AddScoped<IInsurerPolicyStatusSync, StubInsurerPolicyStatusSync>();
+            RegisterInsurerStatusSync(services, configuration);
             services.AddSingleton<InsuHub.Infrastructure.Observability.MetricsRegistry>();
             services.AddScoped<IAuditRetention, EfAuditRetention>();
             services.AddHostedService<OutboxWorker>();
@@ -332,7 +321,7 @@ public static class DependencyInjection
             services.AddSingleton<IPolicyEmailNotifier, LoggingPolicyEmailNotifier>();
             services.AddSingleton<IInAppNotificationService, InMemoryInAppNotificationService>();
             services.AddSingleton<IFeatureFlagService, InMemoryFeatureFlagService>();
-                        services.AddSingleton<IInstallmentService, InMemoryInstallmentService>();
+            services.AddSingleton<IInstallmentService, InMemoryInstallmentService>();
             services.AddScoped<ISellerService, StaffSellerService>();
             services.AddSingleton<ITenantDomainService, NullTenantDomainService>();
             services.AddSingleton<ICustomerConsentService, InMemoryCustomerConsentService>();
@@ -341,25 +330,24 @@ public static class DependencyInjection
             services.AddSingleton<ICaseNoteStore, InMemoryCaseNoteStore>();
             services.AddSingleton<ISavedVehicleStore, InMemorySavedVehicleStore>();
             services.AddSingleton<IRejectionReasonStore, InMemoryRejectionReasonStore>();
+            services.AddSingleton<INotificationTemplateStore, InMemoryNotificationTemplateStore>();
+            services.AddScoped<INotificationTemplateService, NotificationTemplateService>();
             services.AddSingleton<INotificationPreferenceStore, InMemoryNotificationPreferenceStore>();
             services.AddSingleton<IPreservationCertificateStore, InMemoryPreservationCertificateStore>();
             services.AddSingleton<IPreservationCertificateService, PreservationCertificateService>();
             services.AddSingleton<IRefundRequestStore, InMemoryRefundRequestStore>();
             services.AddScoped<IRefundRequestService, InMemoryRefundRequestService>();
             services.AddScoped<IApiKeyStore, InMemoryApiKeyStore>();
+            services.AddSingleton<ITenantExportStore, InMemoryTenantExportStore>();
             services.AddScoped<IApiKeyService, ApiKeyService>();
+            RegisterInsurerStatusSync(services, configuration);
             services.AddSingleton<IAggregateRepository, InMemoryAggregateRepository>();
             services.AddSingleton<InsuHub.Infrastructure.Observability.MetricsRegistry>();
             services.AddSingleton<IAuditRetention>(sp =>
                 new InMemoryAuditRetention(sp.GetRequiredService<InMemoryAuditStore>()));
-            services.AddSingleton<IInsurerPolicyStatusSync, StubInsurerPolicyStatusSync>();
             services.AddSingleton<IOutboxStore, InMemoryOutboxStore>();
         }
-        var mockIssuerFailure = configuration.GetValue("Policies:MockIssuerFailure", false);
-        foreach (var source in MockInsurerQuoteSource.CreateDefaults())
-        {
-            services.AddSingleton<IPolicyIssuer>(new MockPolicyIssuer(source.CompanyCode, mockIssuerFailure));
-        }
+        RegisterInsurerIssuers(services, configuration);
 
         services.AddScoped<IIssuanceService, IssuanceService>();
         services.AddScoped<IPolicyLifecycleService, PolicyLifecycleService>();
@@ -493,6 +481,7 @@ public static class DependencyInjection
 
         if (options.IsMock)
         {
+            services.AddSingleton(options.ZarinPal);
             services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
             return;
         }
@@ -598,9 +587,10 @@ public static class DependencyInjection
         services.AddScoped<ISubscriptionPlanStore, EfSubscriptionPlanStore>();
         services.AddScoped<ITenantSubscriptionStore, EfTenantSubscriptionStore>();
         services.AddScoped<IInvoiceStore, EfInvoiceStore>();
-                services.AddScoped<IReferralStore, EfReferralStore>();
+        services.AddScoped<IReferralStore, EfReferralStore>();
         services.AddScoped<ILandingContentStore, EfLandingContentStore>();
-        services.AddScoped<ILandingLeadStore, EfLandingLeadStore>();
+        services.AddScoped<ILandingLeadStore, EfLandingLeadStore>();
+
         services.AddSingleton<IConsumptionCounter, EfConsumptionCounter>();
         services.AddSingleton<IQuotaGuard, PlanQuotaGuard>();
     }
@@ -609,9 +599,56 @@ public static class DependencyInjection
         string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase)
         || string.Equals(provider, "SQLite", StringComparison.OrdinalIgnoreCase);
 
+    private static void RegisterInsurerIssuers(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(InsurerIssuanceOptions.SectionName).Get<InsurerIssuanceOptions>()
+                      ?? new InsurerIssuanceOptions();
+        services.AddSingleton(options);
+        if (options.IsConfigured)
+        {
+            var codes = string.IsNullOrWhiteSpace(options.CompanyCode)
+                ? MockInsurerQuoteSource.CreateDefaults().Select(s => s.CompanyCode).ToArray()
+                : [options.CompanyCode.Trim()];
+            foreach (var code in codes)
+            {
+                services.AddScoped<IPolicyIssuer>(_ => new HttpInsurerIssuer(
+                    _.GetRequiredService<IHttpClientFactory>(), options, code));
+            }
+
+            services.AddHttpClient(HttpInsurerIssuer.HttpClientName, client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(Math.Clamp(options.TimeoutSeconds, 1, 60));
+            });
+            return;
+        }
+
+        var mockIssuerFailure = configuration.GetValue("Policies:MockIssuerFailure", false);
+        foreach (var source in MockInsurerQuoteSource.CreateDefaults())
+        {
+            services.AddSingleton<IPolicyIssuer>(new MockPolicyIssuer(source.CompanyCode, mockIssuerFailure));
+        }
+    }
+
+    private static void RegisterInsurerStatusSync(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(InsurerStatusOptions.SectionName).Get<InsurerStatusOptions>()
+                      ?? new InsurerStatusOptions();
+        services.AddSingleton(options);
+        if (options.IsConfigured)
+        {
+            services.AddHttpClient(HttpInsurerPolicyStatusSync.HttpClientName, client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(Math.Clamp(options.TimeoutSeconds, 1, 60));
+            });
+            services.AddScoped<IInsurerPolicyStatusSync, HttpInsurerPolicyStatusSync>();
+            return;
+        }
+
+        services.AddScoped<IInsurerPolicyStatusSync, StubInsurerPolicyStatusSync>();
+    }
+
     private static bool IsPostgresProvider(string? provider) =>
-        string.IsNullOrWhiteSpace(provider)
-        || string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase)
+        string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase)
         || string.Equals(provider, "PostgreSQL", StringComparison.OrdinalIgnoreCase)
         || string.Equals(provider, "Npgsql", StringComparison.OrdinalIgnoreCase);
 

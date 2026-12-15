@@ -163,6 +163,63 @@ public sealed class EfNotificationPreferenceStore(IAggregateRepository repositor
     }
 }
 
+public sealed class EfNotificationTemplateStore(IAggregateRepository repository) : INotificationTemplateStore
+{
+    private const string PlatformTenant = "platform";
+
+    public async Task<IReadOnlyList<NotificationTemplate>> ListAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
+    {
+        var records = await repository.ListAsync(PlatformTenant, AggregateRecordTypes.NotificationTemplate, cancellationToken).ConfigureAwait(false);
+        var items = records.Select(ToModel);
+        if (!includeInactive) items = items.Where(r => r.Active);
+        return items.OrderBy(r => r.Key, StringComparer.Ordinal).ThenBy(r => r.Channel, StringComparer.Ordinal).ThenBy(r => r.Version).ToArray();
+    }
+
+    public async Task<NotificationTemplate?> FindAsync(string key, string channel, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(channel);
+        var records = await repository.ListAsync(PlatformTenant, AggregateRecordTypes.NotificationTemplate, cancellationToken).ConfigureAwait(false);
+        return records.Select(ToModel)
+            .Where(r => string.Equals(r.Key, key, StringComparison.OrdinalIgnoreCase) && string.Equals(r.Channel, channel, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(r => r.Version)
+            .FirstOrDefault();
+    }
+
+    public async Task<NotificationTemplate?> FindVersionAsync(string key, string channel, int version, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(channel);
+        var record = await repository.FindByNaturalKeyAsync(PlatformTenant, AggregateRecordTypes.NotificationTemplate, channel, $"{key}:{channel}:v{version}", cancellationToken).ConfigureAwait(false);
+        return record is null ? null : ToModel(record);
+    }
+
+    public Task UpsertAsync(NotificationTemplate value, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var state = new NotificationTemplateState
+        {
+            Id = value.Id,
+            TenantCode = PlatformTenant,
+            Key = value.Key,
+            Channel = value.Channel,
+            Subject = value.Subject,
+            Body = value.Body,
+            Version = value.Version,
+            Active = value.Active,
+            CreatedAt = value.CreatedAt,
+            UpdatedAt = value.UpdatedAt,
+        };
+        return repository.UpsertAsync(AggregateMappings.ToRecord(state), cancellationToken);
+    }
+
+    private static NotificationTemplate ToModel(AggregateRecord record)
+    {
+        var s = AggregateMappings.ToNotificationTemplate(record);
+        return new NotificationTemplate(s.Id, s.Key, s.Channel, s.Subject, s.Body, s.Version, s.Active, s.CreatedAt, s.UpdatedAt);
+    }
+}
+
 public sealed class InMemoryCaseNoteStore : ICaseNoteStore
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (string TenantCode, CaseNote Note)> _notes = new();
@@ -232,4 +289,34 @@ public sealed class InMemoryNotificationPreferenceStore : INotificationPreferenc
     }
 
     private static string Key(string tenantCode, Guid ownerId, string ownerType) => $"{tenantCode}|{ownerType}|{ownerId:N}";
+}
+
+public sealed class InMemoryNotificationTemplateStore : INotificationTemplateStore
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, NotificationTemplate> _items = new(StringComparer.OrdinalIgnoreCase);
+
+    public Task<IReadOnlyList<NotificationTemplate>> ListAsync(bool includeInactive = false, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<NotificationTemplate>>(_items.Values
+            .Where(r => includeInactive || r.Active)
+            .OrderBy(r => r.Key, StringComparer.Ordinal)
+            .ThenBy(r => r.Channel, StringComparer.Ordinal)
+            .ThenBy(r => r.Version)
+            .ToArray());
+
+    public Task<NotificationTemplate?> FindAsync(string key, string channel, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.Values
+            .Where(r => string.Equals(r.Key, key, StringComparison.OrdinalIgnoreCase) && string.Equals(r.Channel, channel, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(r => r.Version)
+            .FirstOrDefault());
+
+    public Task<NotificationTemplate?> FindVersionAsync(string key, string channel, int version, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.TryGetValue(VersionKey(key, channel, version), out var r) ? r : null);
+
+    public Task UpsertAsync(NotificationTemplate value, CancellationToken cancellationToken = default)
+    {
+        _items[VersionKey(value.Key, value.Channel, value.Version)] = value;
+        return Task.CompletedTask;
+    }
+
+    private static string VersionKey(string key, string channel, int version) => $"{key}:{channel}:v{version}";
 }

@@ -11,6 +11,7 @@ public static class SuperAdminEndpoints
         app.MapInsurerStatusEndpoints();
         app.MapLandingEndpoints();
         app.MapMaintenanceEndpoints();
+        app.MapNotificationTemplateEndpoints();
         app.MapPreservationCertificateEndpoints();
         app.MapRejectionReasonEndpoints();
         app.MapSettlementEndpoints();

@@ -12,7 +12,7 @@ public sealed class InsuHubDbContextFactory : IDesignTimeDbContextFactory<InsuHu
     {
         var connectionString =
             Environment.GetEnvironmentVariable("ConnectionStrings__Default")
-            ?? "Host=localhost;Database=insuhub;Username=insuhub;Password=insuhub";
+            ?? "Data Source=localhost;Initial Catalog=insuhub;User Id=sa;Password=ChangeMe;Encrypt=False;TrustServerCertificate=True;";
 
         var provider = Environment.GetEnvironmentVariable("Database__Provider");
 
@@ -22,18 +22,13 @@ public sealed class InsuHubDbContextFactory : IDesignTimeDbContextFactory<InsuHu
         {
             options.UseSqlite(connectionString);
         }
-        else if (string.Equals(provider, "SqlServer", StringComparison.OrdinalIgnoreCase)
-                 || string.Equals(provider, "SQLServer", StringComparison.OrdinalIgnoreCase)
-                 || string.Equals(provider, "MSSQL", StringComparison.OrdinalIgnoreCase))
+        else
         {
+            // SQL Server is the default and supported production provider.
             options.UseSqlServer(connectionString, sql =>
             {
                 sql.MigrationsAssembly("InsuHub.Infrastructure.SqlServerMigrations");
             });
-        }
-        else
-        {
-            options.UseNpgsql(connectionString);
         }
 
         return new InsuHubDbContext(options.Options, new DesignTenantContext());

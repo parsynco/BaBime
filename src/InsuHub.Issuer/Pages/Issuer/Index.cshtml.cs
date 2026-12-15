@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace InsuHub.Issuer.Pages.Issuer;
 
-[Authorize(Policy = StaffPolicies.Expert)]
+[Authorize(Policy = StaffPolicies.IssuerPanel)]
 public sealed class IndexModel(
     ITenantContext tenant,
     IExpertQueueService queue) : PageModel
@@ -21,6 +21,11 @@ public sealed class IndexModel(
     public string Status { get; private set; } = "pending_review";
     public string Search { get; private set; } = string.Empty;
     public string? SelectedCaseId { get; private set; }
+    public bool CanIssue => User.IsInRole(InsuHub.Domain.Identity.StaffRoles.IssuanceExpert)
+        || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.IssuanceSupervisor)
+        || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.TenantAdmin)
+        || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.PlatformAdmin);
+    public bool IsSupportOnly => User.IsInRole(InsuHub.Domain.Identity.StaffRoles.Support) && !CanIssue;
 
     // Action form fields
     [BindProperty] public string? PolicyNumber { get; set; }
@@ -80,6 +85,8 @@ public sealed class IndexModel(
         return new ExpertActionContext(code, orderId, expectedVersion, staffUserId, name);
     }
 
+    private bool IsIssuerActionAllowed() => CanIssue;
+
     public async Task<IActionResult> OnPostAssignAsync(
         string caseId, int expectedVersion, string? note, string? status, string? search, CancellationToken ct)
     {
@@ -99,6 +106,9 @@ public sealed class IndexModel(
     {
         Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
         Search = search ?? Search;
+        if (!IsIssuerActionAllowed())
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "این عملیات فقط برای کارشناس صدور مجاز است." });
+
         var ctx = BuildContext(caseId, expectedVersion);
         if (ctx is null)
             return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
@@ -116,6 +126,9 @@ public sealed class IndexModel(
     {
         Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
         Search = search ?? Search;
+        if (!IsIssuerActionAllowed())
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "این عملیات فقط برای کارشناس صدور مجاز است." });
+
         var ctx = BuildContext(caseId, expectedVersion);
         if (ctx is null)
             return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
@@ -130,6 +143,9 @@ public sealed class IndexModel(
     {
         Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
         Search = search ?? Search;
+        if (!IsIssuerActionAllowed())
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "این عملیات فقط برای کارشناس صدور مجاز است." });
+
         var ctx = BuildContext(caseId, expectedVersion);
         if (ctx is null)
             return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });

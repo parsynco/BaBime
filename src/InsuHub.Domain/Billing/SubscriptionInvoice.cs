@@ -10,6 +10,8 @@ public static class InvoiceLineKinds
     public const string AddOn = "add_on";
     public const string Vat = "vat";
     public const string SetupFee = "setup_fee";
+    public const string LoyaltyDiscount = "loyalty_discount";
+    public const string ProRataCredit = "prorata_credit";
 }
 
 /// <summary>.</summary>
@@ -28,7 +30,9 @@ public sealed record InvoiceTotals(
     long VatAmount,
     long TotalAmount,
     long ContractDiscount = 0,
-    long SetupFeeAmount = 0);
+    long SetupFeeAmount = 0,
+    long LoyaltyDiscount = 0,
+    long ProRataCredit = 0);
 
 /// <summary>
 /// Subscription invoice (FR-BIZ-005/007/008/025):
@@ -101,8 +105,15 @@ public static class SubscriptionInvoiceCalculator
         var discountPercent = (long)plan.DiscountPercentFor(period);
         var periodDiscount = subscriptionAmount * discountPercent / 100;
         var contractDiscount = (subscriptionAmount - periodDiscount) * contractDiscountPercent / 100;
-        var loyaltyDiscount = (subscriptionAmount - periodDiscount - contractDiscount) * loyaltyDiscountPercent / 100;
-        var taxableBase = subscriptionAmount - periodDiscount - contractDiscount - loyaltyDiscount + consumptionAmount + addOnAmount + setupFeeAmount - proRataCredit;
+        // FR-BIZ-011: period + contract + loyalty accumulated discount is capped at 30 percent of the subscription amount.
+        var cap = subscriptionAmount * 30 / 100;
+        var loyaltyBudget = Math.Max(0, cap - periodDiscount - contractDiscount);
+        var loyaltyDiscount = Math.Min(
+            (subscriptionAmount - periodDiscount - contractDiscount) * loyaltyDiscountPercent / 100,
+            loyaltyBudget);
+        var effectiveProRataCredit = Math.Min(proRataCredit, Math.Max(0,
+            subscriptionAmount - periodDiscount - contractDiscount - loyaltyDiscount + consumptionAmount + addOnAmount + setupFeeAmount));
+        var taxableBase = subscriptionAmount - periodDiscount - contractDiscount - loyaltyDiscount + consumptionAmount + addOnAmount + setupFeeAmount - effectiveProRataCredit;
         var vatAmount = taxableBase * vatPercent / 100;
         var totalAmount = taxableBase + vatAmount;
 
@@ -133,17 +144,17 @@ public static class SubscriptionInvoiceCalculator
         if (loyaltyDiscount > 0)
         {
             lines.Add(new InvoiceLine(
-                InvoiceLineKinds.ContractDiscount,
+                InvoiceLineKinds.LoyaltyDiscount,
                 $"تخفیف وفاداری ({loyaltyDiscountPercent}٪)",
                 -loyaltyDiscount));
         }
 
-        if (proRataCredit > 0)
+        if (effectiveProRataCredit > 0)
         {
             lines.Add(new InvoiceLine(
-                InvoiceLineKinds.Subscription,
+                InvoiceLineKinds.ProRataCredit,
                 "اعتبار نسبی دوره قبل",
-                -proRataCredit));
+                -effectiveProRataCredit));
         }
 
         if (consumptionAmount > 0)
@@ -180,7 +191,9 @@ public static class SubscriptionInvoiceCalculator
             vatAmount,
             totalAmount,
             contractDiscount,
-            setupFeeAmount);
+            setupFeeAmount,
+            loyaltyDiscount,
+            effectiveProRataCredit);
     }
 }
 
@@ -233,6 +246,10 @@ public sealed class SubscriptionInvoice
     public long AddOnAmount { get; private set; }
 
     public long SetupFeeAmount { get; private set; }
+
+    public long LoyaltyDiscount { get; private set; }
+
+    public long ProRataCredit { get; private set; }
 
 
     public long VatAmount { get; private set; }
@@ -305,6 +322,8 @@ public sealed class SubscriptionInvoice
             ConsumptionAmount = totals.ConsumptionAmount,
             AddOnAmount = totals.AddOnAmount,
             SetupFeeAmount = totals.SetupFeeAmount,
+            LoyaltyDiscount = totals.LoyaltyDiscount,
+            ProRataCredit = totals.ProRataCredit,
             VatAmount = totals.VatAmount,
             TotalAmount = totals.TotalAmount,
             IssuedAt = issuedAt,
@@ -396,6 +415,22 @@ public sealed class SubscriptionInvoice
                 InvoiceLineKinds.ContractDiscount,
                 $"تخفیف قراردادی ({percent}٪)",
                 -ContractDiscount));
+        }
+
+        if (LoyaltyDiscount > 0)
+        {
+            lines.Add(new InvoiceLine(
+                InvoiceLineKinds.LoyaltyDiscount,
+                "تخفیف وفاداری",
+                -LoyaltyDiscount));
+        }
+
+        if (ProRataCredit > 0)
+        {
+            lines.Add(new InvoiceLine(
+                InvoiceLineKinds.ProRataCredit,
+                "اعتبار نسبی دوره قبل",
+                -ProRataCredit));
         }
 
         if (ConsumptionAmount > 0)

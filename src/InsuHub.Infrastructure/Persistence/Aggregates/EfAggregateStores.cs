@@ -52,6 +52,22 @@ public sealed class EfInquiryStore(IAggregateRepository repository) : IInquirySt
             .ToArray();
     }
 
+    public async Task<IReadOnlyList<Inquiry>> ListGuestForMobileAsync(
+        string tenantCode,
+        string mobile,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedMobile = InsuHub.Domain.Inquiries.InquiryInput.Digits(mobile);
+        var records = await repository
+            .ListAsync(tenantCode, AggregateRecordTypes.Inquiry, cancellationToken)
+            .ConfigureAwait(false);
+        return records
+            .Select(AggregateMappings.ToInquiry)
+            .Where(i => i.CustomerId == Guid.Empty && string.Equals(i.Input.Mobile, normalizedMobile, StringComparison.Ordinal))
+            .OrderByDescending(i => i.CreatedAt)
+            .ToArray();
+    }
+
     public async Task<IReadOnlyList<Inquiry>> ListForTenantAsync(
         string tenantCode,
         CancellationToken cancellationToken = default)
@@ -269,6 +285,16 @@ public sealed class EfPaymentStore(IAggregateRepository repository) : IPaymentSt
     {
         var records = await repository
             .ListByStatusesAsync(tenantCode, AggregateRecordTypes.Payment, [nameof(PaymentStatus.Redirected)], cancellationToken)
+            .ConfigureAwait(false);
+        return records.Select(AggregateMappings.ToPayment).ToArray();
+    }
+
+    public async Task<IReadOnlyList<Payment>> ListForTenantAsync(
+        string tenantCode,
+        CancellationToken cancellationToken = default)
+    {
+        var records = await repository
+            .ListAsync(tenantCode, AggregateRecordTypes.Payment, cancellationToken)
             .ConfigureAwait(false);
         return records.Select(AggregateMappings.ToPayment).ToArray();
     }

@@ -73,4 +73,13 @@ public sealed class InMemoryPaymentStore : IPaymentStore
                 .Where(p => p.TenantCode == tenantCode && p.Status == PaymentStatus.Redirected)
                 .OrderBy(p => p.CreatedAt)
                 .ToList());
+
+    public Task<IReadOnlyList<Payment>> ListForTenantAsync(
+        string tenantCode,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Payment>>(
+            _payments.Values
+                .Where(p => p.TenantCode == tenantCode)
+                .OrderByDescending(p => p.CreatedAt)
+                .ToList());
 }

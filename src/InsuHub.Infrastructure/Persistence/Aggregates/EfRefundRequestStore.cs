@@ -50,6 +50,15 @@ public sealed class EfRefundRequestStore(IAggregateRepository repository) : IRef
         await repository.SaveAsync(AggregateMappings.ToRecord(state), cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task SetCorrectiveInvoiceAsync(Guid id, Guid correctiveInvoiceId, CancellationToken cancellationToken = default)
+    {
+        var record = await repository.FindAnyTenantAsync(AggregateRecordTypes.RefundRequest, id, cancellationToken).ConfigureAwait(false);
+        if (record is null) return;
+        var state = AggregateMappings.ToRefundRequestState(record);
+        state.CorrectiveInvoiceId = correctiveInvoiceId;
+        await repository.SaveAsync(AggregateMappings.ToRecord(state), cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task RejectAsync(Guid id, string reason, Guid adminId, CancellationToken cancellationToken = default)
     {
         var record = await repository.FindAnyTenantAsync(AggregateRecordTypes.RefundRequest, id, cancellationToken).ConfigureAwait(false);
@@ -103,6 +112,15 @@ public sealed class InMemoryRefundRequestStore : IRefundRequestStore
         if (_items.TryGetValue(id, out var r))
         {
             _items[id] = r with { Status = "approved", ProcessedAt = DateTimeOffset.UtcNow, ProcessedBy = approverId.ToString() };
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task SetCorrectiveInvoiceAsync(Guid id, Guid correctiveInvoiceId, CancellationToken cancellationToken = default)
+    {
+        if (_items.TryGetValue(id, out var r))
+        {
+            _items[id] = r with { CorrectiveInvoiceId = correctiveInvoiceId };
         }
         return Task.CompletedTask;
     }

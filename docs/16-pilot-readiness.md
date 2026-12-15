@@ -59,13 +59,14 @@ dotnet test tests/InsuHub.Api.IntegrationTests --no-build --filter FullyQualifie
 dotnet test tests/InsuHub.Api.IntegrationTests --no-build --filter FullyQualifiedName~LoadSmokeTests --logger "console;verbosity=detailed"
 ```
 
-- build بدون warning/error و کل تست‌ها سبز (وضعیت فعلی: ۰ warning، ۲۴۰ تست؛ ۹۹ دامنه + ۱۴۱ integration).
+- build بدون warning/error و کل تست‌ها سبز (وضعیت فعلی 2026-12-15: ۰ warning، ۳۳۷ تست؛ ۱۲۰ دامنه + ۲۱۷ integration).
 - p95 دود-تست بار در محیط پایلوت اندازه‌گیری شود (مرجع توسعه: ~۰٫۷ ثانیه با ۶۰ درخواست/هم‌زمانی ۱۰)؛ ابزار بار خارجی (k6) برای سناریوی استعلام موازی همچنان توصیه می‌شود.
 - تست دستی: `/admin/reports` در نقش tenant و پلتفرم، دانلود CSVها، صفحه صورتحساب و wizard.
 
 ## ۱۶.۷ کارهای باقی‌مانده کد/زیرساخت (خارج از S13)
 
 - [x] اعلان ایمیل/پیامک از مسیر درخواست جدا شد (outbox پایدار با retry/backoff و dead-letter).
-- آداپتور واقعی OCR و اتصال شرکت‌های بیمه (FR-QUOTE-005/007).
-- PDF با فونت Dana پس از خرید لایسنس (FR-POL-002).
-- مانیتورینگ متمرکز (OpenTelemetry/Serilog sink) و هشدارهای بالا.
+- [x] PDF با فونت Dana در کد تولید می‌شود (FR-POL-002)؛ لایسنس Dana همچنان باز (P2/O13).
+- [~] آداپتورهای HTTP config-driven برای Shahkar/Postal/تاریخچه، وضعیت بیمه‌نامه و صدور بیمه‌نامه اضافه شده‌اند؛ اتصال واقعی به endpoint/کلید/قرارداد بیرونی باقی است (O1/O2/O5). OCR و pricing واقعی شرکت‌ها همچنان mock.
+- [~] مانیتورینگ پایه (Prometheus `/metrics`، هشدار Prometheus، dashboard Grafana، runbook) اضافه شده؛ sink متمرکز OpenTelemetry/Serilog و اجرای drill واقعی باقی است.
+- [ ] اجرای واقعی Moadian، DNS/TLS دامنه سفارشی، drill بکاپ/بازیابی، تست مقیاس افقی با محیط مشترک، و شواهد RPO/RTO.

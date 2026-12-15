@@ -373,6 +373,8 @@ internal static class AggregateMappings
             CancelledAt = policy.CancelledAt,
             EndorsementCount = policy.EndorsementCount,
             LastEndorsedAt = policy.LastEndorsedAt,
+            InsurerStatus = policy.InsurerStatus,
+            InsurerStatusCheckedAt = policy.InsurerStatusCheckedAt,
         };
 
         return new AggregateRecord
@@ -416,7 +418,9 @@ internal static class AggregateMappings
             state.CancellationReason,
             state.CancelledAt,
             state.EndorsementCount,
-            state.LastEndorsedAt);
+            state.LastEndorsedAt,
+            state.InsurerStatus,
+            state.InsurerStatusCheckedAt);
     }
 
     public static AggregateRecord ToRecord(Guid policyId, string tenantCode, PolicyDocument document, string storageKey)
@@ -1030,6 +1034,29 @@ internal static class AggregateMappings
     {
         ArgumentNullException.ThrowIfNull(record);
         return Deserialize<NotificationPreferenceState>(record.Payload);
+    }
+
+    public static AggregateRecord ToRecord(NotificationTemplateState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return new AggregateRecord
+        {
+            TenantCode = state.TenantCode,
+            RecordType = AggregateRecordTypes.NotificationTemplate,
+            RecordId = state.Id,
+            Status = state.Active ? "active" : "inactive",
+            NaturalKey = $"{state.Key}:{state.Channel}:v{state.Version}",
+            Scope = state.Channel,
+            CreatedAt = state.CreatedAt,
+            UpdatedAt = state.UpdatedAt,
+            Payload = Serialize(state),
+        };
+    }
+
+    public static NotificationTemplateState ToNotificationTemplate(AggregateRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        return Deserialize<NotificationTemplateState>(record.Payload);
     }
 
     public static AggregateRecord ToRecord(PreservationCertificateState state)

@@ -59,6 +59,11 @@ public interface IPaymentStore
     Task<IReadOnlyList<Payment>> ListPendingAsync(
         string tenantCode,
         CancellationToken cancellationToken = default);
+
+    /// <summary>All payments of the tenant, including payments without an order (FR-PAY-008).</summary>
+    Task<IReadOnlyList<Payment>> ListForTenantAsync(
+        string tenantCode,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>Payment gateway contract; S5 implementation is mock and real gateway plugs in with same contract.</summary>

@@ -92,9 +92,33 @@ public sealed class Policy
     public int EndorsementCount { get; private set; }
     public DateTimeOffset? LastEndorsedAt { get; private set; }
 
+    /// <summary>FR-POL-007: last status code reported by the insurer adapter.</summary>
+    public string? InsurerStatus { get; private set; }
+
+    public DateTimeOffset? InsurerStatusCheckedAt { get; private set; }
+
     public bool IsActiveAt(DateTimeOffset now) =>
         (Status is PolicyStatus.Active or PolicyStatus.Endorsed)
         && DateOnly.FromDateTime(now.UtcDateTime) < EndsAt;
+
+    /// <summary>FR-POL-007: records the insurer-reported status when it differs from the stored one.</summary>
+    public bool ApplyInsurerStatus(string? insurerStatus, DateTimeOffset? checkedAt)
+    {
+        var normalized = (insurerStatus ?? string.Empty).Trim();
+        if (normalized.Length == 0 || string.Equals(normalized, "unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        InsurerStatusCheckedAt = checkedAt ?? InsurerStatusCheckedAt;
+        if (string.Equals(InsurerStatus, normalized, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        InsurerStatus = normalized;
+        return true;
+    }
 
     /// <summary>FR-POL-006: cancels an active policy and records why it was cancelled.</summary>
     public void Cancel(string reason, DateTimeOffset now)
@@ -165,7 +189,9 @@ public sealed class Policy
         string? cancellationReason = null,
         DateTimeOffset? cancelledAt = null,
         int endorsementCount = 0,
-        DateTimeOffset? lastEndorsedAt = null)
+        DateTimeOffset? lastEndorsedAt = null,
+        string? insurerStatus = null,
+        DateTimeOffset? insurerStatusCheckedAt = null)
     {
         return new Policy(
             id,
@@ -190,6 +216,8 @@ public sealed class Policy
             CancelledAt = cancelledAt,
             EndorsementCount = endorsementCount,
             LastEndorsedAt = lastEndorsedAt,
+            InsurerStatus = insurerStatus,
+            InsurerStatusCheckedAt = insurerStatusCheckedAt,
         };
     }
 }

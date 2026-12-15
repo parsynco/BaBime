@@ -44,6 +44,21 @@ public sealed class InMemoryInquiryStore : IInquiryStore
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<Inquiry>> ListGuestForMobileAsync(
+        string tenantCode,
+        string mobile,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedMobile = InsuHub.Domain.Inquiries.InquiryInput.Digits(mobile);
+        IReadOnlyList<Inquiry> result = _items.Values
+            .Where(i => string.Equals(i.TenantCode, tenantCode, StringComparison.Ordinal)
+                && i.CustomerId == Guid.Empty
+                && string.Equals(i.Input.Mobile, normalizedMobile, StringComparison.Ordinal))
+            .OrderByDescending(i => i.CreatedAt)
+            .ToArray();
+        return Task.FromResult(result);
+    }
+
     public Task<IReadOnlyList<Inquiry>> ListForTenantAsync(
         string tenantCode,
         CancellationToken cancellationToken = default)

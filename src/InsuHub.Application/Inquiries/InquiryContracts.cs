@@ -51,6 +51,12 @@ public interface IInquiryStore
         int take = 20,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Unowned (guest) inquiries for a mobile number, newest first (FR-CUST-009 linking).</summary>
+    Task<IReadOnlyList<Inquiry>> ListGuestForMobileAsync(
+        string tenantCode,
+        string mobile,
+        CancellationToken cancellationToken = default);
+
     /// <summary>All tenant cases for tenant dashboard (FR-TNT-001).</summary>
     Task<IReadOnlyList<Inquiry>> ListForTenantAsync(
         string tenantCode,

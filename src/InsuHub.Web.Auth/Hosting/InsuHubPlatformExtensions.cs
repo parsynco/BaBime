@@ -265,6 +265,7 @@ public static class InsuHubPlatformExtensions
         app.UseWhen(context => !IsSpaEntryRequest(context), branch => branch.UseStaticFiles());
 
         app.UseAuthentication();
+        app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
         app.UseMiddleware<StaffMfaEnforcementMiddleware>();
         app.UseMiddleware<SubscriptionEnforcementMiddleware>();
         app.UseMiddleware<FileUploadSecurityMiddleware>();

@@ -16,4 +16,13 @@ public sealed class InvoiceOptions
 
     /// <summary>FR-BIZ-014: days before period end to send the first renewal reminder.</summary>
     public int ReminderDays { get; set; } = 7;
+
+    /// <summary>FR-BIZ-012: loyalty discount percent applied after 12 months of subscription.</summary>
+    public int LoyaltyDiscountPercent { get; set; } = 5;
+
+    /// <summary>FR-BIZ-003: rial price per excess OCR unit above the plan quota.</summary>
+    public long OcrExcessUnitPrice { get; set; }
+
+    /// <summary>FR-BIZ-003: rial price per excess SMS unit above the plan quota.</summary>
+    public long SmsExcessUnitPrice { get; set; }
 }

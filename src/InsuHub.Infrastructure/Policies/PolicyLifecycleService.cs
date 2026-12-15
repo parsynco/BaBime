@@ -149,6 +149,33 @@ public sealed partial class PolicyLifecycleService(
         return PolicyChangeResult.Ok(policy);
     }
 
+    public async Task<PolicyChangeResult> RebuildDocumentAsync(
+        string tenantCode,
+        Guid policyId,
+        Guid actorId,
+        CancellationToken cancellationToken = default)
+    {
+        var policy = await policies
+            .FindAsync(tenantCode, policyId, cancellationToken)
+            .ConfigureAwait(false);
+        if (policy is null)
+        {
+            return PolicyChangeResult.Fail("POLICY_NOT_FOUND", "بیمه‌نامه یافت نشد.");
+        }
+
+        await RegenerateAsync(policy, tenantCode, cancellationToken).ConfigureAwait(false);
+        await audit.RecordAsync(
+            new AuditEntry(
+                "policy.document_rebuilt",
+                $"سند بیمه‌نامه {policy.PolicyNumber} بازتولید شد.",
+                TenantCode: tenantCode,
+                ActorId: actorId,
+                EntityType: "policy",
+                EntityId: policy.Id.ToString()),
+            cancellationToken);
+        return PolicyChangeResult.Ok(policy);
+    }
+
     private async Task RegenerateAsync(
         InsuHub.Domain.Policies.Policy policy,
         string tenantCode,

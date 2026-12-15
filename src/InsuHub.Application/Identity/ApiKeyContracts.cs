@@ -38,4 +38,7 @@ public interface IApiKeyService
     Task RevokeAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<bool> ValidateAsync(string plainTextKey, string scope, CancellationToken cancellationToken = default);
+
+    /// <summary>Resolves a valid plain-text key (prefix, hash, active, expiry and scope) or null.</summary>
+    Task<ApiKey?> ResolveAsync(string plainTextKey, string scope, CancellationToken cancellationToken = default);
 }

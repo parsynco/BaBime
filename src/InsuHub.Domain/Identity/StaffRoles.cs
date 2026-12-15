@@ -10,6 +10,7 @@ public static class StaffRoles
     public const string TenantAdmin = "tenant_admin";
     public const string TenantFinance = "tenant_finance";
     public const string Seller = "seller";
+    public const string Support = "support";
     public const string PlatformSupport = "platform_support";
     public const string PlatformAdmin = "platform_admin";
     public const string ServiceAccount = "service_account";
@@ -21,11 +22,14 @@ public static class StaffRoles
         or TenantAdmin
         or TenantFinance
         or Seller
+        or Support
         or PlatformSupport
         or PlatformAdmin
         or ServiceAccount;
 
     public static bool IsPlatformRole(string? role) => role is PlatformAdmin or PlatformSupport;
+
+    public static bool IsIssuerPanelRole(string? role) => role is IssuanceExpert or IssuanceSupervisor or Support;
 
     public static string DisplayName(string role) => role switch
     {
@@ -35,6 +39,7 @@ public static class StaffRoles
         TenantAdmin => "مدیر کارگزاری",
         TenantFinance => "مالی کارگزاری",
         Seller => "فروشنده",
+        Support => "پشتیبان",
         PlatformSupport => "پشتیبان پلتفرم",
         PlatformAdmin => "مدیر کل سیستم",
         ServiceAccount => "حساب سرویس",

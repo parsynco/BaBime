@@ -78,6 +78,9 @@ internal sealed class TenantSubscriptionConfiguration : IEntityTypeConfiguration
         builder.Property(subscription => subscription.SuspendedAt).HasColumnName("suspended_at");
         builder.Property(subscription => subscription.LastReminderAt).HasColumnName("last_reminder_at");
         builder.Property(subscription => subscription.ReminderStage).HasColumnName("reminder_stage");
+        builder.Property(subscription => subscription.PendingProRataCredit)
+            .HasColumnName("pending_prorata_credit")
+            .HasDefaultValue(0L);
         builder.Ignore(subscription => subscription.IsSuspended);
 
         builder.HasOne<Tenant>()

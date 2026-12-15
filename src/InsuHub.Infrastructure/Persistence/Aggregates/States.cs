@@ -212,6 +212,10 @@ internal sealed class PolicyState
     public int EndorsementCount { get; set; }
 
     public DateTimeOffset? LastEndorsedAt { get; set; }
+
+    public string? InsurerStatus { get; set; }
+
+    public DateTimeOffset? InsurerStatusCheckedAt { get; set; }
 }
 
 internal sealed class PolicyDocumentState
@@ -598,6 +602,20 @@ internal sealed class RejectionReasonState
     public string Code { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public bool Active { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+internal sealed class NotificationTemplateState
+{
+    public Guid Id { get; set; }
+    public string TenantCode { get; set; } = "platform";
+    public string Key { get; set; } = string.Empty;
+    public string Channel { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
+    public int Version { get; set; } = 1;
     public bool Active { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

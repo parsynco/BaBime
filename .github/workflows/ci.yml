@@ -95,18 +95,34 @@ jobs:
         run: pnpm --dir web build
 
       - name: Validate EF migrations
+        # SQL Server is the only supported production provider. Both migration assemblies are
+        # checked. SQLite does not support idempotent scripts.
+        env:
+          Database__Provider: SqlServer
         run: |
+          set -euo pipefail
           dotnet tool install --global dotnet-ef --version 9.0.0
           export PATH="$PATH:$HOME/.dotnet/tools"
+          mkdir -p artifacts
           dotnet ef migrations has-pending-model-changes \
             --project src/InsuHub.Infrastructure \
             --startup-project src/InsuHub.Core \
             --configuration Release \
             --no-build
-          mkdir -p artifacts
           dotnet ef migrations script --idempotent \
             --project src/InsuHub.Infrastructure \
             --startup-project src/InsuHub.Core \
             --configuration Release \
             --no-build \
             --output artifacts/migrations.sql
+          dotnet ef migrations has-pending-model-changes \
+            --project src/InsuHub.Infrastructure.SqlServerMigrations \
+            --startup-project src/InsuHub.Infrastructure.SqlServerMigrations \
+            --configuration Release \
+            --no-build
+          dotnet ef migrations script --idempotent \
+            --project src/InsuHub.Infrastructure.SqlServerMigrations \
+            --startup-project src/InsuHub.Infrastructure.SqlServerMigrations \
+            --configuration Release \
+            --no-build \
+            --output artifacts/migrations-sqlserver.sql

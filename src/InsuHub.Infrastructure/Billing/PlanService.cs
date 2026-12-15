@@ -234,7 +234,18 @@ public sealed class PlanService(
             }
             else
             {
-                existing.ChangePlan(plan.Code, billingPeriod, timeProvider.GetUtcNow());
+                var now = timeProvider.GetUtcNow();
+                var oldPlan = await plans.FindAsync(
+                        existing.PlanCode,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                var proRataCredit = ComputeProRataCredit(existing, oldPlan, now);
+                existing.ChangePlan(plan.Code, billingPeriod, now);
+                if (proRataCredit > 0)
+                {
+                    existing.AddProRataCredit(proRataCredit, now);
+                }
+
                 subscription = existing;
             }
         }
@@ -290,6 +301,55 @@ public sealed class PlanService(
             plan.OcrQuota,
             await consumption.GetMonthlyAsync(code, ConsumptionKinds.Sms, cancellationToken).ConfigureAwait(false),
             plan.SmsQuota);
+    }
+
+    private static long ComputeProRataCredit(TenantSubscription subscription, SubscriptionPlan? oldPlan, DateTimeOffset now)
+    {
+        // FR-BIZ-009: unused prepaid time of the current period becomes credit on the next invoice.
+        if (oldPlan is null || !oldPlan.HasPrice || subscription.CurrentPeriodEnd is null)
+        {
+            return 0;
+        }
+
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var periodEnd = subscription.CurrentPeriodEnd.Value;
+        if (today > periodEnd)
+        {
+            return 0;
+        }
+
+        var periodStart = DateOnly.FromDateTime(subscription.StartedAt.UtcDateTime);
+        var totalDays = (periodEnd.DayNumber - periodStart.DayNumber) + 1;
+        if (totalDays <= 0)
+        {
+            return 0;
+        }
+
+        var remainingDays = (periodEnd.DayNumber - today.DayNumber) + 1;
+        if (remainingDays <= 0)
+        {
+            return 0;
+        }
+
+        var subscriptionAmount = subscription.BillingPeriod switch
+        {
+            BillingPeriods.Quarterly => oldPlan.MonthlyPrice * 3,
+            BillingPeriods.Yearly => oldPlan.AnnualPrice > 0 ? oldPlan.AnnualPrice : oldPlan.MonthlyPrice * 12,
+            _ => oldPlan.MonthlyPrice,
+        };
+        if (subscriptionAmount <= 0)
+        {
+            return 0;
+        }
+
+        var periodDiscount = subscriptionAmount * oldPlan.DiscountPercentFor(subscription.BillingPeriod) / 100;
+        var netAmount = subscriptionAmount - periodDiscount;
+        if (subscription.ContractDiscountPercent > 0)
+        {
+            netAmount -= netAmount * subscription.ContractDiscountPercent / 100;
+        }
+
+        return netAmount * remainingDays / totalDays;
     }
 
     private Task RecordAuditAsync(
