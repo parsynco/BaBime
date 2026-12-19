@@ -1,0 +1,25 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.SellerRegisterOfflineModel
+@{
+    ViewData["Title"] = "ثبت پرداخت آفلاین";
+}
+<div class="container py-3">
+    <h2>ثبت پرداخت آفلاین</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.Message)) { <div class="alert alert-success">@Model.Message</div> }
+    @if (!string.IsNullOrWhiteSpace(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+    <form method="post">
+        <div class="mb-2"><label>کد سفارش</label><input asp-for="OrderId" class="form-control" /></div>
+        <div class="mb-2"><label>کد رهگیری</label><input asp-for="TrackingCode" class="form-control" /></div>
+        <div class="mb-2"><label>مرحله</label><select asp-for="Leg" class="form-control"><option value="customer_to_seller">پرداخت مشتری به فروشنده</option><option value="seller_to_tenant">پرداخت فروشنده به کارگزاری</option></select></div>
+        <div class="mb-2"><label>مالک منبع</label><select asp-for="SourceOwnerType" class="form-control"><option value="customer">مشتری</option><option value="seller">فروشنده</option></select></div>
+        <div class="mb-2"><label>شماره کارت منبع</label><input asp-for="SourceCardNumber" class="form-control" /></div>
+        <div class="mb-2"><label>شماره حساب منبع</label><input asp-for="SourceAccountNumber" class="form-control" /></div>
+        <div class="mb-2"><label>نام بانک منبع</label><input asp-for="SourceBankName" class="form-control" /></div>
+        <div class="mb-2"><label>مبلغ</label><input asp-for="Amount" class="form-control" type="number" /></div>
+        <div class="mb-2"><label>نام فروشنده (اسنپ‌شات)</label><input asp-for="SellerName" class="form-control" /></div>
+        <div class="mb-2"><label>تلفن فروشنده (اسنپ‌شات)</label><input asp-for="SellerPhone" class="form-control" /></div>
+        <div class="mb-2"><label>ایمیل فروشنده (اسنپ‌شات)</label><input asp-for="SellerEmail" class="form-control" /></div>
+        <div class="mb-2"><label>آدرس رسید</label><input asp-for="ReceiptFileUrl" class="form-control" /></div>
+        <button type="submit" class="btn btn-primary">ثبت</button>
+    </form>
+</div>

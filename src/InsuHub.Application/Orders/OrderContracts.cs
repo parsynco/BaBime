@@ -184,7 +184,7 @@ public enum OrderFailure
     AdditionalQuoteInvalid = 12,
 }
 
-public sealed record OrderResult(Order? Order, OrderFailure Failure, string? ErrorCode, string? ErrorMessage)
+public sealed record OrderResult(Order? Order, OrderFailure Failure, string? ErrorCode, string? ErrorMessage, string? RedirectUrl = null)
 {
     public bool Succeeded => Order is not null && Failure == OrderFailure.None;
 
@@ -229,6 +229,17 @@ public sealed record PaymentCallbackResult(
         new(null, null, failure, code, message);
 }
 
+public sealed record CreateOrderOnBehalfCommand(
+    string TenantCode,
+    Guid SellerId,
+    Guid CustomerId,
+    string CompanyCode,
+    string CompanyName,
+    long Amount,
+    string Type,
+    string? PaymentMode,
+    Guid? PaymentLinkReasonId = null);
+
 public interface IOrderService
 {
     /// <summary>Accept Quote and create order; repeated acceptance of same Quote returns existing order.</summary>
@@ -237,6 +248,10 @@ public interface IOrderService
     Task<Order?> GetAsync(string tenantCode, Guid customerId, string orderId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Order>> ListAsync(string tenantCode, Guid customerId, CancellationToken cancellationToken = default);
+
+    Task<OrderResult> CancelAsync(string tenantCode, Guid customerId, string orderId, CancellationToken cancellationToken = default);
+
+    Task<OrderResult> CreateOnBehalfAsync(CreateOrderOnBehalfCommand command, CancellationToken cancellationToken = default);
 }
 
 public sealed record PaymentRefundResult(
@@ -250,6 +265,22 @@ public sealed record PaymentRefundResult(
     public static PaymentRefundResult Fail(string code, string message, Payment? payment = null) =>
         new(false, payment, code, message);
 }
+
+public sealed record RegisterOfflinePaymentCommand(
+    string TenantCode,
+    string OrderId,
+    Guid SellerId,
+    string TrackingCode,
+    string Leg,
+    string SourceOwnerType,
+    string? SourceCardNumber,
+    string? SourceAccountNumber,
+    string? SourceBankName,
+    long Amount,
+    string? SellerNameSnapshot,
+    string? SellerPhoneSnapshot,
+    string? SellerEmailSnapshot,
+    string? ReceiptFileUrl);
 
 public interface IPaymentService
 {
@@ -271,5 +302,10 @@ public interface IPaymentService
         string orderId,
         string reason,
         Guid? actorId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Registers a seller offline payment (2-leg) and moves order to awaiting accountant approval (Phase 7).</summary>
+    Task<PaymentRefundResult> RegisterOfflineAsync(
+        RegisterOfflinePaymentCommand command,
         CancellationToken cancellationToken = default);
 }

@@ -11,11 +11,11 @@ public sealed class OrderLifecycleTests
     {
         var order = CreateOrder();
 
-        Assert.Equal(OrderStatus.Draft, order.Status);
+        Assert.Equal("draft", order.StatusCode);
 
         order.Accept(Now, TimeSpan.FromMinutes(30));
 
-        Assert.Equal(OrderStatus.PendingPayment, order.Status);
+        Assert.Equal("pending_payment", order.StatusCode);
         Assert.Equal(Now.AddMinutes(30), order.PaymentDeadline);
         Assert.True(order.IsPaymentWindowOpen(Now.AddMinutes(29)));
         Assert.False(order.IsPaymentWindowOpen(Now.AddMinutes(30)));
@@ -40,7 +40,7 @@ public sealed class OrderLifecycleTests
 
         order.MarkPaid(paymentId, Now.AddMinutes(5));
 
-        Assert.Equal(OrderStatus.Paid, order.Status);
+        Assert.Equal("paid", order.StatusCode);
         Assert.Equal(paymentId, order.PaymentId);
         Assert.Equal(Now.AddMinutes(5), order.PaidAt);
         var last = order.Events[^1];
@@ -55,7 +55,7 @@ public sealed class OrderLifecycleTests
         order.Accept(Now, TimeSpan.FromMinutes(30));
 
         Assert.Throws<InvalidOperationException>(() => order.MarkPaid(Guid.NewGuid(), Now.AddMinutes(31)));
-        Assert.Equal(OrderStatus.PendingPayment, order.Status);
+        Assert.Equal("pending_payment", order.StatusCode);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class OrderLifecycleTests
 
         order.Cancel(Now.AddMinutes(2), "customer-abandoned");
 
-        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.Equal("cancelled", order.StatusCode);
         Assert.Equal("customer-abandoned", order.CancellationReason);
         Assert.Equal("order.cancelled", order.Events[^1].Type);
     }
@@ -234,13 +234,13 @@ public sealed class OrderLifecycleTests
         Assert.Equal("order.assigned", order.Events[^1].Type);
 
         order.StartIssuing(Now.AddMinutes(6), "staff");
-        Assert.Equal(OrderStatus.Issuing, order.Status);
+        Assert.Equal("issuing", order.StatusCode);
         Assert.Equal("policy.issuing", order.Events[^1].Type);
         Assert.Equal("staff", order.Events[^1].ActorType);
 
         var policyId = Guid.NewGuid();
         order.MarkIssued(policyId, Now.AddMinutes(7), "staff");
-        Assert.Equal(OrderStatus.Issued, order.Status);
+        Assert.Equal("issued", order.StatusCode);
         Assert.Equal(policyId, order.PolicyId);
         Assert.Equal("staff", order.Events[^1].ActorType);
     }
@@ -252,7 +252,7 @@ public sealed class OrderLifecycleTests
 
         order.RequestDocuments(Now.AddMinutes(3), "DOCUMENTS_MISMATCH", "کارت خودرو ناخواناست.");
 
-        Assert.Equal(OrderStatus.PendingDocuments, order.Status);
+        Assert.Equal("pending_documents", order.StatusCode);
         Assert.Equal("DOCUMENTS_MISMATCH", order.ReviewReasonCode);
         Assert.Equal("کارت خودرو ناخواناست.", order.ReviewNote);
         Assert.Equal("order.pending_documents", order.Events[^1].Type);
@@ -262,7 +262,7 @@ public sealed class OrderLifecycleTests
             order.RequestDocuments(Now.AddMinutes(4), "DOCUMENTS_MISMATCH", null));
 
         order.Reject(Now.AddMinutes(5), "VEHICLE_MISMATCH", null);
-        Assert.Equal(OrderStatus.Rejected, order.Status);
+        Assert.Equal("rejected", order.StatusCode);
         Assert.Equal("VEHICLE_MISMATCH", order.RejectionReasonCode);
         Assert.Equal("order.rejected", order.Events[^1].Type);
     }

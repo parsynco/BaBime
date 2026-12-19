@@ -238,7 +238,7 @@ public static class OrderEndpoints
                         paymentId = result.Payment!.Id,
                         orderId = result.Order!.Id,
                         status = result.Payment.Status.ToString().ToLowerInvariant(),
-                        orderStatus = result.Order.Status.ToString().ToLowerInvariant(),
+                        orderStatus = result.Order.StatusCode,
                         referenceId = result.Payment.ReferenceId,
                     },
                 })
@@ -396,7 +396,7 @@ public static class OrderEndpoints
     {
         id = order.Id,
         orderNo = order.OrderNo,
-        status = order.Status.ToString().ToLowerInvariant(),
+        status = order.StatusCode,
         quoteId = order.QuoteId,
         inquiryId = order.InquiryId,
         companyCode = order.CompanyCode,
@@ -420,7 +420,7 @@ public static class OrderEndpoints
         {
             id = order.Id,
             orderNo = order.OrderNo,
-            status = order.Status.ToString().ToLowerInvariant(),
+            status = order.StatusCode,
             quoteId = order.QuoteId,
             inquiryId = order.InquiryId,
             companyCode = order.CompanyCode,

@@ -1,0 +1,27 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.SellerCreateOrderModel
+@{
+    ViewData["Title"] = "ایجاد سفارش";
+}
+<div class="p-6 max-w-xl">
+    <h1 class="text-xl mb-4">ایجاد سفارش به نمایندگی مشتری</h1>
+    @if (Model.Message is not null) { <div class="text-green-600 mb-2">@Model.Message</div> }
+    @if (Model.RedirectUrl is not null) { <div class="mb-2"><a href="@Model.RedirectUrl" class="text-blue-600 underline">پرداخت</a></div> }
+    @if (Model.Error is not null) { <div class="text-red-600 mb-2">@Model.Error</div> }
+    <form method="post" class="space-y-3">
+        <input asp-for="CustomerId" placeholder="GUID مشتری" class="border px-2 py-1 w-full" />
+        <input asp-for="CompanyCode" placeholder="کد شرکت بیمه" class="border px-2 py-1 w-full" />
+        <input asp-for="CompanyName" placeholder="نام شرکت بیمه" class="border px-2 py-1 w-full" />
+        <input asp-for="Amount" type="number" placeholder="مبلغ" class="border px-2 py-1 w-full" />
+        <select asp-for="Type" class="border px-2 py-1 w-full">
+            <option value="standard">استاندارد</option>
+            <option value="renewal">تمدید</option>
+        </select>
+        <select asp-for="PaymentMode" class="border px-2 py-1 w-full">
+            <option value="link">لینک پرداخت</option>
+            <option value="offline">آفلاین</option>
+            <option value="gateway">درگاه</option>
+        </select>
+        <button type="submit" class="bg-brand text-white px-4 py-2 rounded">ایجاد</button>
+    </form>
+</div>

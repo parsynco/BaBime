@@ -64,7 +64,7 @@
                         <p class="mt-1 text-xs text-ink-muted">@order.CompanyName · @Model.SelectedTenant.Branding.DisplayName</p>
                     </div>
                     <span class="rounded-full bg-surface-muted px-3 py-1 text-xs ">
-                        @OrderStatusLabels.Of(order.Status)
+                        @OrderStatusLabels.Of(order.StatusCode)
                     </span>
                 </div>
 
@@ -135,7 +135,7 @@
                                 <tr>
                                     <td class="px-4 py-2.5" dir="ltr">@order.OrderNo</td>
                                     <td class="px-4 py-2.5">@order.CompanyName</td>
-                                    <td class="px-4 py-2.5">@OrderStatusLabels.Of(order.Status)</td>
+                                    <td class="px-4 py-2.5">@OrderStatusLabels.Of(order.StatusCode)</td>
                                     <td class="px-4 py-2.5" dir="ltr">@order.TotalAmount.ToString("N0")</td>
                                     <td class="px-4 py-2.5" dir="ltr">@order.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</td>
                                     <td class="px-4 py-2.5 text-end">

@@ -1,0 +1,70 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.WorkflowModel
+@{
+    ViewData["Title"] = "گردش کار";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">گردش کار سفارش</h1>
+
+    <h2 class="text-lg mb-2">افزودن وضعیت</h2>
+    <form method="post" asp-page-handler="AddStatus" class="flex gap-2 mb-4 flex-wrap">
+        <input asp-for="Code" placeholder="کد" class="border px-2 py-1" />
+        <input asp-for="Label" placeholder="عنوان" class="border px-2 py-1" />
+        <input asp-for="SortOrder" type="number" class="border px-2 py-1 w-20" />
+        <label class="text-sm"><input asp-for="IsTerminal" type="checkbox" /> نهایی</label>
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">افزودن</button>
+    </form>
+
+    <h2 class="text-lg mb-2">وضعیت‌ها</h2>
+    <table class="w-full text-sm mb-6">
+        <thead><tr><th>کد</th><th>عنوان</th><th>نهایی</th><th>ترتیب</th><th>ذخیره</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Statuses)
+        {
+            <tr>
+                <td>@s.Code</td>
+                <td colspan="3">
+                    <form method="post" asp-page-handler="UpdateStatus" class="flex gap-2 items-center">
+                        <input type="hidden" name="id" value="@s.Id" />
+                        <input name="Label" value="@s.Label" class="border px-1 py-0.5" />
+                        <input name="SortOrder" type="number" value="@s.SortOrder" class="border px-1 py-0.5 w-20" />
+                        <label class="text-xs"><input name="IsTerminal" type="checkbox" value="true" @(s.IsTerminal ? "checked" : "") /> نهایی</label>
+                        <button type="submit" class="text-blue-600 text-xs">ذخیره</button>
+                    </form>
+                </td>
+                <td></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <h2 class="text-lg mb-2">افزودن انتقال</h2>
+    <form method="post" asp-page-handler="AddTransition" class="flex gap-2 mb-4 flex-wrap text-sm">
+        <input asp-for="FromCode" placeholder="از" class="border px-2 py-1" />
+        <input asp-for="ToCode" placeholder="به" class="border px-2 py-1" />
+        <input asp-for="AllowedRoles" placeholder="نقش‌ها با کاما" class="border px-2 py-1 w-64" />
+        <label><input asp-for="RequiresReason" type="checkbox" /> دلیل</label>
+        <label><input asp-for="RequiresComment" type="checkbox" /> توضیح</label>
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">افزودن</button>
+    </form>
+
+    <h2 class="text-lg mb-2">انتقال‌ها</h2>
+    <table class="w-full text-sm">
+        <thead><tr><th>از</th><th>به</th><th>نقش‌ها</th><th>دلیل</th><th>توضیح</th><th>حذف</th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Transitions)
+        {
+            <tr>
+                <td>@t.FromCode</td><td>@t.ToCode</td><td>@t.AllowedRoles</td>
+                <td>@(t.RequiresReason ? "بله" : "خیر")</td><td>@(t.RequiresComment ? "بله" : "خیر")</td>
+                <td>
+                    <form method="post" asp-page-handler="DeleteTransition" class="inline">
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <button type="submit" class="text-red-600 text-xs">حذف</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

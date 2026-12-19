@@ -216,7 +216,7 @@ internal static class AggregateMappings
             CompanyCode = order.CompanyCode,
             CompanyName = order.CompanyName,
             TotalAmount = order.TotalAmount,
-            Status = order.Status,
+            Status = order.StatusCode,
             CreatedAt = order.CreatedAt,
             UpdatedAt = order.UpdatedAt,
             PaymentDeadline = order.PaymentDeadline,
@@ -235,6 +235,13 @@ internal static class AggregateMappings
             AssignedExpertName = order.AssignedExpertName,
             AssignedAt = order.AssignedAt,
             SlaBreachedAt = order.SlaBreachedAt,
+            SellerId = order.SellerId,
+            IssuerId = order.IssuerId,
+            AssignedSupportId = order.AssignedSupportId,
+            Type = order.Type,
+            StatusCode = order.StatusCode,
+            CreatedByRole = order.CreatedByRole,
+            IsCompleted = order.IsCompleted,
             Events = order.Events.ToList(),
         };
 
@@ -245,7 +252,7 @@ internal static class AggregateMappings
             RecordId = StableId(order.Id),
             OwnerId = order.CustomerId,
             ParentId = order.QuoteId,
-            Status = order.Status.ToString(),
+            Status = order.StatusCode,
             Scope = order.CompanyCode,
             NaturalKey = order.Id,
             CreatedAt = order.CreatedAt,
@@ -269,7 +276,6 @@ internal static class AggregateMappings
             state.CompanyName,
             state.TotalAmount,
             state.CreatedAt,
-            state.Status,
             state.UpdatedAt,
             state.PaymentDeadline,
             state.PaidAt,
@@ -287,7 +293,14 @@ internal static class AggregateMappings
             state.Events,
             state.AdditionalQuoteId,
             state.AdditionalAmount,
-            state.AdditionalPolicyId);
+            state.AdditionalPolicyId,
+            state.SellerId,
+            state.IssuerId,
+            state.AssignedSupportId,
+            state.Type,
+            state.StatusCode,
+            state.CreatedByRole,
+            state.IsCompleted);
     }
 
     public static AggregateRecord ToRecord(Payment payment)
@@ -309,6 +322,22 @@ internal static class AggregateMappings
             VerifiedAt = payment.VerifiedAt,
             RefundedAt = payment.RefundedAt,
             RefundReferenceId = payment.RefundReferenceId,
+            Method = payment.Method,
+            Leg = payment.Leg,
+            VerifiedByAccountantId = payment.VerifiedByAccountantId,
+            AccountantVerifiedAt = payment.AccountantVerifiedAt,
+            TrackingCode = payment.TrackingCode,
+            SourceOwnerType = payment.SourceOwnerType,
+            SourceCardNumber = payment.SourceCardNumber,
+            SourceAccountNumber = payment.SourceAccountNumber,
+            SourceBankName = payment.SourceBankName,
+            SellerId = payment.SellerId,
+            SellerNameSnapshot = payment.SellerNameSnapshot,
+            SellerPhoneSnapshot = payment.SellerPhoneSnapshot,
+            SellerEmailSnapshot = payment.SellerEmailSnapshot,
+            ApprovedBy = payment.ApprovedBy,
+            RejectReason = payment.RejectReason,
+            ReceiptFileUrl = payment.ReceiptFileUrl,
         };
 
         return new AggregateRecord
@@ -344,7 +373,23 @@ internal static class AggregateMappings
             state.FailureCode,
             state.VerifiedAt,
             state.RefundedAt,
-            state.RefundReferenceId);
+            state.RefundReferenceId,
+            state.Method,
+            state.Leg,
+            state.VerifiedByAccountantId,
+            state.AccountantVerifiedAt,
+            state.TrackingCode,
+            state.SourceOwnerType,
+            state.SourceCardNumber,
+            state.SourceAccountNumber,
+            state.SourceBankName,
+            state.SellerId,
+            state.SellerNameSnapshot,
+            state.SellerPhoneSnapshot,
+            state.SellerEmailSnapshot,
+            state.ApprovedBy,
+            state.RejectReason,
+            state.ReceiptFileUrl);
     }
 
     public static AggregateRecord ToRecord(Policy policy)
@@ -633,6 +678,7 @@ internal static class AggregateMappings
             DisplayName = user.DisplayName,
             IsActive = user.IsActive,
             SellerId = user.SellerId,
+            NationalCode = user.NationalCode,
             CreatedAt = user.CreatedAt,
             LastLoginAt = user.LastLoginAt,
         };
@@ -664,6 +710,7 @@ internal static class AggregateMappings
             DisplayName = state.DisplayName,
             IsActive = state.IsActive,
             SellerId = state.SellerId,
+            NationalCode = state.NationalCode,
             CreatedAt = state.CreatedAt,
             LastLoginAt = state.LastLoginAt,
         };

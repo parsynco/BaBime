@@ -108,11 +108,12 @@ public sealed class EfRejectionReasonStore(IAggregateRepository repository) : IR
         var state = new RejectionReasonState
         {
             Id = reason.Id,
-            TenantCode = PlatformTenant,
+            TenantCode = string.IsNullOrWhiteSpace(reason.TenantCode) ? PlatformTenant : reason.TenantCode,
             Code = reason.Code,
             Title = reason.Title,
             Description = reason.Description,
             Active = reason.Active,
+            AllowFreeText = reason.AllowFreeText,
             CreatedAt = reason.CreatedAt,
             UpdatedAt = reason.UpdatedAt,
         };
@@ -122,7 +123,7 @@ public sealed class EfRejectionReasonStore(IAggregateRepository repository) : IR
     private static RejectionReason ToModel(AggregateRecord record)
     {
         var s = AggregateMappings.ToRejectionReason(record);
-        return new RejectionReason(s.Id, s.Code, s.Title, s.Description, s.Active, s.CreatedAt, s.UpdatedAt);
+        return new RejectionReason(s.Id, s.TenantCode, s.Code, s.Title, s.Description, s.Active, s.AllowFreeText, s.CreatedAt, s.UpdatedAt);
     }
 }
 

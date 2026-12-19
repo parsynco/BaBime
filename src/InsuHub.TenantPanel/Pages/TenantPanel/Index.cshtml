@@ -11,13 +11,25 @@
             این پنل برای مدیریت یک کارگزاری (کاربران، صورتحساب‌ها، پیکربندی، گزارش‌ها) است.
         </p>
         <div class="mt-4 flex flex-wrap gap-3">
-            <a href="/admin" class="rounded-xl bg-brand px-4 py-2 text-sm  text-white">داشبورد</a>
-            <a href="/admin/users" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">کاربران</a>
-            <a href="/admin/invoices" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">صورتحساب‌ها</a>
-            <a href="/admin/policies" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">آرشیو بیمه‌نامه‌ها</a>
-            <a href="/admin/flags" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">ماژول‌ها</a>
-            <a href="/admin/domain" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">دامنه اختصاصی</a>
-            <a href="/admin/audit" class="rounded-xl border border-line px-4 py-2 text-sm  text-ink-muted hover:text-brand">حسابرسی</a>
+            @if (Model.IsTenantAdmin)
+            {
+                <a href="/tenant/orders" class="rounded-xl bg-brand px-4 py-2 text-sm text-white">سفارش‌ها</a>
+                <a href="/tenant/workflow" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">گردش کار</a>
+                <a href="/tenant/pools" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">پول‌ها</a>
+                <a href="/tenant/payment-link-reasons" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">دلایل لینک</a>
+                <a href="/tenant/config" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">پیکربندی</a>
+                <a href="/tenant/sellers" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">فروشندگان</a>
+            }
+            @if (Model.IsSeller)
+            {
+                <a href="/tenant/seller-create-order" class="rounded-xl bg-brand px-4 py-2 text-sm text-white">ایجاد سفارش</a>
+                <a href="/tenant/my-customers" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">مشتریان من</a>
+                <a href="/tenant/seller-inquiry" class="rounded-xl border border-line px-4 py-2 text-sm text-ink-muted hover:text-brand">استعلام</a>
+            }
+            @if (Model.IsFinance)
+            {
+                <a href="/tenant/accountant-queue" class="rounded-xl bg-brand px-4 py-2 text-sm text-white">صف حسابدار</a>
+            }
         </div>
     </section>
 </div>

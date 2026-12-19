@@ -97,7 +97,7 @@ internal sealed class OrderState
 
     public long TotalAmount { get; set; }
 
-    public OrderStatus Status { get; set; }
+    public string Status { get; set; } = "pending";
 
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -135,6 +135,20 @@ internal sealed class OrderState
 
     public DateTimeOffset? SlaBreachedAt { get; set; }
 
+    public Guid? SellerId { get; set; }
+
+    public Guid? IssuerId { get; set; }
+
+    public Guid? AssignedSupportId { get; set; }
+
+    public string Type { get; set; } = "standard";
+
+    public string StatusCode { get; set; } = "pending";
+
+    public string CreatedByRole { get; set; } = "customer";
+
+    public bool IsCompleted { get; set; }
+
     public List<OrderEvent> Events { get; set; } = [];
 }
 
@@ -167,6 +181,30 @@ internal sealed class PaymentState
     public DateTimeOffset? RefundedAt { get; set; }
 
     public string? RefundReferenceId { get; set; }
+
+    public PaymentMethod Method { get; set; }
+
+    public Guid? SourceAccountId { get; set; } // legacy, kept for old payloads
+
+    public string Leg { get; set; } = "customer_to_tenant";
+
+    public Guid? VerifiedByAccountantId { get; set; }
+
+    public DateTimeOffset? AccountantVerifiedAt { get; set; }
+
+    // Phase 7
+    public string? TrackingCode { get; set; }
+    public string? SourceOwnerType { get; set; }
+    public string? SourceCardNumber { get; set; }
+    public string? SourceAccountNumber { get; set; }
+    public string? SourceBankName { get; set; }
+    public Guid? SellerId { get; set; }
+    public string? SellerNameSnapshot { get; set; }
+    public string? SellerPhoneSnapshot { get; set; }
+    public string? SellerEmailSnapshot { get; set; }
+    public Guid? ApprovedBy { get; set; }
+    public string? RejectReason { get; set; }
+    public string? ReceiptFileUrl { get; set; }
 }
 
 internal sealed class PolicyState
@@ -364,6 +402,8 @@ internal sealed class CustomerUserState
     public bool IsActive { get; set; } = true;
 
     public Guid? SellerId { get; set; }
+
+    public string? NationalCode { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -603,6 +643,7 @@ internal sealed class RejectionReasonState
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public bool Active { get; set; } = true;
+    public bool AllowFreeText { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

@@ -47,6 +47,9 @@ public sealed class StaffUser
 
     public DateTimeOffset? LastLoginAt { get; set; }
 
+    /// <summary>National code for Issuer Panel users (doc 27).</summary>
+    public string? NationalCode { get; private set; }
+
     /// <summary>FR-AUTH-006: Base32 TOTP secret; empty means MFA is disabled.</summary>
     public string TotpSecret { get; private set; } = string.Empty;
 
@@ -71,7 +74,8 @@ public sealed class StaffUser
         string? tenantCode = null,
         StaffUserStatus status = StaffUserStatus.Active,
         Guid? id = null,
-        DateTimeOffset? createdAt = null)
+        DateTimeOffset? createdAt = null,
+        string? nationalCode = null)
     {
         if (!StaffRoles.IsValid(role) || role is StaffRoles.Customer or StaffRoles.ServiceAccount)
         {
@@ -94,7 +98,10 @@ public sealed class StaffUser
             passwordHash,
             role,
             status,
-            createdAt ?? DateTimeOffset.UtcNow);
+            createdAt ?? DateTimeOffset.UtcNow)
+        {
+            NationalCode = NormalizeNationalCode(nationalCode),
+        };
     }
 
     public void Rename(string displayName) =>
@@ -198,6 +205,11 @@ public sealed class StaffUser
     }
 
     public static string NormalizeEmail(string? email) => (email ?? string.Empty).Trim().ToLowerInvariant();
+
+    public static string? NormalizeNationalCode(string? code) =>
+        string.IsNullOrWhiteSpace(code) ? null : code.Trim();
+
+    public void SetNationalCode(string? code) => NationalCode = NormalizeNationalCode(code);
 
     private static string NormalizeDisplayName(string? displayName, string fallback)
     {

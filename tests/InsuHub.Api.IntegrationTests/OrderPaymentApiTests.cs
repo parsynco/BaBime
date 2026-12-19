@@ -69,7 +69,7 @@ public sealed class OrderPaymentApiTests
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         var order = (await first.Content.ReadFromJsonAsync<OrderResponse>())!.Data!;
 
-        Assert.Equal("pendingpayment", order.Status);
+        Assert.Equal("pending_payment", order.Status);
         Assert.Equal(quoteId, order.QuoteId);
         Assert.True(order.TotalAmount > 0);
         Assert.Equal(TimeSpan.FromMinutes(30), order.PaymentDeadline - order.CreatedAt);
@@ -249,7 +249,7 @@ public sealed class OrderPaymentApiTests
 
         var detail = await host.GetAsync(token, $"/api/v1/me/orders/{orderId}");
         var order = (await detail.Content.ReadFromJsonAsync<OrderDetailResponse>())!.Data!;
-        Assert.Equal("pendingpayment", order.Status);
+        Assert.Equal("pending_payment", order.Status);
         Assert.Contains(order.Payments!, p => p.Status == "failed");
     }
 

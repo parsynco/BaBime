@@ -1,6 +1,8 @@
 using InsuHub.Application.Auditing;
 using InsuHub.Application.Common;
+using InsuHub.Application.Identity;
 using InsuHub.Application.Tenancy;
+using InsuHub.Domain.Identity;
 using InsuHub.Domain.Tenancy;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authorization;
@@ -13,10 +15,17 @@ namespace InsuHub.SuperAdmin.Pages.Admin;
 public sealed class CreateModel(
     ITenantDirectory tenants,
     IAuditLog audit,
-    ITenantContext tenantContext) : TenantFormPageModel(tenants, audit, tenantContext)
+    ITenantContext tenantContext,
+    ITenantUserService users) : TenantFormPageModel(tenants, audit, tenantContext)
 {
     [BindProperty]
     public TenantFormInput Input { get; set; } = new();
+
+    [BindProperty]
+    public string? AdminEmail { get; set; }
+
+    [BindProperty]
+    public string? AdminDisplayName { get; set; }
 
     public void OnGet()
     {
@@ -54,6 +63,12 @@ public sealed class CreateModel(
             $"کارگزاری «{tenant.Branding.DisplayName}» ایجاد شد.",
             tenant.Code,
             cancellationToken).ConfigureAwait(false);
+
+        if (!string.IsNullOrWhiteSpace(AdminEmail))
+        {
+            var actor = new StaffActor(TenantContext.UserId ?? Guid.Empty, "SuperAdmin", User.Identity?.Name);
+            await users.InviteAsync(new StaffInviteCommand(tenant.Code, AdminEmail, string.IsNullOrWhiteSpace(AdminDisplayName) ? "مدیر کارگزاری" : AdminDisplayName, StaffRoles.TenantAdmin, actor), cancellationToken).ConfigureAwait(false);
+        }
 
         return RedirectToPage("/Admin/Tenants");
     }

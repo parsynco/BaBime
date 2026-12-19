@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using InsuHub.Application.Auditing;
 using InsuHub.Application.Billing;
+using InsuHub.Application.Identity;
 using InsuHub.Application.Inquiries;
 using InsuHub.Application.Orders;
 using InsuHub.Application.Pricing;
@@ -25,6 +26,9 @@ public sealed partial class OrderService(
     ITenantSubscriptionStore subscriptions,
     ISubscriptionPlanStore subscriptionPlans,
     IAuditLog audit,
+    IPaymentLinkService paymentLinks,
+    ICustomerProfileDirectory customers,
+    ITenantConfigService tenantConfig,
     OrderOptions options,
     TimeProvider timeProvider,
     ILogger<OrderService> logger) : IOrderService
@@ -121,6 +125,16 @@ public sealed partial class OrderService(
             quote.Breakdown.TotalAmount,
             now);
 
+        // Phase 3: customer self-order uses customer's seller if set, else the tenant default seller.
+        var customerProfile = await customers.FindAsync(command.TenantCode, command.CustomerId, cancellationToken).ConfigureAwait(false);
+        var sellerId = customerProfile?.SellerId;
+        if (sellerId is null)
+        {
+            sellerId = await ResolveDefaultSellerIdAsync(command.TenantCode, cancellationToken).ConfigureAwait(false);
+        }
+        order.SetSellerId(sellerId);
+        order.SetCreatedByRole("customer");
+
         if (additional is not null)
         {
             order.AddAdditionalCoverage(additional.Id, additional.Breakdown.TotalAmount, now);
@@ -147,6 +161,75 @@ public sealed partial class OrderService(
             cancellationToken);
 
         LogOrderCreated(logger, order.OrderNo, order.TenantCode);
+        return OrderResult.Ok(order);
+    }
+
+    public async Task<OrderResult> CreateOnBehalfAsync(CreateOrderOnBehalfCommand command, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var now = timeProvider.GetUtcNow();
+        var orderId = $"{command.TenantCode.ToUpperInvariant()}{command.CustomerId:N}{now:yyyyMMddHHmmssffff}{RandomSuffix()}";
+        var order = new Order(
+            orderId,
+            await orders.NextOrderNumberAsync(command.TenantCode, cancellationToken),
+            command.TenantCode,
+            command.CustomerId,
+            Guid.Empty,
+            Guid.Empty,
+            command.CompanyCode,
+            command.CompanyName,
+            command.Amount,
+            now);
+        order.SetSellerId(command.SellerId);
+        order.SetCreatedByRole("seller");
+        order.SetType(command.Type);
+        if (command.PaymentMode is "link" or "gateway")
+        {
+            order.MarkPendingPaymentManual(now, options.PaymentWindow);
+            order.SetStatusCode("pending");
+        }
+        else if (!string.IsNullOrWhiteSpace(command.PaymentMode))
+        {
+            order.SetStatusCode("awaiting_accountant_approval");
+        }
+        else
+        {
+            order.SetStatusCode("pending");
+        }
+        await orders.AddAsync(order, cancellationToken);
+        await audit.RecordAsync(new AuditEntry("order.created_by_seller", $"سفارش {order.OrderNo} توسط فروشنده ایجاد شد.", TenantCode: command.TenantCode, ActorId: command.SellerId, EntityType: "order", EntityId: order.Id), cancellationToken);
+
+        string? redirectUrl = null;
+        if (command.PaymentMode == "gateway")
+        {
+            // Payment initiation is handled by the caller/gateway flow; keep order payable.
+            redirectUrl = null;
+        }
+        else if (command.PaymentMode == "link" && command.PaymentLinkReasonId is { } reasonId)
+        {
+            var link = await paymentLinks.CreateAsync(command.TenantCode, order.Id, command.Amount, reasonId, null, command.SellerId, "seller", 3600, cancellationToken);
+            redirectUrl = $"/app/pay?token={Uri.EscapeDataString(link.Token ?? link.TokenHash)}";
+        }
+        return new OrderResult(order, OrderFailure.None, null, null, redirectUrl);
+    }
+
+    public async Task<OrderResult> CancelAsync(string tenantCode, Guid customerId, string orderId, CancellationToken cancellationToken = default)
+    {
+        var order = await orders.FindAsync(tenantCode, orderId, cancellationToken).ConfigureAwait(false);
+        if (order is null || order.CustomerId != customerId)
+        {
+            return OrderResult.Fail(OrderFailure.OrderNotFound, "ORDER_NOT_FOUND", "سفارش یافت نشد.");
+        }
+
+        if (order.StatusCode is not ("pending" or "awaiting_customer_price"))
+        {
+            return OrderResult.Fail(OrderFailure.OrderNotPayable, "ORDER_CANCEL_NOT_ALLOWED", "لغو سفارش در این وضعیت مجاز نیست.");
+        }
+
+        order.Cancel(timeProvider.GetUtcNow(), "customer_cancel");
+        order.SetStatusCode("cancelled");
+        order.SetCompleted(true);
+        await orders.SaveAsync(order, cancellationToken).ConfigureAwait(false);
         return OrderResult.Ok(order);
     }
 
@@ -214,6 +297,28 @@ public sealed partial class OrderService(
         Guid customerId,
         CancellationToken cancellationToken = default) =>
         orders.ListForCustomerAsync(tenantCode, customerId, cancellationToken);
+
+    /// <summary>
+    /// Resolves the tenant default seller from config key `default_seller_id`.
+    /// A JSON string that parses as a Guid is used. Any other value (for example the tenant code marker)
+    /// means the tenant itself is the default seller, so SellerId stays null.
+    /// </summary>
+    private async Task<Guid?> ResolveDefaultSellerIdAsync(string tenantCode, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var valueJson = await tenantConfig.GetValueJsonAsync(tenantCode, "default_seller_id", cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(valueJson)) return null;
+            using var doc = System.Text.Json.JsonDocument.Parse(valueJson);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.String) return null;
+            var raw = doc.RootElement.GetString();
+            return Guid.TryParse(raw, out var id) ? id : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
 
     [LoggerMessage(EventId = 5004, Level = LogLevel.Warning,
         Message = "Monthly case limit of plan {PlanCode} reached for tenant {TenantCode} (max {MaxCases}).")]

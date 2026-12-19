@@ -90,16 +90,37 @@ public sealed class StaffSellerService(
         if (!CustomerUser.IsValidIranMobile(phone))
             throw new ArgumentException("Phone number is invalid.", nameof(command));
 
-        var existing = await repository.FindByNaturalKeyAsync(tenantCode, AggregateRecordTypes.CustomerUser, null, phone, cancellationToken).ConfigureAwait(false);
-        if (existing is not null)
+        var nationalCode = string.IsNullOrWhiteSpace(command.NationalCode) ? null : command.NationalCode.Trim();
+
+        // Dedup by national code first (doc 8), then phone.
+        var allRecords = await repository.ListAsync(tenantCode, AggregateRecordTypes.CustomerUser, cancellationToken).ConfigureAwait(false);
+        var allCustomers = allRecords.Select(AggregateMappings.ToCustomerUser).ToList();
+
+        CustomerUser? existingCustomer = null;
+        if (!string.IsNullOrWhiteSpace(nationalCode))
         {
-            var user = AggregateMappings.ToCustomerUser(existing);
-            if (command.SellerId is { } sid && user.SellerId is null)
+            existingCustomer = allCustomers.FirstOrDefault(c =>
+                !string.IsNullOrWhiteSpace(c.NationalCode) &&
+                string.Equals(c.NationalCode, nationalCode, StringComparison.Ordinal));
+        }
+        if (existingCustomer is null)
+        {
+            existingCustomer = allCustomers.FirstOrDefault(c =>
+                string.Equals(c.PhoneNumber, phone, StringComparison.Ordinal));
+        }
+
+        if (existingCustomer is not null)
+        {
+            if (command.SellerId is { } sid && existingCustomer.SellerId is null)
             {
-                user.SellerId = sid;
-                await repository.UpsertAsync(AggregateMappings.ToRecord(user), cancellationToken).ConfigureAwait(false);
+                existingCustomer.SellerId = sid;
             }
-            return user;
+            if (!string.IsNullOrWhiteSpace(nationalCode) && string.IsNullOrWhiteSpace(existingCustomer.NationalCode))
+            {
+                existingCustomer.NationalCode = nationalCode;
+            }
+            await repository.UpsertAsync(AggregateMappings.ToRecord(existingCustomer), cancellationToken).ConfigureAwait(false);
+            return existingCustomer;
         }
 
         var customer = new CustomerUser
@@ -109,6 +130,7 @@ public sealed class StaffSellerService(
             DisplayName = string.IsNullOrWhiteSpace(command.DisplayName) ? null : command.DisplayName.Trim(),
             Email = string.IsNullOrWhiteSpace(command.Email) ? null : command.Email.Trim(),
             SellerId = command.SellerId,
+            NationalCode = nationalCode,
             CreatedAt = timeProvider.GetUtcNow(),
         };
 

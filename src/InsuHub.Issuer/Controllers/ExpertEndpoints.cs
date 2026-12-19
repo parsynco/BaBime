@@ -196,6 +196,111 @@ public static class ExpertEndpoints
             return ToResult(await queue.AddNoteAsync(context, body!.Note ?? string.Empty, ct));
         });
 
+        staff.MapPost("/cases/{orderId}/return-to-support", async (
+            string orderId,
+            ExpertActionRequest? body,
+            ClaimsPrincipal user,
+            ITenantContext tenant,
+            IExpertQueueService queue,
+            CancellationToken ct) =>
+        {
+            if (tenant.TenantCode is not { } tenantCode)
+            {
+                return TenantRequired();
+            }
+
+            if (BuildContext(tenantCode, orderId, body, user) is not { } context)
+            {
+                return BadRequest("ACTION_BODY_INVALID", "بدنه درخواست معتبر نیست.");
+            }
+
+            return ToResult(await queue.ReturnToSupportAsync(context, body!.ReasonCode ?? string.Empty, body.Note, ct));
+        });
+
+        staff.MapPost("/cases/{orderId}/return-to-seller", async (
+            string orderId,
+            ExpertActionRequest? body,
+            ClaimsPrincipal user,
+            ITenantContext tenant,
+            IExpertQueueService queue,
+            CancellationToken ct) =>
+        {
+            if (tenant.TenantCode is not { } tenantCode)
+            {
+                return TenantRequired();
+            }
+
+            if (BuildContext(tenantCode, orderId, body, user) is not { } context)
+            {
+                return BadRequest("ACTION_BODY_INVALID", "بدنه درخواست معتبر نیست.");
+            }
+
+            return ToResult(await queue.ReturnToSellerAsync(context, body!.ReasonCode ?? string.Empty, body.Note, ct));
+        });
+
+        staff.MapPost("/cases/{orderId}/resolve-return", async (
+            string orderId,
+            ExpertActionRequest? body,
+            ClaimsPrincipal user,
+            ITenantContext tenant,
+            IExpertQueueService queue,
+            CancellationToken ct) =>
+        {
+            if (tenant.TenantCode is not { } tenantCode)
+            {
+                return TenantRequired();
+            }
+
+            if (BuildContext(tenantCode, orderId, body, user) is not { } context)
+            {
+                return BadRequest("ACTION_BODY_INVALID", "بدنه درخواست معتبر نیست.");
+            }
+
+            return ToResult(await queue.ResolveReturnAsync(context, body!.Note, ct));
+        });
+
+        staff.MapPost("/cases/{orderId}/forward-to-seller", async (
+            string orderId,
+            ExpertActionRequest? body,
+            ClaimsPrincipal user,
+            ITenantContext tenant,
+            IExpertQueueService queue,
+            CancellationToken ct) =>
+        {
+            if (tenant.TenantCode is not { } tenantCode)
+            {
+                return TenantRequired();
+            }
+
+            if (BuildContext(tenantCode, orderId, body, user) is not { } context)
+            {
+                return BadRequest("ACTION_BODY_INVALID", "بدنه درخواست معتبر نیست.");
+            }
+
+            return ToResult(await queue.ForwardToSellerAsync(context, body!.ReasonCode ?? string.Empty, body.Note, ct));
+        });
+
+        staff.MapPost("/cases/{orderId}/forward-to-support", async (
+            string orderId,
+            ExpertActionRequest? body,
+            ClaimsPrincipal user,
+            ITenantContext tenant,
+            IExpertQueueService queue,
+            CancellationToken ct) =>
+        {
+            if (tenant.TenantCode is not { } tenantCode)
+            {
+                return TenantRequired();
+            }
+
+            if (BuildContext(tenantCode, orderId, body, user) is not { } context)
+            {
+                return BadRequest("ACTION_BODY_INVALID", "بدنه درخواست معتبر نیست.");
+            }
+
+            return ToResult(await queue.ForwardToSupportAsync(context, body!.ReasonCode ?? string.Empty, body.Note, ct));
+        });
+
         return app;
     }
 

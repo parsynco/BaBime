@@ -1,0 +1,33 @@
+@page
+@model InsuHub.Customer.Pages.App.PayModel
+@{
+    ViewData["Title"] = "پرداخت لینک | InsuHub";
+}
+
+<div class="max-w-md mx-auto px-4 py-8">
+    <h1 class="text-xl font-bold text-ink mb-4">پرداخت سفارش</h1>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">@Model.Error</div>
+    }
+
+    @if (Model.Link is not null && Model.Order is not null && string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="rounded-xl border border-line p-4 space-y-2">
+            <div class="text-sm text-ink-muted">شماره سفارش: <span class="text-ink font-medium">@Model.Order.Id</span></div>
+            <div class="text-sm text-ink-muted">مبلغ: <span class="text-ink font-medium">@Model.Link.Amount.ToString("N0") ریال</span></div>
+            <div class="text-sm text-ink-muted">انقضا: <span class="text-ink">@Model.Link.ExpiresAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span></div>
+            <form method="post" class="pt-3">
+                <input type="hidden" name="Token" value="@Model.Token" />
+                <button type="submit" class="w-full rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white">پرداخت</button>
+            </form>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.RedirectUrl))
+    {
+        <p class="mt-4 text-sm">در حال انتقال به درگاه...</p>
+        <script>window.location.href = '@Model.RedirectUrl';</script>
+    }
+</div>

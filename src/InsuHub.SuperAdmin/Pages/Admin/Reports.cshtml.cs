@@ -96,9 +96,18 @@ public sealed class ReportsModel(
             .OrderBy(company => company.Name, StringComparer.Ordinal)
             .ToArray();
 
-        StatusOptions = Enum.GetValues<OrderStatus>()
-            .Select(status => (status.ToString(), OrderStatusLabels.Of(status)))
-            .ToArray();
+        StatusOptions = new[]
+        {
+            ("draft", OrderStatusLabels.Of("draft")),
+            ("pending_payment", OrderStatusLabels.Of("pending_payment")),
+            ("paid", OrderStatusLabels.Of("paid")),
+            ("pending_review", OrderStatusLabels.Of("pending_review")),
+            ("pending_documents", OrderStatusLabels.Of("pending_documents")),
+            ("issuing", OrderStatusLabels.Of("issuing")),
+            ("issued", OrderStatusLabels.Of("issued")),
+            ("rejected", OrderStatusLabels.Of("rejected")),
+            ("cancelled", OrderStatusLabels.Of("cancelled")),
+        };
 
         TenantCode = tenant.Code;
         TenantName = tenant.Branding.DisplayName;

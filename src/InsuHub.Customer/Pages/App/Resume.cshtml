@@ -34,13 +34,13 @@
                 <div class="mt-6 space-y-3 rounded-sm border border-line bg-surface-muted p-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="text-sm font-medium">سفارش <span class="numeric" dir="ltr">@Model.Order.OrderNo</span> — @Model.Order.CompanyName</p>
-                        <span class="rounded-sm px-3 py-1 text-[11px] bg-amber-50 text-amber-700">@Model.Order.Status</span>
+                        <span class="rounded-sm px-3 py-1 text-[11px] bg-amber-50 text-amber-700">@Model.Order.StatusCode</span>
                     </div>
                     <p class="flex justify-between text-xs text-ink-muted">
                         <span>مبلغ سفارش</span>
                         <span class="numeric text-ink" dir="ltr">@Model.Order.TotalAmount.ToString("N0")</span>
                     </p>
-                    @if (Model.Order.Status.ToString().Equals("PendingPayment", StringComparison.OrdinalIgnoreCase))
+                    @if (Model.Order.StatusCode.Equals("pending_payment", StringComparison.OrdinalIgnoreCase))
                     {
                         <form method="post" asp-page-handler="Pay" class="space-y-2">
                             <input type="hidden" name="orderId" value="@Model.Order.Id" />

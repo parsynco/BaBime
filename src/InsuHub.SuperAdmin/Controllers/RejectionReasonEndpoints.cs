@@ -6,7 +6,7 @@ namespace InsuHub.Web.Api;
 
 public static class RejectionReasonEndpoints
 {
-    public sealed record RejectionReasonRequest(string Code, string Title, string? Description, bool Active = true);
+    public sealed record RejectionReasonRequest(string Code, string Title, string? Description, bool Active = true, bool AllowFreeText = false);
 
     public static IEndpointRouteBuilder MapRejectionReasonEndpoints(this IEndpointRouteBuilder app)
     {
@@ -39,10 +39,12 @@ public static class RejectionReasonEndpoints
             var now = time.GetUtcNow();
             var reason = new RejectionReason(
                 Guid.NewGuid(),
+                "platform",
                 body.Code.Trim().ToUpperInvariant(),
                 body.Title.Trim(),
                 body.Description?.Trim(),
                 body.Active,
+                body.AllowFreeText,
                 now,
                 now);
             await store.UpsertAsync(reason, ct);
@@ -60,10 +62,12 @@ public static class RejectionReasonEndpoints
             var now = time.GetUtcNow();
             var reason = new RejectionReason(
                 existing?.Id ?? Guid.NewGuid(),
+                existing?.TenantCode ?? "platform",
                 string.IsNullOrWhiteSpace(body.Code) ? code : body.Code.Trim().ToUpperInvariant(),
                 body.Title.Trim(),
                 body.Description?.Trim(),
                 body.Active,
+                body.AllowFreeText,
                 existing?.CreatedAt ?? now,
                 now);
             await store.UpsertAsync(reason, ct);

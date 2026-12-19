@@ -1,0 +1,30 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.PaymentLinkReasonsModel
+@{
+    ViewData["Title"] = "دلایل لینک پرداخت";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">دلایل لینک پرداخت</h1>
+    <form method="post" asp-page-handler="Add" class="mb-6 flex gap-2">
+        <input asp-for="Code" placeholder="کد" class="border px-2 py-1" />
+        <input asp-for="Label" placeholder="عنوان" class="border px-2 py-1" />
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">افزودن</button>
+    </form>
+    <table class="w-full text-sm">
+        <thead><tr><th>کد</th><th>عنوان</th><th>فعال</th><th>اقدام</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            <tr>
+                <td>@r.Code</td><td>@r.Label</td><td>@(r.Active ? "بله" : "خیر")</td>
+                <td>
+                    <form method="post" asp-page-handler="Toggle" class="inline">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="text-blue-600">تغییر</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

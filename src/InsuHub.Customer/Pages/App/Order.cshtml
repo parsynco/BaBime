@@ -16,7 +16,7 @@
             <dl class="mt-4 space-y-2 text-sm">
                 <div class="flex justify-between"><dt class="text-ink-muted">شرکت</dt><dd>@Model.Order.CompanyName</dd></div>
                 <div class="flex justify-between"><dt class="text-ink-muted">مبلغ</dt><dd class="numeric" dir="ltr">@Model.Order.TotalAmount.ToString("N0") ریال</dd></div>
-                <div class="flex justify-between"><dt class="text-ink-muted">وضعیت</dt><dd>@Model.Order.Status</dd></div>
+                <div class="flex justify-between"><dt class="text-ink-muted">وضعیت</dt><dd>@Model.Order.StatusCode</dd></div>
                 <div class="flex justify-between"><dt class="text-ink-muted">تاریخ ثبت</dt><dd dir="ltr">@Model.Order.CreatedAt.ToString("yyyy/MM/dd HH:mm")</dd></div>
                 @if (Model.Policy is not null)
                 {
@@ -37,6 +37,13 @@
                 </ul>
             }
             <div class="mt-6 flex flex-wrap gap-2">
+                @if (Model.Order.StatusCode is "pending" or "awaiting_customer_price")
+                {
+                    <form method="post" asp-page-handler="Cancel">
+                        <input type="hidden" name="id" value="@Model.Order.Id" />
+                        <button type="submit" class="rounded-sm border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs text-rose-700">لغو سفارش</button>
+                    </form>
+                }
                 <a href="/me/orders/@Model.Order.Id/receipt" class="rounded-sm border border-brand px-3 py-1.5 text-xs font-medium text-brand">رسید پرداخت</a>
                 <a href="/app/orders" class="rounded-sm border border-line px-3 py-1.5 text-xs text-ink-muted">بازگشت</a>
             </div>

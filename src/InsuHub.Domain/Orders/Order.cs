@@ -1,22 +1,9 @@
 namespace InsuHub.Domain.Orders;
 
-public enum OrderStatus
-{
-    Draft = 0,
-    PendingPayment = 1,
-    Paid = 2,
-    Cancelled = 3,
-    PendingReview = 4,
-    Issuing = 5,
-    Issued = 6,
-    PendingDocuments = 7,
-    Rejected = 8,
-}
-
 public sealed record OrderEvent(
     string Type,
-    OrderStatus? From,
-    OrderStatus To,
+    string? From,
+    string To,
     DateTimeOffset At,
     string ActorType = "customer");
 
@@ -52,8 +39,8 @@ public sealed class Order
         TotalAmount = totalAmount;
         CreatedAt = createdAt;
         UpdatedAt = createdAt;
-        Status = OrderStatus.Draft;
-        _events.Add(new OrderEvent("order.created", null, OrderStatus.Draft, createdAt));
+        StatusCode = "draft";
+        _events.Add(new OrderEvent("order.created", null, "draft", createdAt));
     }
 
     public string Id { get; }
@@ -65,7 +52,6 @@ public sealed class Order
     public string CompanyCode { get; }
     public string CompanyName { get; }
     public long TotalAmount { get; private set; }
-    public OrderStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? PaymentDeadline { get; private set; }
@@ -91,19 +77,48 @@ public sealed class Order
 
     public string? AssignedExpertName { get; private set; }
 
+    // Flow v2 fields (plan Phase 3/4)
+    public Guid? SellerId { get; private set; }
+
+    public Guid? IssuerId { get; private set; }
+
+    public Guid? AssignedSupportId { get; private set; }
+
+    public string Type { get; private set; } = "standard";
+
+    public string StatusCode { get; private set; } = "pending";
+
+    public string CreatedByRole { get; private set; } = "customer";
+
+    public bool IsCompleted { get; private set; }
+
     public DateTimeOffset? AssignedAt { get; private set; }
 
     public DateTimeOffset? SlaBreachedAt { get; private set; }
 
     public IReadOnlyList<OrderEvent> Events => _events;
 
+    public void SetSellerId(Guid? sellerId) => SellerId = sellerId;
+
+    public void SetIssuerId(Guid? issuerId) => IssuerId = issuerId;
+
+    public void SetAssignedSupportId(Guid? supportId) => AssignedSupportId = supportId;
+
+    public void SetType(string type) => Type = string.IsNullOrWhiteSpace(type) ? Type : type;
+
+    public void SetStatusCode(string statusCode) => StatusCode = string.IsNullOrWhiteSpace(statusCode) ? StatusCode : statusCode;
+
+    public void SetCreatedByRole(string role) => CreatedByRole = string.IsNullOrWhiteSpace(role) ? CreatedByRole : role;
+
+    public void SetCompleted(bool value) => IsCompleted = value;
+
     public bool IsPaymentWindowOpen(DateTimeOffset now) =>
-        Status == OrderStatus.PendingPayment && PaymentDeadline is { } deadline && now < deadline;
+        StatusCode == "pending_payment" && PaymentDeadline is { } deadline && now < deadline;
 
     /// <summary>FR-QUOTE-005/FR-PAY-006: adds a second product to the same payable order.</summary>
     public void AddAdditionalCoverage(Guid quoteId, long amount, DateTimeOffset now)
     {
-        if (Status != OrderStatus.Draft)
+        if (StatusCode != "draft")
         {
             throw new InvalidOperationException("Additional coverage can only be added to a draft order.");
         }
@@ -118,26 +133,36 @@ public sealed class Order
         AdditionalAmount = amount;
         TotalAmount += amount;
         Touch(now);
-        _events.Add(new OrderEvent("order.coverage_added", Status, Status, now));
+        _events.Add(new OrderEvent("order.coverage_added", StatusCode, StatusCode, now));
     }
 
     /// <summary>draft → pending_payment Quote.</summary>
     public void Accept(DateTimeOffset now, TimeSpan paymentWindow)
     {
-        if (Status != OrderStatus.Draft) throw new InvalidOperationException("Order is not in draft state.");
+        if (StatusCode != "draft") throw new InvalidOperationException("Order is not in draft state.");
 
-        Status = OrderStatus.PendingPayment;
+        StatusCode = "pending_payment";
         PaymentDeadline = now + paymentWindow;
         Touch(now);
-        _events.Add(new OrderEvent("quote.accepted", OrderStatus.Draft, Status, now));
+        _events.Add(new OrderEvent("quote.accepted", "draft", StatusCode, now));
+    }
+
+    /// <summary>Moves a manual seller order to pending payment.</summary>
+    public void MarkPendingPaymentManual(DateTimeOffset now, TimeSpan paymentWindow)
+    {
+        if (StatusCode != "draft") throw new InvalidOperationException("Order is not in draft state.");
+        StatusCode = "pending_payment";
+        PaymentDeadline = now + paymentWindow;
+        Touch(now);
+        _events.Add(new OrderEvent("order.pending_payment", "draft", StatusCode, now, ActorType: "staff"));
     }
 
     /// <summary>pending_payment → paid.</summary>
     public void MarkPaid(Guid paymentId, DateTimeOffset now)
     {
-        if (Status != OrderStatus.PendingPayment)
+        if (StatusCode != "pending_payment")
         {
-            throw new InvalidOperationException($"Order cannot be paid from state {Status}.");
+            throw new InvalidOperationException($"Order cannot be paid from state {StatusCode}.");
         }
 
         if (now >= PaymentDeadline)
@@ -145,11 +170,11 @@ public sealed class Order
             throw new InvalidOperationException("Payment window has expired.");
         }
 
-        Status = OrderStatus.Paid;
+        StatusCode = "paid";
         PaidAt = now;
         PaymentId = paymentId;
         Touch(now);
-        _events.Add(new OrderEvent("payment.verified", OrderStatus.PendingPayment, Status, now, ActorType: "integration"));
+        _events.Add(new OrderEvent("payment.verified", "pending_payment", StatusCode, now, ActorType: "integration"));
     }
 
     /// <summary>
@@ -157,15 +182,15 @@ public sealed class Order
     /// </summary>
     public void StartIssuing(DateTimeOffset now, string actorType = "integration")
     {
-        if (Status is not (OrderStatus.Paid or OrderStatus.PendingReview))
+        if (StatusCode is not ("paid" or "pending_review"))
         {
-            throw new InvalidOperationException($"Order cannot enter issuing from state {Status}.");
+            throw new InvalidOperationException($"Order cannot enter issuing from state {StatusCode}.");
         }
 
-        var from = Status;
-        Status = OrderStatus.Issuing;
+        var from = StatusCode;
+        StatusCode = "issuing";
         Touch(now);
-        _events.Add(new OrderEvent("policy.issuing", from, Status, now, ActorType: actorType));
+        _events.Add(new OrderEvent("policy.issuing", from, StatusCode, now, ActorType: actorType));
     }
 
     /// <summary>paid/issuing → pending_review S7.</summary>
@@ -173,16 +198,16 @@ public sealed class Order
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reasonCode);
 
-        if (Status is not (OrderStatus.Paid or OrderStatus.Issuing))
+        if (StatusCode is not ("paid" or "issuing"))
         {
-            throw new InvalidOperationException($"Order cannot need review from state {Status}.");
+            throw new InvalidOperationException($"Order cannot need review from state {StatusCode}.");
         }
 
-        var from = Status;
-        Status = OrderStatus.PendingReview;
+        var from = StatusCode;
+        StatusCode = "pending_review";
         ReviewReasonCode = reasonCode;
         Touch(now);
-        _events.Add(new OrderEvent("order.pending_review", from, Status, now, ActorType: "integration"));
+        _events.Add(new OrderEvent("order.pending_review", from, StatusCode, now, ActorType: "integration"));
     }
 
     /// <summary> (FR-EXP-001).</summary>
@@ -190,16 +215,16 @@ public sealed class Order
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(expertName);
 
-        if (Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (StatusCode is not ("pending_review" or "pending_documents"))
         {
-            throw new InvalidOperationException($"Order cannot be assigned from state {Status}.");
+            throw new InvalidOperationException($"Order cannot be assigned from state {StatusCode}.");
         }
 
         AssignedExpertId = expertUserId;
         AssignedExpertName = expertName;
         AssignedAt = now;
         Touch(now);
-        _events.Add(new OrderEvent("order.assigned", Status, Status, now, ActorType: "staff"));
+        _events.Add(new OrderEvent("order.assigned", StatusCode, StatusCode, now, ActorType: "staff"));
     }
 
     /// <summary>pending_review → pending_documents (FR-EXP-006).</summary>
@@ -207,38 +232,38 @@ public sealed class Order
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reasonCode);
 
-        if (Status != OrderStatus.PendingReview)
+        if (StatusCode != "pending_review")
         {
-            throw new InvalidOperationException($"Order cannot request documents from state {Status}.");
+            throw new InvalidOperationException($"Order cannot request documents from state {StatusCode}.");
         }
 
-        Status = OrderStatus.PendingDocuments;
+        StatusCode = "pending_documents";
         ReviewReasonCode = reasonCode;
         ReviewNote = note;
         Touch(now);
-        _events.Add(new OrderEvent("order.pending_documents", OrderStatus.PendingReview, Status, now, ActorType: "staff"));
+        _events.Add(new OrderEvent("order.pending_documents", "pending_review", StatusCode, now, ActorType: "staff"));
     }
 
     /// <summary>Flags the case for a supervisor without changing its state (FR-EXP-009).</summary>
     public void Escalate(DateTimeOffset now)
     {
-        if (Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (StatusCode is not ("pending_review" or "pending_documents"))
         {
-            throw new InvalidOperationException($"Order cannot be escalated from state {Status}.");
+            throw new InvalidOperationException($"Order cannot be escalated from state {StatusCode}.");
         }
 
         Touch(now);
-        _events.Add(new OrderEvent("expert.case_escalated", Status, Status, now, ActorType: "staff"));
+        _events.Add(new OrderEvent("expert.case_escalated", StatusCode, StatusCode, now, ActorType: "staff"));
     }
 
     /// <summary> SLA (FR-EXP-012) /.</summary>
     public void MarkSlaBreached(DateTimeOffset now)
     {
         if (SlaBreachedAt is not null) return;
-        if (Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments)) return;
+        if (StatusCode is not ("pending_review" or "pending_documents")) return;
 
         SlaBreachedAt = now;
-        _events.Add(new OrderEvent("expert.sla_breached", Status, Status, now, ActorType: "system"));
+        _events.Add(new OrderEvent("expert.sla_breached", StatusCode, StatusCode, now, ActorType: "system"));
     }
 
     /// <summary>pending_review/pending_documents → rejected (FR-EXP-005).</summary>
@@ -246,60 +271,60 @@ public sealed class Order
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reasonCode);
 
-        if (Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (StatusCode is not ("pending_review" or "pending_documents"))
         {
-            throw new InvalidOperationException($"Order cannot be rejected from state {Status}.");
+            throw new InvalidOperationException($"Order cannot be rejected from state {StatusCode}.");
         }
 
-        var from = Status;
-        Status = OrderStatus.Rejected;
+        var from = StatusCode;
+        StatusCode = "rejected";
         RejectionReasonCode = reasonCode;
         ReviewNote = note;
         Touch(now);
-        _events.Add(new OrderEvent("order.rejected", from, Status, now, ActorType: "staff"));
+        _events.Add(new OrderEvent("order.rejected", from, StatusCode, now, ActorType: "staff"));
     }
 
     /// <summary>issuing → issued.</summary>
     public void MarkIssued(Guid policyId, DateTimeOffset now, string actorType = "integration")
     {
-        if (Status != OrderStatus.Issuing)
+        if (StatusCode != "issuing")
         {
-            throw new InvalidOperationException($"Order cannot be issued from state {Status}.");
+            throw new InvalidOperationException($"Order cannot be issued from state {StatusCode}.");
         }
 
-        Status = OrderStatus.Issued;
+        StatusCode = "issued";
         PolicyId = policyId;
         Touch(now);
-        _events.Add(new OrderEvent("policy.issued", OrderStatus.Issuing, Status, now, ActorType: actorType));
+        _events.Add(new OrderEvent("policy.issued", "issuing", StatusCode, now, ActorType: actorType));
     }
 
     /// <summary>FR-PAY-006: records the body-liability policy of a combined order.</summary>
     public void MarkAdditionalPolicyIssued(Guid policyId, DateTimeOffset now, string actorType = "integration")
     {
-        if (Status != OrderStatus.Issued || AdditionalQuoteId is null)
+        if (StatusCode != "issued" || AdditionalQuoteId is null)
         {
             throw new InvalidOperationException("Additional policy is only valid for an issued combined order.");
         }
 
         AdditionalPolicyId = policyId;
         Touch(now);
-        _events.Add(new OrderEvent("policy.body_issued", Status, Status, now, ActorType: actorType));
+        _events.Add(new OrderEvent("policy.body_issued", StatusCode, StatusCode, now, ActorType: actorType));
     }
 
     public void Cancel(DateTimeOffset now, string reason)
     {
-        if (Status is OrderStatus.Paid)
+        if (StatusCode == "paid")
         {
             throw new InvalidOperationException("Paid orders cannot be cancelled without a refund.");
         }
 
-        if (Status == OrderStatus.Cancelled) return;
+        if (StatusCode == "cancelled") return;
 
-        var from = Status;
-        Status = OrderStatus.Cancelled;
+        var from = StatusCode;
+        StatusCode = "cancelled";
         CancellationReason = reason;
         Touch(now);
-        _events.Add(new OrderEvent("order.cancelled", from, Status, now));
+        _events.Add(new OrderEvent("order.cancelled", from, StatusCode, now));
     }
 
     /// <summary>
@@ -317,7 +342,6 @@ public sealed class Order
         string companyName,
         long totalAmount,
         DateTimeOffset createdAt,
-        OrderStatus status,
         DateTimeOffset updatedAt,
         DateTimeOffset? paymentDeadline,
         DateTimeOffset? paidAt,
@@ -335,7 +359,14 @@ public sealed class Order
         IEnumerable<OrderEvent> events,
         Guid? additionalQuoteId = null,
         long additionalAmount = 0,
-        Guid? additionalPolicyId = null)
+        Guid? additionalPolicyId = null,
+        Guid? sellerId = null,
+        Guid? issuerId = null,
+        Guid? assignedSupportId = null,
+        string? type = null,
+        string? statusCode = null,
+        string? createdByRole = null,
+        bool isCompleted = false)
     {
         ArgumentNullException.ThrowIfNull(events);
 
@@ -351,7 +382,6 @@ public sealed class Order
             totalAmount,
             createdAt)
         {
-            Status = status,
             UpdatedAt = updatedAt,
             PaymentDeadline = paymentDeadline,
             PaidAt = paidAt,
@@ -369,6 +399,13 @@ public sealed class Order
             AssignedExpertName = assignedExpertName,
             AssignedAt = assignedAt,
             SlaBreachedAt = slaBreachedAt,
+            SellerId = sellerId,
+            IssuerId = issuerId,
+            AssignedSupportId = assignedSupportId,
+            Type = string.IsNullOrWhiteSpace(type) ? "standard" : type,
+            StatusCode = string.IsNullOrWhiteSpace(statusCode) ? "pending" : statusCode,
+            CreatedByRole = string.IsNullOrWhiteSpace(createdByRole) ? "customer" : createdByRole,
+            IsCompleted = isCompleted,
         };
 
         order._events.Clear();

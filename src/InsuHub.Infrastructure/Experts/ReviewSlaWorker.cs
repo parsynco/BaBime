@@ -80,7 +80,7 @@ public sealed partial class ReviewSlaWorker(
 
             foreach (var order in tenantOrders)
             {
-                if (order.Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+                if (order.StatusCode is not ("pending_review" or "pending_documents"))
                 {
                     continue;
                 }

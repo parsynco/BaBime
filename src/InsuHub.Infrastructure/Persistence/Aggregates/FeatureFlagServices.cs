@@ -22,7 +22,7 @@ public sealed class AggregateFeatureFlagService(IAggregateRepository repository,
         return FeatureFlagKeys.Catalog
             .Select(item => states.TryGetValue(item.Key, out var state)
                 ? new FeatureFlag(state.Key, state.Enabled, state.UpdatedAt, state.UpdatedBy)
-                : FeatureFlag.Default(item.Key))
+                : FeatureFlag.Default(item.Key, item.DefaultEnabled))
             .ToArray();
     }
 
@@ -35,7 +35,13 @@ public sealed class AggregateFeatureFlagService(IAggregateRepository repository,
         var record = await repository
             .FindAsync(tenantCode, AggregateRecordTypes.FeatureFlag, id, cancellationToken)
             .ConfigureAwait(false);
-        return record is null || AggregateMappings.ToFeatureFlag(record).Enabled;
+        if (record is null)
+        {
+            return FeatureFlagKeys.IsKnown(key)
+                ? FeatureFlagKeys.DefaultEnabled(key)
+                : true;
+        }
+        return AggregateMappings.ToFeatureFlag(record).Enabled;
     }
 
     public async Task SetAsync(
@@ -75,14 +81,16 @@ public sealed class InMemoryFeatureFlagService(TimeProvider timeProvider) : IFea
         CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<FeatureFlag>>(
             FeatureFlagKeys.Catalog
-                .Select(item => _flags.GetValueOrDefault((tenantCode, item.Key)) ?? FeatureFlag.Default(item.Key))
+                .Select(item => _flags.GetValueOrDefault((tenantCode, item.Key)) ?? FeatureFlag.Default(item.Key, item.DefaultEnabled))
                 .ToArray());
 
     public Task<bool> IsEnabledAsync(
         string tenantCode,
         string key,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult(_flags.TryGetValue((tenantCode, key), out var flag) ? flag.Enabled : true);
+        Task.FromResult(_flags.TryGetValue((tenantCode, key), out var flag)
+            ? flag.Enabled
+            : (FeatureFlagKeys.IsKnown(key) ? FeatureFlagKeys.DefaultEnabled(key) : true));
 
     public Task SetAsync(
         string tenantCode,

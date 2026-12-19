@@ -1,0 +1,45 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.AccountantQueueModel
+@{
+    ViewData["Title"] = "صف حسابدار";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">صف پرداخت‌های آفلاین (حسابدار)</h1>
+    @if (Model.Items.Count == 0)
+    {
+        <p>پرداختی در صف نیست.</p>
+    }
+    else
+    {
+        <table class="w-full text-sm">
+            <thead><tr><th>پرداخت</th><th>سفارش</th><th>مبلغ</th><th>کد رهگیری</th><th>مرحله</th><th>منبع</th><th>فروشنده</th><th>رسید</th><th>تاریخ</th><th>اقدام</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.PaymentId</td>
+                    <td>@item.OrderId</td>
+                    <td>@item.Amount.ToString("N0")</td>
+                    <td>@(item.TrackingCode ?? "—")</td>
+                    <td>@item.Leg</td>
+                    <td>@(item.SourceOwnerType ?? "—") @(item.SourceBankName ?? "")</td>
+                    <td>@(item.SellerNameSnapshot ?? "—")</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.ReceiptFileUrl) ? "—" : "✓")</td>
+                    <td>@item.CreatedAt.ToLocalTime()</td>
+                    <td>
+                        <form method="post" asp-page-handler="Approve" class="inline">
+                            <input type="hidden" name="paymentId" value="@item.PaymentId" />
+                            <button type="submit" class="text-green-600">تأیید</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reject" class="inline">
+                            <input type="hidden" name="paymentId" value="@item.PaymentId" />
+                            <input type="text" name="reason" placeholder="دلیل" />
+                            <button type="submit" class="text-red-600">رد</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

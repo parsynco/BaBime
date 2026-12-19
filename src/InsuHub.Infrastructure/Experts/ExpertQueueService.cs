@@ -1,7 +1,9 @@
 using InsuHub.Application.Auditing;
 using InsuHub.Application.Experts;
 using InsuHub.Application.Inquiries;
+using InsuHub.Application.Notifications;
 using InsuHub.Application.Orders;
+using InsuHub.Application.Tenancy;
 using InsuHub.Application.Policies;
 using InsuHub.Domain.Inquiries;
 using InsuHub.Domain.Orders;
@@ -23,6 +25,11 @@ public sealed partial class ExpertQueueService(
     ExpertQueueOptions options,
     IAuditLog audit,
     ICaseNoteStore caseNotes,
+    IOrderWorkflowService workflow,
+    ISupportPoolService pools,
+    IOrderCommentService comments,
+    IInAppNotificationService inAppNotifications,
+    ICustomerNotificationService customerNotifications,
     TimeProvider timeProvider,
     ILogger<ExpertQueueService> logger) : IExpertQueueService
 {
@@ -44,7 +51,7 @@ public sealed partial class ExpertQueueService(
         foreach (var order in all)
         {
             var inquiry = await inquiries.FindAsync(tenantCode, order.InquiryId, cancellationToken);
-            var policy = order.Status == OrderStatus.Issued
+            var policy = order.StatusCode == "issued"
                 ? await policies.FindByOrderAsync(tenantCode, order.Id, cancellationToken)
                 : null;
             records.Add((
@@ -54,10 +61,10 @@ public sealed partial class ExpertQueueService(
         }
 
         var summary = new ExpertQueueSummary(
-            records.Count(r => r.Item.Status == StatusSlug(OrderStatus.PendingReview)),
-            records.Count(r => r.Item.Status == StatusSlug(OrderStatus.PendingDocuments)),
+            records.Count(r => r.Item.Status == "pending_review"),
+            records.Count(r => r.Item.Status == "pending_documents"),
             records.Count(r =>
-                r.Item.Status == StatusSlug(OrderStatus.Issued) &&
+                r.Item.Status == "issued" &&
                 IsToday(r.Item.PaidAt ?? r.Item.CreatedAt, now)),
             records.Count(r => r.Item.Overdue));
 
@@ -87,6 +94,36 @@ public sealed partial class ExpertQueueService(
         return new ExpertQueueView(summary, filtered.Take(take).Select(r => r.Item).ToList());
     }
 
+    public async Task<ExpertQueueView> ListForTenantsAsync(
+        IReadOnlyList<string> tenantCodes,
+        ExpertQueueQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        query ??= new ExpertQueueQuery(null, null);
+        if (tenantCodes is null || tenantCodes.Count == 0)
+        {
+            return new ExpertQueueView(new ExpertQueueSummary(0, 0, 0, 0), []);
+        }
+
+        var mergedItems = new List<ExpertQueueItem>();
+        int pending = 0, docs = 0, issuedToday = 0, overdue = 0;
+        var now = timeProvider.GetUtcNow();
+        foreach (var code in tenantCodes.Distinct(StringComparer.Ordinal))
+        {
+            var view = await ListAsync(code, query, cancellationToken).ConfigureAwait(false);
+            mergedItems.AddRange(view.Items);
+            pending += view.Summary.PendingReview;
+            docs += view.Summary.PendingDocuments;
+            issuedToday += view.Summary.IssuedToday;
+            overdue += view.Summary.Overdue;
+        }
+
+        var take = Math.Clamp(query.Take, 1, 200);
+        return new ExpertQueueView(
+            new ExpertQueueSummary(pending, docs, issuedToday, overdue),
+            mergedItems.Take(take).ToList());
+    }
+
     public async Task<ExpertCaseDetail?> GetAsync(
         string tenantCode,
         string orderId,
@@ -113,8 +150,8 @@ public sealed partial class ExpertQueueService(
         var events = order.Events
             .Select(e => new ExpertCaseEvent(
                 e.Type,
-                e.From is { } from ? StatusSlug(from) : null,
-                StatusSlug(e.To),
+                e.From,
+                e.To,
                 e.At,
                 e.ActorType))
             .ToList();
@@ -131,7 +168,7 @@ public sealed partial class ExpertQueueService(
             order.ReviewNote,
             order.AssignedExpertId?.ToString(),
             order.AssignedAt,
-            order.Status == OrderStatus.PendingReview,
+            order.StatusCode == "pending_review",
             ExpertReasonCodes.All,
             notes);
     }
@@ -146,9 +183,9 @@ public sealed partial class ExpertQueueService(
             return error;
         }
 
-        if (order!.Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (order!.StatusCode is not ("pending_review" or "pending_documents"))
         {
-            return StateInvalid(order.Status);
+            return StateInvalid(order.StatusCode);
         }
 
         order.AssignTo(context.StaffUserId, context.StaffName, timeProvider.GetUtcNow());
@@ -170,9 +207,9 @@ public sealed partial class ExpertQueueService(
             return error;
         }
 
-        if (order!.Status != OrderStatus.PendingReview)
+        if (order!.StatusCode != "pending_review")
         {
-            return StateInvalid(order.Status);
+            return StateInvalid(order.StatusCode);
         }
 
         var result = string.IsNullOrWhiteSpace(policyNumber)
@@ -205,6 +242,19 @@ public sealed partial class ExpertQueueService(
         await RecordAsync(context, "expert.case_approved", summary, cancellationToken);
 
         LogApproved(logger, order.OrderNo, result.Policy.PolicyNumber, context.StaffName);
+
+        try
+        {
+            await customerNotifications.NotifyAsync(
+                new CustomerNotification(
+                    order.TenantCode,
+                    order.CustomerId,
+                    "بیمه‌نامه صادر شد",
+                    $"بیمه‌نامه سفارش {order.OrderNo} صادر شد (شماره {result.Policy.PolicyNumber}).",
+                    EmailSubject: $"صدور بیمه‌نامه سفارش {order.OrderNo}"),
+                cancellationToken);
+        }
+        catch { }
         return ExpertActionResult.Ok(result.Policy.PolicyNumber, order.Version);
     }
 
@@ -225,9 +275,9 @@ public sealed partial class ExpertQueueService(
             return error;
         }
 
-        if (order!.Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (order!.StatusCode is not ("pending_review" or "pending_documents"))
         {
-            return StateInvalid(order.Status);
+            return StateInvalid(order.StatusCode);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -281,9 +331,9 @@ public sealed partial class ExpertQueueService(
             return error;
         }
 
-        if (order!.Status != OrderStatus.PendingReview)
+        if (order!.StatusCode != "pending_review")
         {
-            return StateInvalid(order.Status);
+            return StateInvalid(order.StatusCode);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -309,9 +359,9 @@ public sealed partial class ExpertQueueService(
             return error;
         }
 
-        if (order!.Status is not (OrderStatus.PendingReview or OrderStatus.PendingDocuments))
+        if (order!.StatusCode is not ("pending_review" or "pending_documents"))
         {
-            return StateInvalid(order.Status);
+            return StateInvalid(order.StatusCode);
         }
 
         order.Escalate(timeProvider.GetUtcNow());
@@ -341,6 +391,158 @@ public sealed partial class ExpertQueueService(
         var note = new CaseNote(Guid.NewGuid(), order!.Id, context.StaffUserId, context.StaffName, body.Trim(), now);
         await caseNotes.AddAsync(note, context.TenantCode, cancellationToken);
         await RecordAsync(context, "expert.note_added", $"یادداشت داخلی روی پرونده {order.OrderNo} ثبت شد.", cancellationToken);
+        return ExpertActionResult.Ok(version: order.Version);
+    }
+
+    public async Task<ExpertActionResult> ReturnToSupportAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ExpertReasonCodes.IsKnown(reasonCode))
+            return ExpertActionResult.Fail("REASON_CODE_INVALID", "دلیل برگشت معتبر نیست.");
+
+        var (order, error) = await LoadAsync(context, cancellationToken);
+        if (error is not null) return error;
+
+        var _tr = await workflow.TransitionAsync(order!, "returned_to_support", new WorkflowTransitionContext(context.TenantCode, order!.Id, context.StaffUserId, context.StaffName, reasonCode, note), cancellationToken);
+        if (!_tr.Success) return ExpertActionResult.Fail(_tr.Error ?? "TRANSITION_FAILED", "برگشت به پشتیبان مجاز نیست.");
+
+        // auto-assign least-loaded support from pool
+        var assignee = await pools.PickAssigneeAsync(context.TenantCode, order.Type, cancellationToken);
+        if (assignee.HasValue)
+            order.SetAssignedSupportId(assignee.Value);
+
+        if (!string.IsNullOrWhiteSpace(note))
+            await comments.AddNoteAsync(context.TenantCode, order.Id, context.StaffUserId, context.StaffName, note!, cancellationToken);
+
+        await orders.SaveAsync(order, cancellationToken);
+        await RecordAsync(context, "expert.returned_to_support", $"پرونده {order.OrderNo} به پشتیبان برگشت داده شد ({reasonCode}).", cancellationToken);
+
+        // notify assigned support (best-effort)
+        if (assignee.HasValue)
+        {
+            try { await inAppNotifications.PublishAsync(context.TenantCode, assignee.Value, NotificationOwnerTypes.Staff, "پرونده به شما ارجاع شد", $"پرونده {order.OrderNo} برای بررسی به شما ارجاع شد.", $"/issuer/support", cancellationToken); }
+            catch { }
+        }
+        return ExpertActionResult.Ok(version: order.Version);
+    }
+
+    public async Task<ExpertActionResult> ReturnToSellerAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ExpertReasonCodes.IsKnown(reasonCode))
+            return ExpertActionResult.Fail("REASON_CODE_INVALID", "دلیل برگشت معتبر نیست.");
+
+        var (order, error) = await LoadAsync(context, cancellationToken);
+        if (error is not null) return error;
+
+        var _tr = await workflow.TransitionAsync(order!, "returned_to_seller", new WorkflowTransitionContext(context.TenantCode, order!.Id, context.StaffUserId, context.StaffName, reasonCode, note), cancellationToken);
+        if (!_tr.Success) return ExpertActionResult.Fail(_tr.Error ?? "TRANSITION_FAILED", "برگشت به فروشنده مجاز نیست.");
+
+        if (!string.IsNullOrWhiteSpace(note))
+            await comments.AddNoteAsync(context.TenantCode, order.Id, context.StaffUserId, context.StaffName, note!, cancellationToken);
+
+        await orders.SaveAsync(order, cancellationToken);
+        await RecordAsync(context, "expert.returned_to_seller", $"پرونده {order.OrderNo} به فروشنده برگشت داده شد ({reasonCode}).", cancellationToken);
+
+        if (order.SellerId.HasValue)
+        {
+            try { await inAppNotifications.PublishAsync(context.TenantCode, order.SellerId.Value, NotificationOwnerTypes.Staff, "پرونده به شما برگشت داده شد", $"پرونده {order.OrderNo} برای اصلاح به شما برگشت داده شد.", $"/tenantpanel/orders", cancellationToken); }
+            catch { }
+        }
+        return ExpertActionResult.Ok(version: order.Version);
+    }
+
+    public async Task<ExpertActionResult> ResolveReturnAsync(
+        ExpertActionContext context,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        var (order, error) = await LoadAsync(context, cancellationToken);
+        if (error is not null) return error;
+
+        var _tr = await workflow.TransitionAsync(order!, "in_review", new WorkflowTransitionContext(context.TenantCode, order!.Id, context.StaffUserId, context.StaffName, null, note), cancellationToken);
+        if (!_tr.Success) return ExpertActionResult.Fail(_tr.Error ?? "TRANSITION_FAILED", "حل برگشت مجاز نیست.");
+
+        if (!string.IsNullOrWhiteSpace(note))
+            await comments.AddNoteAsync(context.TenantCode, order.Id, context.StaffUserId, context.StaffName, note!, cancellationToken);
+
+        await orders.SaveAsync(order, cancellationToken);
+        await RecordAsync(context, "expert.return_resolved", $"پرونده {order.OrderNo} مجدداً در حال بررسی قرار گرفت.", cancellationToken);
+
+        if (order.IssuerId.HasValue)
+        {
+            try { await inAppNotifications.PublishAsync(context.TenantCode, order.IssuerId.Value, NotificationOwnerTypes.Staff, "پرونده مجدداً در حال بررسی", $"پرونده {order.OrderNo} مجدداً در حال بررسی قرار گرفت.", $"/issuer", cancellationToken); }
+            catch { }
+        }
+        return ExpertActionResult.Ok(version: order.Version);
+    }
+
+    public async Task<ExpertActionResult> ForwardToSellerAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ExpertReasonCodes.IsKnown(reasonCode))
+            return ExpertActionResult.Fail("REASON_CODE_INVALID", "دلیل فوروارد معتبر نیست.");
+
+        var (order, error) = await LoadAsync(context, cancellationToken);
+        if (error is not null) return error;
+
+        var _tr = await workflow.TransitionAsync(order!, "returned_to_seller", new WorkflowTransitionContext(context.TenantCode, order!.Id, context.StaffUserId, context.StaffName, reasonCode, note), cancellationToken);
+        if (!_tr.Success) return ExpertActionResult.Fail(_tr.Error ?? "TRANSITION_FAILED", "فوروارد به فروشنده مجاز نیست.");
+
+        if (!string.IsNullOrWhiteSpace(note))
+            await comments.AddNoteAsync(context.TenantCode, order.Id, context.StaffUserId, context.StaffName, note!, cancellationToken);
+
+        await orders.SaveAsync(order, cancellationToken);
+        await RecordAsync(context, "expert.forwarded_to_seller", $"پرونده {order.OrderNo} به فروشنده فوروارد شد ({reasonCode}).", cancellationToken);
+
+        if (order.SellerId.HasValue)
+        {
+            try { await inAppNotifications.PublishAsync(context.TenantCode, order.SellerId.Value, NotificationOwnerTypes.Staff, "پرونده به شما فوروارد شد", $"پرونده {order.OrderNo} برای اقدام به شما فوروارد شد.", $"/tenantpanel/orders", cancellationToken); }
+            catch { }
+        }
+        return ExpertActionResult.Ok(version: order.Version);
+    }
+
+    public async Task<ExpertActionResult> ForwardToSupportAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ExpertReasonCodes.IsKnown(reasonCode))
+            return ExpertActionResult.Fail("REASON_CODE_INVALID", "دلیل فوروارد معتبر نیست.");
+
+        var (order, error) = await LoadAsync(context, cancellationToken);
+        if (error is not null) return error;
+
+        var _tr = await workflow.TransitionAsync(order!, "returned_to_support", new WorkflowTransitionContext(context.TenantCode, order!.Id, context.StaffUserId, context.StaffName, reasonCode, note), cancellationToken);
+        if (!_tr.Success) return ExpertActionResult.Fail(_tr.Error ?? "TRANSITION_FAILED", "فوروارد به پشتیبان مجاز نیست.");
+
+        // auto-assign support from pool
+        var assignee = await pools.PickAssigneeAsync(context.TenantCode, order.Type, cancellationToken);
+        if (assignee.HasValue)
+            order.SetAssignedSupportId(assignee.Value);
+
+        if (!string.IsNullOrWhiteSpace(note))
+            await comments.AddNoteAsync(context.TenantCode, order.Id, context.StaffUserId, context.StaffName, note!, cancellationToken);
+
+        await orders.SaveAsync(order, cancellationToken);
+        await RecordAsync(context, "expert.forwarded_to_support", $"پرونده {order.OrderNo} به پشتیبان فوروارد شد ({reasonCode}).", cancellationToken);
+
+        if (assignee.HasValue)
+        {
+            try { await inAppNotifications.PublishAsync(context.TenantCode, assignee.Value, NotificationOwnerTypes.Staff, "پرونده به شما فوروارد شد", $"پرونده {order.OrderNo} برای بررسی به شما فوروارد شد.", $"/issuer/support", cancellationToken); }
+            catch { }
+        }
         return ExpertActionResult.Ok(version: order.Version);
     }
 
@@ -381,21 +583,21 @@ public sealed partial class ExpertQueueService(
                 EntityId: context.OrderId.ToString()),
             cancellationToken);
 
-    private static ExpertActionResult StateInvalid(OrderStatus status) =>
+    private static ExpertActionResult StateInvalid(string status) =>
         ExpertActionResult.Fail(
             "ORDER_STATE_INVALID",
-            $"اقدام در وضعیت {StatusSlug(status)} مجاز نیست.");
+            $"اقدام در وضعیت {status} مجاز نیست.");
 
     private static ExpertQueueItem Map(Order order, Inquiry? inquiry, Policy? policy, DateTimeOffset now, TimeSpan sla)
     {
-        var waitingMinutes = order.Status is OrderStatus.PendingReview or OrderStatus.PendingDocuments
+        var waitingMinutes = order.StatusCode is "pending_review" or "pending_documents"
             ? Math.Max(0, (int)(now - (order.PaidAt ?? order.CreatedAt)).TotalMinutes)
             : 0;
 
         return new ExpertQueueItem(
             order.Id,
             order.OrderNo,
-            StatusSlug(order.Status),
+            order.StatusCode,
             order.CompanyCode,
             order.CompanyName,
             order.TotalAmount,
@@ -410,20 +612,11 @@ public sealed partial class ExpertQueueService(
             order.PaidAt,
             waitingMinutes,
             order.Version,
-            waitingMinutes > sla.TotalMinutes && order.Status is OrderStatus.PendingReview or OrderStatus.PendingDocuments);
+            waitingMinutes > sla.TotalMinutes && order.StatusCode is "pending_review" or "pending_documents");
     }
 
     private static bool IsToday(DateTimeOffset at, DateTimeOffset now) =>
         (at + IranOffset).Date == (now + IranOffset).Date;
-
-    private static string StatusSlug(OrderStatus status) => status switch
-    {
-        OrderStatus.PendingReview => "pending_review",
-        OrderStatus.PendingDocuments => "pending_documents",
-        OrderStatus.PendingPayment => "pending_payment",
-        OrderStatus.Issued => "issued",
-        _ => status.ToString().ToLowerInvariant(),
-    };
 
     private static string? Mask(string? value, int keepStart, int keepEnd)
     {

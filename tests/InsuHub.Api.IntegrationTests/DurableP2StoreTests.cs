@@ -89,7 +89,7 @@ public sealed class DurableP2StoreTests : IDisposable
         {
             await using var scope = provider.CreateAsyncScope();
             var store = scope.ServiceProvider.GetRequiredService<IRejectionReasonStore>();
-            await store.UpsertAsync(new RejectionReason(Guid.NewGuid(), "TEST", "عنوان", null, true, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
+            await store.UpsertAsync(new RejectionReason(Guid.NewGuid(), "platform", "TEST", "عنوان", null, true, false, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
         }
 
         await using (var provider = BuildProvider())

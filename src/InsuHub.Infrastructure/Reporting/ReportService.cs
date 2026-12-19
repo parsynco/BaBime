@@ -30,13 +30,13 @@ public sealed class ReportService(
     public const int MaxPageSize = 100;
 
     /// <summary>.</summary>
-    private static readonly OrderStatus[] PaidStatuses =
+    private static readonly string[] PaidStatuses =
     [
-        OrderStatus.Paid,
-        OrderStatus.Issuing,
-        OrderStatus.Issued,
-        OrderStatus.PendingReview,
-        OrderStatus.PendingDocuments,
+        "paid",
+        "issuing",
+        "issued",
+        "pending_review",
+        "pending_documents",
     ];
 
     public async Task<CaseReportPage> GetCaseReportAsync(
@@ -58,13 +58,13 @@ public sealed class ReportService(
                 order.OrderNo,
                 order.CompanyCode,
                 order.CompanyName,
-                order.Status.ToString(),
-                OrderStatusLabels.Of(order.Status),
+                order.StatusCode,
+                OrderStatusLabels.Of(order.StatusCode),
                 order.TotalAmount,
                 order.CreatedAt))
             .ToArray();
 
-        var issued = rows.Where(order => order.Status == OrderStatus.Issued).ToArray();
+        var issued = rows.Where(order => order.StatusCode == "issued").ToArray();
 
         return new CaseReportPage(
             mapped,
@@ -180,9 +180,9 @@ public sealed class ReportService(
             cohort.Count,
             quoteSets,
             tenantOrders.Select(order => order.InquiryId).Distinct().Count(),
-            tenantOrders.Where(order => PaidStatuses.Contains(order.Status))
+            tenantOrders.Where(order => PaidStatuses.Contains(order.StatusCode))
                 .Select(order => order.InquiryId).Distinct().Count(),
-            tenantOrders.Where(order => order.Status == OrderStatus.Issued)
+            tenantOrders.Where(order => order.StatusCode == "issued")
                 .Select(order => order.InquiryId).Distinct().Count());
     }
 
@@ -205,7 +205,7 @@ public sealed class ReportService(
             .Select(group =>
             {
                 var decided = group
-                    .Where(order => order.Status is OrderStatus.Issued or OrderStatus.Rejected)
+                    .Where(order => order.StatusCode is "issued" or "rejected")
                     .Select(order => (order.UpdatedAt - order.AssignedAt!.Value).TotalMinutes)
                     .ToArray();
 
@@ -214,8 +214,8 @@ public sealed class ReportService(
                     group.Select(order => order.AssignedExpertName)
                         .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name)) ?? "کارشناس",
                     group.Count(),
-                    group.Count(order => order.Status == OrderStatus.Issued),
-                    group.Count(order => order.Status == OrderStatus.Rejected),
+                    group.Count(order => order.StatusCode == "issued"),
+                    group.Count(order => order.StatusCode == "rejected"),
                     group.Count(order => order.SlaBreachedAt is not null),
                     decided.Length,
                     decided.Length == 0
@@ -228,7 +228,7 @@ public sealed class ReportService(
 
         var unassignedPending = tenantOrders.Count(order =>
             order.AssignedExpertId is null
-            && order.Status is OrderStatus.PendingReview or OrderStatus.PendingDocuments
+            && order.StatusCode is "pending_review" or "pending_documents"
             && InRange(order.CreatedAt, start, end));
 
         return new ExpertPerformanceReport(experts, unassignedPending);
@@ -318,7 +318,7 @@ public sealed class ReportService(
             var current = tenantOrders
                 .Where(order => InRange(order.CreatedAt, start, end))
                 .ToArray();
-            var issued = current.Where(order => order.Status == OrderStatus.Issued).ToArray();
+            var issued = current.Where(order => order.StatusCode == "issued").ToArray();
             var previousCases = tenantOrders.Count(order => InRange(order.CreatedAt, previousStart, previousEnd));
 
             var tenantInvoices = allInvoices
@@ -375,7 +375,7 @@ public sealed class ReportService(
         {
             csv.Append(Escape(order.OrderNo.ToString(CultureInfo.InvariantCulture))).Append(',')
                 .Append(Escape(order.CompanyName)).Append(',')
-                .Append(Escape(OrderStatusLabels.Of(order.Status))).Append(',')
+                .Append(Escape(OrderStatusLabels.Of(order.StatusCode))).Append(',')
                 .Append(Escape(order.TotalAmount.ToString(CultureInfo.InvariantCulture))).Append(',')
                 .AppendLine(Escape(order.CreatedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)));
         }
@@ -480,7 +480,7 @@ public sealed class ReportService(
         return (await orders.ListForTenantAsync(tenantCode, cancellationToken).ConfigureAwait(false))
             .Where(order => InRange(order.CreatedAt, from, to))
             .Where(order => string.IsNullOrWhiteSpace(filter.Status)
-                || string.Equals(order.Status.ToString(), filter.Status.Trim(), StringComparison.OrdinalIgnoreCase))
+                || string.Equals(order.StatusCode, filter.Status.Trim(), StringComparison.OrdinalIgnoreCase))
             .Where(order => string.IsNullOrWhiteSpace(filter.CompanyCode)
                 || string.Equals(order.CompanyCode, filter.CompanyCode.Trim(), StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(order => order.CreatedAt)

@@ -56,8 +56,8 @@ public sealed class TenantDashboardService(
 
         // « ».
         var converted = recentOrders
-            .Where(o => o.Status is OrderStatus.Paid or OrderStatus.Issuing or OrderStatus.Issued
-                or OrderStatus.PendingReview or OrderStatus.PendingDocuments)
+            .Where(o => o.StatusCode is "paid" or "issuing" or "issued"
+                or "pending_review" or "pending_documents")
             .Select(o => o.InquiryId)
             .Where(recentInquiries.Contains)
             .Distinct()
@@ -68,8 +68,8 @@ public sealed class TenantDashboardService(
             : (int)Math.Round(100m * converted / recentInquiries.Count, MidpointRounding.AwayFromZero);
 
         var pendingOrders = tenantOrders.Count(o =>
-            o.Status is OrderStatus.PendingReview or OrderStatus.PendingDocuments);
-        var pendingDocumentsOrders = tenantOrders.Count(o => o.Status == OrderStatus.PendingDocuments);
+            o.StatusCode is "pending_review" or "pending_documents");
+        var pendingDocumentsOrders = tenantOrders.Count(o => o.StatusCode == "pending_documents");
 
         var pendingTransfers = tenantTransfers.Count(t =>
             t.Status is DiscountTransferStatus.PendingReview or DiscountTransferStatus.PendingDocuments);

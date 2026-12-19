@@ -40,6 +40,7 @@ internal sealed class StaffUserConfiguration : IEntityTypeConfiguration<StaffUse
             .HasMaxLength(20)
             .IsRequired();
         builder.Property(user => user.LastLoginAt).HasColumnName("last_login_at");
+        builder.Property(user => user.NationalCode).HasColumnName("national_code").HasMaxLength(20);
         builder.Property(user => user.TotpSecret)
             .HasColumnName("totp_secret")
             .HasMaxLength(4096)

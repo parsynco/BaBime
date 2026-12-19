@@ -112,6 +112,11 @@ public interface IExpertQueueService
 {
     Task<ExpertQueueView> ListAsync(string tenantCode, ExpertQueueQuery query, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Aggregates the queue across multiple tenants a user serves (multi-tenant issuer, doc 27/R6).
+    /// </summary>
+    Task<ExpertQueueView> ListForTenantsAsync(IReadOnlyList<string> tenantCodes, ExpertQueueQuery query, CancellationToken cancellationToken = default);
+
     Task<ExpertCaseDetail?> GetAsync(string tenantCode, string orderId, CancellationToken cancellationToken = default);
 
     Task<ExpertActionResult> AssignAsync(ExpertActionContext context, CancellationToken cancellationToken = default);
@@ -144,6 +149,35 @@ public interface IExpertQueueService
     Task<ExpertActionResult> AddNoteAsync(
         ExpertActionContext context,
         string body,
+        CancellationToken cancellationToken = default);
+
+    Task<ExpertActionResult> ReturnToSupportAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default);
+
+    Task<ExpertActionResult> ReturnToSellerAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default);
+
+    Task<ExpertActionResult> ResolveReturnAsync(
+        ExpertActionContext context,
+        string? note,
+        CancellationToken cancellationToken = default);
+
+    Task<ExpertActionResult> ForwardToSellerAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
+        CancellationToken cancellationToken = default);
+
+    Task<ExpertActionResult> ForwardToSupportAsync(
+        ExpertActionContext context,
+        string reasonCode,
+        string? note,
         CancellationToken cancellationToken = default);
 }
 

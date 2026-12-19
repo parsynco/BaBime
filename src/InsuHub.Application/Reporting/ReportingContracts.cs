@@ -6,18 +6,18 @@ namespace InsuHub.Application.Reporting;
 /// <summary>Persian order status label for report and CSV.</summary>
 public static class OrderStatusLabels
 {
-    public static string Of(OrderStatus status) => status switch
+    public static string Of(string status) => status switch
     {
-        OrderStatus.Draft => "پیش‌نویس",
-        OrderStatus.PendingPayment => "در انتظار پرداخت",
-        OrderStatus.Paid => "پرداخت‌شده",
-        OrderStatus.Cancelled => "لغو‌شده",
-        OrderStatus.PendingReview => "نیازمند بررسی کارشناس",
-        OrderStatus.Issuing => "در حال صدور",
-        OrderStatus.Issued => "بیمه‌نامه صادر شد",
-        OrderStatus.PendingDocuments => "منتظر مدارک",
-        OrderStatus.Rejected => "رد‌شده",
-        _ => status.ToString(),
+        "draft" => "پیش‌نویس",
+        "pending_payment" => "در انتظار پرداخت",
+        "paid" => "پرداخت‌شده",
+        "cancelled" => "لغو‌شده",
+        "pending_review" => "نیازمند بررسی کارشناس",
+        "issuing" => "در حال صدور",
+        "issued" => "بیمه‌نامه صادر شد",
+        "pending_documents" => "منتظر مدارک",
+        "rejected" => "رد‌شده",
+        _ => status,
     };
 }
 

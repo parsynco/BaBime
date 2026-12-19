@@ -1,0 +1,27 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.ConfigModel
+@{
+    ViewData["Title"] = "تنظیمات کارگزاری";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">تنظیمات کارگزاری</h1>
+    <form method="post" asp-page-handler="Set" class="mb-6 flex gap-2 flex-wrap">
+        <select asp-for="Key" class="border px-2 py-1">
+            @foreach (var s in Model.Schema)
+            {
+                <option value="@s.Key">@s.Key (@s.ValueType)</option>
+            }
+        </select>
+        <input asp-for="ValueJson" placeholder="مقدار JSON" class="border px-2 py-1 w-96" />
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">ذخیره</button>
+    </form>
+    <table class="w-full text-sm">
+        <thead><tr><th>کلید</th><th>مقدار</th><th>به‌روزرسانی</th></tr></thead>
+        <tbody>
+        @foreach (var v in Model.Values)
+        {
+            <tr><td>@v.Key</td><td>@v.ValueJson</td><td>@v.UpdatedAt</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

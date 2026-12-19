@@ -16,6 +16,9 @@ public sealed class CustomerUser
     /// <summary>Seller (subset of tenant) that registered this customer, when applicable.</summary>
     public Guid? SellerId { get; set; }
 
+    /// <summary>National code; unique per tenant (doc 8).</summary>
+    public string? NationalCode { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;

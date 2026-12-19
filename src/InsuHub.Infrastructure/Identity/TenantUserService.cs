@@ -21,6 +21,7 @@ public sealed class TenantUserService(
     ISubscriptionPlanStore subscriptionPlans,
     IAuditLog audit,
     TimeProvider timeProvider,
+    IIssuerMembershipService memberships,
     ILogger<TenantUserService> logger) : ITenantUserService
 {
     /// <summary> FR-RBAC-006.</summary>
@@ -101,6 +102,14 @@ public sealed class TenantUserService(
                 StaffManagementFailure.DuplicateEmail,
                 "EMAIL_EXISTS",
                 "کاربری با این ایمیل قبلاً ثبت شده است.");
+        }
+
+        // Doc 27 / R6: issuer and support users need a membership row per tenant they serve.
+        if (string.Equals(role, StaffRoles.Support, StringComparison.Ordinal)
+            || string.Equals(role, StaffRoles.IssuanceExpert, StringComparison.Ordinal)
+            || string.Equals(role, StaffRoles.IssuanceSupervisor, StringComparison.Ordinal))
+        {
+            await memberships.AddAsync(user.Id, tenantCode, cancellationToken).ConfigureAwait(false);
         }
 
         var issued = await invitations

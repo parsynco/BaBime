@@ -54,7 +54,7 @@ public sealed partial class IssuanceService(
             return new IssuanceResult(IssuanceOutcome.AlreadyIssued, existing, null, null);
         }
 
-        if (order.Status != OrderStatus.Paid)
+        if (order.StatusCode != "paid")
         {
             return new IssuanceResult(
                 IssuanceOutcome.NotPaid, null, "ORDER_NOT_PAID", "صدور فقط برای سفارش پرداخت‌شده ممکن است.");
@@ -118,7 +118,7 @@ public sealed partial class IssuanceService(
             return new IssuanceResult(IssuanceOutcome.AlreadyIssued, existing, null, null);
         }
 
-        if (order.Status != OrderStatus.PendingReview)
+        if (order.StatusCode != "pending_review")
         {
             return new IssuanceResult(
                 IssuanceOutcome.NotPaid,
@@ -187,7 +187,7 @@ public sealed partial class IssuanceService(
             return new IssuanceResult(IssuanceOutcome.AlreadyIssued, existing, null, null);
         }
 
-        if (order.Status != OrderStatus.PendingReview)
+        if (order.StatusCode != "pending_review")
         {
             return new IssuanceResult(
                 IssuanceOutcome.NotPaid,

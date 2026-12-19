@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using InsuHub.Application.Common;
 using InsuHub.Application.Experts;
+using InsuHub.Application.Orders;
+using InsuHub.Infrastructure.Persistence;
 using InsuHub.Web.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +28,7 @@ public sealed class IndexModel(
         || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.TenantAdmin)
         || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.PlatformAdmin);
     public bool IsSupportOnly => User.IsInRole(InsuHub.Domain.Identity.StaffRoles.Support) && !CanIssue;
+    public bool CanForward => User.IsInRole(InsuHub.Domain.Identity.StaffRoles.Support) || User.IsInRole(InsuHub.Domain.Identity.StaffRoles.Seller);
 
     // Action form fields
     [BindProperty] public string? PolicyNumber { get; set; }
@@ -153,5 +156,81 @@ public sealed class IndexModel(
         if (!res.Succeeded)
             return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
         return RedirectToPage(new { status = Status, search = Search, caseId, message = "درخواست مدرک ثبت شد." });
+    }
+
+    public async Task<IActionResult> OnPostReturnToSupportAsync(
+        string caseId, int expectedVersion, string reasonCode, string? note, string? status, string? search, CancellationToken ct)
+    {
+        Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
+        Search = search ?? Search;
+        if (!IsIssuerActionAllowed())
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "این عملیات فقط برای کارشناس صدور مجاز است." });
+
+        var ctx = BuildContext(caseId, expectedVersion);
+        if (ctx is null)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
+        var res = await queue.ReturnToSupportAsync(ctx, reasonCode, note, ct);
+        if (!res.Succeeded)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
+        return RedirectToPage(new { status = Status, search = Search, caseId, message = "پرونده به پشتیبان برگشت داده شد." });
+    }
+
+    public async Task<IActionResult> OnPostReturnToSellerAsync(
+        string caseId, int expectedVersion, string reasonCode, string? note, string? status, string? search, CancellationToken ct)
+    {
+        Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
+        Search = search ?? Search;
+        if (!IsIssuerActionAllowed())
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "این عملیات فقط برای کارشناس صدور مجاز است." });
+
+        var ctx = BuildContext(caseId, expectedVersion);
+        if (ctx is null)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
+        var res = await queue.ReturnToSellerAsync(ctx, reasonCode, note, ct);
+        if (!res.Succeeded)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
+        return RedirectToPage(new { status = Status, search = Search, caseId, message = "پرونده به فروشنده برگشت داده شد." });
+    }
+
+    public async Task<IActionResult> OnPostResolveReturnAsync(
+        string caseId, int expectedVersion, string? note, string? status, string? search, CancellationToken ct)
+    {
+        Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
+        Search = search ?? Search;
+        var ctx = BuildContext(caseId, expectedVersion);
+        if (ctx is null)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
+        var res = await queue.ResolveReturnAsync(ctx, note, ct);
+        if (!res.Succeeded)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
+        return RedirectToPage(new { status = Status, search = Search, caseId, message = "برگشت حل شد." });
+    }
+
+    public async Task<IActionResult> OnPostForwardToSellerAsync(
+        string caseId, int expectedVersion, string reasonCode, string? note, string? status, string? search, CancellationToken ct)
+    {
+        Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
+        Search = search ?? Search;
+        var ctx = BuildContext(caseId, expectedVersion);
+        if (ctx is null)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
+        var res = await queue.ForwardToSellerAsync(ctx, reasonCode, note, ct);
+        if (!res.Succeeded)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
+        return RedirectToPage(new { status = Status, search = Search, caseId, message = "پرونده به فروشنده فوروارد شد." });
+    }
+
+    public async Task<IActionResult> OnPostForwardToSupportAsync(
+        string caseId, int expectedVersion, string reasonCode, string? note, string? status, string? search, CancellationToken ct)
+    {
+        Status = string.IsNullOrWhiteSpace(status) ? Status : status!;
+        Search = search ?? Search;
+        var ctx = BuildContext(caseId, expectedVersion);
+        if (ctx is null)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = "درخواست نامعتبر است." });
+        var res = await queue.ForwardToSupportAsync(ctx, reasonCode, note, ct);
+        if (!res.Succeeded)
+            return RedirectToPage(new { status = Status, search = Search, caseId, error = res.ErrorMessage });
+        return RedirectToPage(new { status = Status, search = Search, caseId, message = "پرونده به پشتیبان فوروارد شد." });
     }
 }

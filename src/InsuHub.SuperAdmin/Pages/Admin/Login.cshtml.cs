@@ -108,7 +108,7 @@ public sealed partial class LoginModel(
         if (HasTrustedDevice(user.Id))
         {
             await SignInUserAsync(user, Input.RememberMe, cancellationToken);
-            return LocalRedirectSafe();
+            return LocalRedirectSafe(user.Role);
         }
 
         var challenge = await deviceOtp.CreateChallengeAsync(user.Id, user.Email, user.TenantCode, cancellationToken);
@@ -172,7 +172,7 @@ public sealed partial class LoginModel(
         });
     }
 
-    internal IActionResult LocalRedirectSafe() => Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl!) : RedirectToPage("/Admin/Index");
+    internal IActionResult LocalRedirectSafe(string? role = null) => Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl!) : Redirect(StaffRedirects.ForRole(role));
 
     private async Task RecordAuditAsync(string action, string summary, string? tenantCode, Guid? actorId, string? actorEmail, CancellationToken cancellationToken)
     {

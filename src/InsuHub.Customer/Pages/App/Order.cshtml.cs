@@ -13,8 +13,11 @@ namespace InsuHub.Customer.Pages.App;
 
 public sealed class OrderModel(
     IOrderService orders,
+    IOrderStore orderStore,
     IPaymentStore payments,
     IPolicyStore policies,
+    IOrderDocumentService documents,
+    IOrderWorkflowService workflow,
     IOptions<PlatformOptions> platform) : PageModel
 {
     public bool IsAuthenticated => User.Identity?.IsAuthenticated == true;
@@ -53,5 +56,50 @@ public sealed class OrderModel(
         Payments = await payments.ListForOrderAsync(TenantCode, id, ct);
         Policy = await policies.FindByOrderAsync(TenantCode, id, ct);
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostCancelAsync(string id, CancellationToken ct)
+    {
+        TenantCode = ResolveTenant();
+        if (!IsAuthenticated || !TryCaller(out var tc, out var customerId))
+        {
+            return Redirect("/app/login");
+        }
+        var result = await orders.CancelAsync(tc, customerId, id, ct);
+        if (!result.Succeeded)
+        {
+            Error = result.ErrorMessage ?? "امکان لغو سفارش نیست.";
+            return await OnGetAsync(id, ct);
+        }
+        return Redirect($"/app/order/{Uri.EscapeDataString(id)}");
+    }
+
+    [BindProperty] public string? DocumentUrl { get; set; }
+
+    public async Task<IActionResult> OnPostUploadDocumentAsync(string id, CancellationToken ct)
+    {
+        TenantCode = ResolveTenant();
+        if (!IsAuthenticated || !TryCaller(out var tc, out var customerId))
+        {
+            return Redirect("/app/login");
+        }
+        var order = await orders.GetAsync(tc, customerId, id, ct);
+        if (order is null)
+        {
+            Error = "سفارش یافت نشد.";
+            return await OnGetAsync(id, ct);
+        }
+        if (string.IsNullOrWhiteSpace(DocumentUrl))
+        {
+            Error = "آدرس فایل الزامی است.";
+            return await OnGetAsync(id, ct);
+        }
+        await documents.AddAsync(tc, id, customerId, "customer", DocumentUrl!, ct);
+        if (order.StatusCode == "awaiting_customer_docs")
+        {
+            await workflow.TransitionAsync(order, "in_review", new WorkflowTransitionContext(tc, id, customerId, "customer", null, "customer uploaded document"), ct);
+            await orderStore.SaveAsync(order, ct);
+        }
+        return Redirect($"/app/order/{Uri.EscapeDataString(id)}");
     }
 }

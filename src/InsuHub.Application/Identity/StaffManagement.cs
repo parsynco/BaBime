@@ -15,6 +15,7 @@ public static class TenantStaffRoles
         StaffRoles.TenantAdmin,
         StaffRoles.TenantFinance,
         StaffRoles.Seller,
+        StaffRoles.Support,
     ];
 
     public static bool IsAssignable(string? role) =>

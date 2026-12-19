@@ -1,0 +1,45 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.OrdersModel
+@{
+    ViewData["Title"] = "سفارش‌ها";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">سفارش‌ها</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p class="text-red-600">@Model.Error</p>
+    }
+    <table class="w-full text-sm">
+        <thead><tr><th>سفارش</th><th>وضعیت</th><th>فروشنده</th><th>کارشناس</th><th>مبلغ</th><th>تاریخ</th><th>اقدامات</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model.Orders)
+        {
+            <tr>
+                <td>@o.Id</td>
+                <td>@o.Status</td>
+                <td>@o.SellerId</td>
+                <td>@o.IssuerId</td>
+                <td>@o.Amount.ToString("N0")</td>
+                <td>@o.CreatedAt.ToLocalTime()</td>
+                <td>
+                    @if (Model.CanReassign)
+                    {
+                        <form method="post" asp-page-handler="Reassign" class="inline">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <select name="newIssuerId">
+                                @foreach (var i in Model.Issuers)
+                                {
+                                    <option value="@i.Id">@i.Name</option>
+                                }
+                            </select>
+                            <input type="text" name="reason" placeholder="دلیل" />
+                            <input type="text" name="comment" placeholder="توضیح" />
+                            <button type="submit" class="text-blue-600">تغییر کارشناس</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

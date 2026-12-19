@@ -2,10 +2,12 @@ namespace InsuHub.Application.Experts;
 
 public sealed record RejectionReason(
     Guid Id,
+    string TenantCode,
     string Code,
     string Title,
     string? Description,
     bool Active,
+    bool AllowFreeText,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 

@@ -1,0 +1,31 @@
+@page
+@model InsuHub.TenantPanel.Pages.TenantPanel.PoolsModel
+@{
+    ViewData["Title"] = "پول‌های پشتیبانی";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">پول‌های پشتیبانی</h1>
+    <form method="post" asp-page-handler="AddPool" class="mb-6 flex gap-2">
+        <input asp-for="Name" placeholder="نام پول" class="border px-2 py-1" />
+        <input asp-for="Priority" type="number" class="border px-2 py-1 w-20" />
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">افزودن پول</button>
+    </form>
+    @foreach (var p in Model.Pools)
+    {
+        <div class="border rounded p-3 mb-3">
+            <div class="font-bold">@p.Name (اولویت @p.Priority) @(p.IsDefault ? "پیش‌فرض" : "")</div>
+            <div class="text-xs text-gray-500">اعضا:</div>
+            <ul class="text-sm">
+                @foreach (var m in Model.Members.Where(x => x.PoolId == p.Id))
+                {
+                    <li>@m.Name</li>
+                }
+            </ul>
+            <form method="post" asp-page-handler="AddMember" class="flex gap-2 mt-2">
+                <input type="hidden" asp-for="PoolId" value="@p.Id" />
+                <input asp-for="SupportUserId" placeholder="GUID کاربر پشتیبان" class="border px-2 py-1 text-xs w-64" />
+                <button type="submit" class="bg-gray-200 px-2 py-1 rounded text-xs">افزودن عضو</button>
+            </form>
+        </div>
+    }
+</div>

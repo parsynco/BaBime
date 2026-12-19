@@ -73,7 +73,7 @@ public sealed partial class LoginOtpModel(
         await RecordAuditAsync("staff.login.otp_verified", "ورود دستگاه جدید با OTP تأیید شد", user.TenantCode, user.Id, user.Email, cancellationToken);
         await RecordAuditAsync("staff.login.succeeded", "ورود موفق به پنل مدیریت", user.TenantCode, user.Id, user.Email, cancellationToken);
 
-        return Url.IsLocalUrl(pending.ReturnUrl) ? LocalRedirect(pending.ReturnUrl!) : RedirectToPage("/Admin/Index");
+        return Url.IsLocalUrl(pending.ReturnUrl) ? LocalRedirect(pending.ReturnUrl!) : Redirect(StaffRedirects.ForRole(user.Role));
     }
 
     private void SetTrustedDevice(Guid userId, bool rememberMe)

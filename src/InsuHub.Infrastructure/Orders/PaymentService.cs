@@ -60,13 +60,13 @@ public sealed partial class PaymentService(
                     "این کلید ایدمپوتنسی برای سفارش دیگری استفاده شده است.");
         }
 
-        if (order.Status == OrderStatus.Paid)
+        if (order.StatusCode == "paid")
         {
             return PaymentInitiationResult.Fail(
                 OrderFailure.PaymentAlreadySettled, "ORDER_ALREADY_PAID", "این سفارش قبلاً پرداخت شده است.");
         }
 
-        if (order.Status != OrderStatus.PendingPayment)
+        if (order.StatusCode != "pending_payment")
         {
             return PaymentInitiationResult.Fail(
                 OrderFailure.OrderNotPayable, "ORDER_STATE_INVALID", "این سفارش در وضعیت قابل پرداخت نیست.");
@@ -302,6 +302,58 @@ public sealed partial class PaymentService(
             cancellationToken);
 
         LogRefunded(logger, payment.Id, orderId, result.RefundReferenceId);
+        return PaymentRefundResult.Ok(payment);
+    }
+
+    public async Task<PaymentRefundResult> RegisterOfflineAsync(
+        RegisterOfflinePaymentCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var tenantCode = (command.TenantCode ?? string.Empty).Trim().ToLowerInvariant();
+        var order = await orders.FindAsync(tenantCode, command.OrderId, cancellationToken).ConfigureAwait(false);
+        if (order is null)
+        {
+            return PaymentRefundResult.Fail("ORDER_NOT_FOUND", "سفارش یافت نشد.");
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var payment = new Payment(
+            Guid.NewGuid(),
+            tenantCode,
+            order.Id,
+            "offline",
+            command.Amount,
+            Guid.NewGuid().ToString("N"),
+            now);
+        payment.RegisterOffline(
+            command.TrackingCode,
+            command.Leg,
+            command.SourceOwnerType,
+            command.SourceCardNumber,
+            command.SourceAccountNumber,
+            command.SourceBankName,
+            command.SellerId,
+            command.SellerNameSnapshot,
+            command.SellerPhoneSnapshot,
+            command.SellerEmailSnapshot,
+            command.ReceiptFileUrl);
+
+        await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
+
+        order.SetStatusCode("awaiting_accountant_approval");
+        await orders.SaveAsync(order, cancellationToken).ConfigureAwait(false);
+
+        await audit.RecordAsync(
+            new AuditEntry(
+                "payment.registered_offline",
+                $"پرداخت آفلاین {payment.Amount} ریالی برای سفارش {order.OrderNo} ثبت شد.",
+                TenantCode: tenantCode,
+                ActorId: command.SellerId,
+                EntityType: "payment",
+                EntityId: payment.Id.ToString()),
+            cancellationToken).ConfigureAwait(false);
+
         return PaymentRefundResult.Ok(payment);
     }
 

@@ -454,6 +454,43 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("InsuHub.Domain.Identity.IssuerMembership", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode");
+
+                    b.HasIndex("UserId", "TenantCode")
+                        .IsUnique();
+
+                    b.ToTable("issuer_memberships", (string)null);
+                });
+
             modelBuilder.Entity("InsuHub.Domain.Identity.StaffInvitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -525,6 +562,11 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset?>("LastLoginAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("last_login_at");
+
+                    b.Property<string>("NationalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("national_code");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -674,6 +716,459 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("landing_leads", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("at");
+
+                    b.Property<string>("AuthorRole")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("author_role");
+
+                    b.Property<Guid?>("AuthorUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("body");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "OrderId", "At");
+
+                    b.ToTable("order_comments", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("at");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("file_url");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<Guid?>("UploadedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("uploaded_by");
+
+                    b.Property<string>("UploadedByRole")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("uploaded_by_role");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "OrderId", "At");
+
+                    b.ToTable("order_documents", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderStatusDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("code");
+
+                    b.Property<bool>("IsTerminal")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_terminal");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("label");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "Code")
+                        .IsUnique();
+
+                    b.ToTable("order_status_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderTransition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("at");
+
+                    b.Property<string>("ByRole")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("by_role");
+
+                    b.Property<Guid?>("ByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("by_user_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("comment");
+
+                    b.Property<Guid?>("FromIssuerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("from_issuer_id");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("from_status");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<Guid?>("ToIssuerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("to_issuer_id");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("to_status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "OrderId", "At");
+
+                    b.ToTable("order_transitions", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderTransitionDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AllowedRoles")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("allowed_roles");
+
+                    b.Property<string>("FromCode")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("from_code");
+
+                    b.Property<bool>("RequiresComment")
+                        .HasColumnType("bit")
+                        .HasColumnName("requires_comment");
+
+                    b.Property<bool>("RequiresReason")
+                        .HasColumnType("bit")
+                        .HasColumnName("requires_reason");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<string>("ToCode")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("to_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "FromCode", "ToCode")
+                        .IsUnique();
+
+                    b.ToTable("order_transition_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PaymentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedByRole")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("created_by_role");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid?>("ProposalId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<Guid>("ReasonId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("reason_id");
+
+                    b.Property<int>("ResendCount")
+                        .HasColumnType("int")
+                        .HasColumnName("resend_count");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "TokenHash");
+
+                    b.ToTable("payment_links", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PoolMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("PoolId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("pool_id");
+
+                    b.Property<Guid>("SupportUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("support_user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PoolId", "SupportUserId")
+                        .IsUnique();
+
+                    b.ToTable("pool_members", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PriceProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedByRole")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("created_by_role");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "OrderId", "CreatedAt");
+
+                    b.ToTable("price_proposals", (string)null);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.SupportPool", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_default");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
+
+                    b.Property<string>("RulesJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rules_json");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "Name");
+
+                    b.ToTable("support_pools", (string)null);
                 });
 
             modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceCompany", b =>
@@ -999,6 +1494,131 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                     b.ToTable("tariffs", (string)null);
                 });
 
+            modelBuilder.Entity("InsuHub.Domain.Tenancy.ConfigKeySchema", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("ConstraintsJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("constraints_json");
+
+                    b.Property<string>("DefaultValueJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("default_value_json");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("value_type");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("config_key_schemas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Key = "payment_link.max_resend",
+                            ConstraintsJson = "{\"min\":0,\"max\":100}",
+                            DefaultValueJson = "3",
+                            ValueType = "int"
+                        },
+                        new
+                        {
+                            Key = "payment_link.expiry_seconds",
+                            ConstraintsJson = "{\"min\":60,\"max\":86400}",
+                            DefaultValueJson = "3600",
+                            ValueType = "int"
+                        },
+                        new
+                        {
+                            Key = "reassign_issuer.allowed_statuses",
+                            DefaultValueJson = "[]",
+                            ValueType = "json"
+                        },
+                        new
+                        {
+                            Key = "accountant.seller_info_mode",
+                            ConstraintsJson = "{\"allowed\":[\"snapshot\",\"full\"]}",
+                            DefaultValueJson = "\"snapshot\"",
+                            ValueType = "string"
+                        },
+                        new
+                        {
+                            Key = "support_pool.default_rule",
+                            DefaultValueJson = "{}",
+                            ValueType = "json"
+                        },
+                        new
+                        {
+                            Key = "support_payment_link.reason_types",
+                            DefaultValueJson = "[]",
+                            ValueType = "json"
+                        },
+                        new
+                        {
+                            Key = "payment.leg1_source_account_required",
+                            DefaultValueJson = "false",
+                            ValueType = "bool"
+                        },
+                        new
+                        {
+                            Key = "default_seller_id",
+                            DefaultValueJson = "null",
+                            ValueType = "string"
+                        });
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Tenancy.PaymentLinkReason", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit")
+                        .HasColumnName("active");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("label");
+
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantCode", "Code")
+                        .IsUnique();
+
+                    b.ToTable("payment_link_reasons", (string)null);
+                });
+
             modelBuilder.Entity("InsuHub.Domain.Tenancy.Tenant", b =>
                 {
                     b.Property<string>("Code")
@@ -1040,6 +1660,37 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                             Code = "suspended-broker",
                             Status = "suspended"
                         });
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Tenancy.TenantConfig", b =>
+                {
+                    b.Property<string>("TenantCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tenant_code");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("ValueJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("value_json");
+
+                    b.HasKey("TenantCode", "Key");
+
+                    b.ToTable("tenant_configs", (string)null);
                 });
 
             modelBuilder.Entity("InsuHub.Infrastructure.Persistence.AggregateRecord", b =>
@@ -1376,6 +2027,21 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("InsuHub.Domain.Identity.IssuerMembership", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InsuHub.Domain.Identity.StaffUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InsuHub.Domain.Identity.StaffInvitation", b =>
                 {
                     b.HasOne("InsuHub.Domain.Identity.StaffUser", null)
@@ -1391,6 +2057,87 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .WithMany()
                         .HasForeignKey("TenantCode")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderComment", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderDocument", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderStatusDefinition", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderTransition", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.OrderTransitionDefinition", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PaymentLink", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PoolMember", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Orders.SupportPool", null)
+                        .WithMany()
+                        .HasForeignKey("PoolId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.PriceProposal", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Orders.SupportPool", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("InsuHub.Domain.Pricing.InsuranceCompanyRule", b =>
@@ -1414,6 +2161,15 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         .WithMany()
                         .HasForeignKey("CompanyCode")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Tenancy.PaymentLinkReason", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -1487,6 +2243,15 @@ namespace InsuHub.Infrastructure.Persistence.Migrations.SqlServer.Migrations
                         });
 
                     b.Navigation("Branding")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InsuHub.Domain.Tenancy.TenantConfig", b =>
+                {
+                    b.HasOne("InsuHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantCode")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

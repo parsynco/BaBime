@@ -1,0 +1,1 @@
+VALID=False CODE=new-broker ERRORS=The AdminEmail field is required.;The AdminDisplayName field is required.

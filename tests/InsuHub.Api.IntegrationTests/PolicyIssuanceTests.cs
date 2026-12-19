@@ -141,7 +141,7 @@ public sealed class PolicyIssuanceTests
         var order = (await (await host.GetAsync(token, $"/api/v1/me/orders/{orderId}"))
             .Content.ReadFromJsonAsync<OrderDetailResponse>())!.Data!;
 
-        Assert.Equal("pendingreview", order.Status);
+        Assert.Equal("pending_review", order.Status);
         Assert.Equal("ISSUER_DOWN", order.ReviewReasonCode);
         Assert.Null(order.Policy);
         Assert.Contains(order.Events!, e => e.Type == "order.pending_review");

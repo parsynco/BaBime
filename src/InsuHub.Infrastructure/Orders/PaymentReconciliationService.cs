@@ -68,7 +68,7 @@ public sealed partial class PaymentReconciliationService(
             await payments.SaveAsync(payment, cancellationToken).ConfigureAwait(false);
 
             var order = await orders.FindAsync(tenantCode, payment.OrderId, cancellationToken).ConfigureAwait(false);
-            if (order is not null && order.Status == OrderStatus.PendingPayment)
+            if (order is not null && order.StatusCode == "pending_payment")
             {
                 order.MarkPaid(payment.Id, now);
                 await orders.SaveAsync(order, cancellationToken).ConfigureAwait(false);

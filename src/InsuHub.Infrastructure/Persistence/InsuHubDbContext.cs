@@ -3,6 +3,7 @@ using InsuHub.Application.Common;
 using InsuHub.Domain.Auditing;
 using InsuHub.Domain.Billing;
 using InsuHub.Domain.Identity;
+using InsuHub.Domain.Orders;
 using InsuHub.Domain.Landing;
 using InsuHub.Domain.Pricing;
 using InsuHub.Domain.Tenancy;
@@ -23,7 +24,33 @@ public sealed class InsuHubDbContext(
     private readonly IEncryptionService? _encryption = encryptionService;
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
+    public DbSet<TenantConfig> TenantConfigs => Set<TenantConfig>();
+
+    public DbSet<ConfigKeySchema> ConfigKeySchemas => Set<ConfigKeySchema>();
+
+    public DbSet<PaymentLinkReason> PaymentLinkReasons => Set<PaymentLinkReason>();
+
+    public DbSet<OrderStatusDefinition> OrderStatusDefinitions => Set<OrderStatusDefinition>();
+
+    public DbSet<OrderTransitionDefinition> OrderTransitionDefinitions => Set<OrderTransitionDefinition>();
+
+    public DbSet<OrderTransition> OrderTransitions => Set<OrderTransition>();
+
+    public DbSet<OrderComment> OrderComments => Set<OrderComment>();
+
+    public DbSet<OrderDocument> OrderDocuments => Set<OrderDocument>();
+
+    public DbSet<SupportPool> SupportPools => Set<SupportPool>();
+
+    public DbSet<PoolMember> PoolMembers => Set<PoolMember>();
+
+    public DbSet<PriceProposal> PriceProposals => Set<PriceProposal>();
+
+    public DbSet<PaymentLink> PaymentLinks => Set<PaymentLink>();
+
     public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
+
+    public DbSet<IssuerMembership> IssuerMemberships => Set<IssuerMembership>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -59,7 +86,7 @@ public sealed class InsuHubDbContext(
 
     public DbSet<LandingContentBlock> LandingContentBlocks => Set<LandingContentBlock>();
 
-    public DbSet<LandingLead> LandingLeads => Set<LandingLead>();
+    public DbSet<LandingLead> LandingLeads => Set<LandingLead>();
 
     public DbSet<OutboxRecord> OutboxMessages => Set<OutboxRecord>();
 
@@ -206,6 +233,61 @@ public sealed class InsuHubDbContext(
             .HasQueryFilter(user =>
                 IsPlatformAdmin
                 || (CurrentTenantCode != null && user.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<TenantConfig>()
+            .HasQueryFilter(config =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && config.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<PaymentLinkReason>()
+            .HasQueryFilter(reason =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && reason.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<IssuerMembership>()
+            .HasQueryFilter(membership =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && membership.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<OrderStatusDefinition>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<OrderTransitionDefinition>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<OrderTransition>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<OrderComment>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<OrderDocument>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<SupportPool>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<PriceProposal>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
+
+        modelBuilder.Entity<PaymentLink>()
+            .HasQueryFilter(item =>
+                IsPlatformAdmin
+                || (CurrentTenantCode != null && item.TenantCode == CurrentTenantCode));
 
         // audit tenant- insert tenant SELECT.
         modelBuilder.Entity<AuditLog>()

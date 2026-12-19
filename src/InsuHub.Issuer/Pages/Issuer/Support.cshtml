@@ -1,0 +1,40 @@
+@page
+@model InsuHub.Issuer.Pages.Issuer.SupportModel
+@{
+    ViewData["Title"] = "پشتیبانی";
+}
+<div class="p-6">
+    <h1 class="text-xl mb-4">پرونده‌های تخصیص‌یافته به پشتیبان</h1>
+    @if (Model.Message is not null) { <div class="text-green-600 mb-2">@Model.Message</div> }
+    @if (Model.Error is not null) { <div class="text-red-600 mb-2">@Model.Error</div> }
+    <table class="w-full text-sm mb-6">
+        <thead><tr><th>کد</th><th>وضعیت</th><th>مبلغ</th><th>تاریخ</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model.Items)
+        {
+            <tr><td>@o.Id</td><td>@o.Status</td><td>@o.Amount</td><td>@o.CreatedAt</td></tr>
+        }
+        </tbody>
+    </table>
+    <form method="post" asp-page-handler="CallLog" class="mb-4 space-y-2">
+        <input asp-for="SelectedOrderId" placeholder="کد سفارش" class="border px-2 py-1 w-full" />
+        <textarea asp-for="CallLog" placeholder="لاگ تماس" class="border px-2 py-1 w-full"></textarea>
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">ثبت تماس</button>
+    </form>
+    <form method="post" asp-page-handler="Upload" class="mb-4 space-y-2">
+        <input asp-for="SelectedOrderId" placeholder="کد سفارش" class="border px-2 py-1 w-full" />
+        <input asp-for="FileUrl" placeholder="آدرس فایل" class="border px-2 py-1 w-full" />
+        <button type="submit" class="bg-gray-200 px-3 py-1 rounded">ثبت فایل</button>
+    </form>
+    <form method="post" asp-page-handler="PaymentLink" class="mb-4 space-y-2">
+        <input asp-for="SelectedOrderId" placeholder="کد سفارش" class="border px-2 py-1 w-full" />
+        <select asp-for="ReasonId" class="border px-2 py-1 w-full">
+            @foreach (var r in Model.Reasons)
+            {
+                <option value="@r.Id">@r.Label</option>
+            }
+        </select>
+        <input asp-for="Amount" type="number" placeholder="مبلغ" class="border px-2 py-1 w-full" />
+        <button type="submit" class="bg-brand text-white px-3 py-1 rounded">ایجاد لینک پرداخت</button>
+    </form>
+</div>

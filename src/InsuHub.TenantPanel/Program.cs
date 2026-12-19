@@ -14,6 +14,7 @@ public static class TenantPanelApplication
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddInsuHubPlatform();
+        builder.Services.AddHostedService<InsuHub.Infrastructure.Orders.PaymentLinkExpiryService>();
         builder.Services.Configure<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>(
             Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme,
             options => options.Cookie.Name = "insuhub.tenant.auth");
@@ -41,6 +42,9 @@ public static class TenantPanelApplication
 
         app.UseInsuHubPlatform();
         app.MapTenantPanelEndpoints();
+        app.MapAccountantQueueEndpoints();
+        app.MapFlowEndpoints();
+        app.MapOrderCommentEndpoints();
         app.MapTenantManagementEndpoints();
         app.MapInsuHubPlatformEndpoints();
         app.MapGet("/", () => Results.Redirect("/tenant"));

@@ -20,7 +20,8 @@ public sealed record RegisterSellerCustomerCommand(
     Guid SellerId,
     string PhoneNumber,
     string? DisplayName,
-    string? Email);
+    string? Email,
+    string? NationalCode = null);
 
 public interface ISellerService
 {
